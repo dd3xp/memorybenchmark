@@ -3,6 +3,7 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+from shutil import copyfile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -22,6 +23,9 @@ from scripts.run_lunatic_recall_pilot import (
 
 
 PROJECT = Path(__file__).resolve().parents[1]
+RETAINED_REGISTRY = Path(__file__).with_name("fixtures") / (
+    "model-gateways-retained-confirmations.json"
+)
 
 
 class ConfirmationLaunchTests(unittest.TestCase):
@@ -29,6 +33,23 @@ class ConfirmationLaunchTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
+        self.project = self.root / "project"
+        (self.project / "config").mkdir(parents=True)
+        # Historical launch policies hash the complete registry, including other routes.
+        copyfile(RETAINED_REGISTRY, self.project / "config/model-gateways.json")
+        for path in (
+            LUNA6_POLICY,
+            SPACED_POLICY,
+            GOAL_SWITCH_POLICY,
+            EXPANDED_GOAL_SWITCH_POLICY,
+            FULL_GOAL_SWITCH_POLICY,
+        ):
+            policy = self.project / path
+            copyfile(PROJECT / path, policy)
+            design_file = json.loads(policy.read_bytes())["design_file"]
+            design = Path("memorybenchmark/data") / design_file
+            (self.project / design).parent.mkdir(parents=True, exist_ok=True)
+            copyfile(PROJECT / design, self.project / design)
         self.dispatched = []
         self.scheduler = type(
             "Scheduler",
@@ -36,14 +57,14 @@ class ConfirmationLaunchTests(unittest.TestCase):
             {"dispatch": lambda _, job, config: self.dispatched.append(job)},
         )()
         self.config = RuntimeConfig(
-            PROJECT,
+            self.project,
             self.root,
             self.root / "native.tar.gz",
             "/runtime",
             (),
             Path("python"),
         )
-        self.policy = json.loads((PROJECT / LUNA6_POLICY).read_text(encoding="utf-8"))
+        self.policy = json.loads((self.project / LUNA6_POLICY).read_bytes())
         self.request = {
             k: self.policy[k] for k in ("model", "map", "movement_mode", "request_id")
         }
@@ -59,7 +80,7 @@ class ConfirmationLaunchTests(unittest.TestCase):
 
     def test_prepare_and_dispatch_exactly_one_retained_job_idempotently(self):
         review = self.service.preview(self.request)
-        validate(review, self.policy, PROJECT)
+        validate(review, self.policy, self.project)
         self.assertEqual(review["total_tasks"], 36)
         with patch(
             "memorybenchmark.experiments.service.freeze", side_effect=self.freeze
@@ -96,16 +117,17 @@ class ConfirmationLaunchTests(unittest.TestCase):
         review = self.service.preview(self.request)
         for changed in (
             {"context_tokens": 64000},
+            {"registry_sha256": "f" * 64},
             {"conditions": ["retain", "clear"]},
             {"total_tasks": 72},
             {"model": "gpt-5.6-luna"},
         ):
             with self.subTest(changed=changed), self.assertRaises(ValueError):
-                validate({**review, **changed}, self.policy, PROJECT)
+                validate({**review, **changed}, self.policy, self.project)
         policy = deepcopy(self.policy)
         policy["launch_clear"] = True
         with self.assertRaises(ValueError):
-            validate(review, policy, PROJECT)
+            validate(review, policy, self.project)
         self.assertEqual(self.dispatched, [])
 
     def test_full_archive_verifier_requires_this_condition_and_an_independent_source(
@@ -129,6 +151,7 @@ class ConfirmationLaunchTests(unittest.TestCase):
 
     def test_lunatic_goal_switch_dispatches_and_verifies_only_the_retained_pilot(self):
         with (
+            patch("scripts.run_lunatic_recall_pilot.PROJECT", self.project),
             patch(
                 "scripts.run_lunatic_recall_pilot.RuntimeConfig.load",
                 return_value=self.config,
@@ -149,9 +172,7 @@ class ConfirmationLaunchTests(unittest.TestCase):
             ):
                 first = execute(None, policy)
                 self.assertEqual(first, execute(None, policy))
-        self.assertEqual(
-            [job["condition"] for job in self.dispatched], ["retain"] * 3
-        )
+        self.assertEqual([job["condition"] for job in self.dispatched], ["retain"] * 3)
         for job, count in zip(self.dispatched, (18, 24, 64), strict=True):
             self.assertFalse((Path(job["root"]).parent / "clear").exists())
             self.assertEqual(authorized_task_count(job, "independent-source"), count)
@@ -162,7 +183,7 @@ class ConfirmationLaunchTests(unittest.TestCase):
                     authorized_task_count({**job, **changed}, "independent-source")
 
     def test_spaced_hard_configuration_is_the_named_retained_design(self):
-        policy = json.loads((PROJECT / SPACED_POLICY).read_text(encoding="utf-8"))
+        policy = json.loads((self.project / SPACED_POLICY).read_bytes())
         service = ExperimentService(
             self.config,
             self.scheduler,
@@ -171,7 +192,7 @@ class ConfirmationLaunchTests(unittest.TestCase):
         )
         request = {key: policy[key] for key in self.request}
         review = service.preview(request)
-        validate(review, policy, PROJECT)
+        validate(review, policy, self.project)
         job = {
             **review,
             "condition": "retain",
