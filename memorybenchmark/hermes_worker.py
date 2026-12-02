@@ -1,7 +1,7 @@
 """Native Hermes session in the common jail; only curated storage survives.
 
-HTTP interception changes transport only. Hermes still builds prompts, selects
-tools, updates memory, manages skills and parses the native Responses stream.
+HTTP interception changes transport only. Hermes builds prompts, selects tools,
+updates memory, manages skills and parses its native provider protocol.
 """
 import json
 from importlib.metadata import PackageNotFoundError, version
@@ -20,6 +20,22 @@ from ga_worker import (Wire, LogSink, probe, pin_task_reminder, build_task_remin
                        FINAL_OPPORTUNITY, GUIDE, EXECUTION_PROTOCOL, PROMPT_PROTOCOL)
 
 PROTOCOL = "hermes-session-1"
+NATIVE_MODEL_ROUTES = {
+    "codex_responses": ("custom", "https://model.invalid/v1", "responses"),
+    "chat_completions": (
+        "gemini",
+        "https://generativelanguage.googleapis.com/v1beta/openai",
+        "chat/completions",
+    ),
+}
+
+
+def pin_chat_task_reminder(payload, reminder, *, finalizing):
+    if not isinstance(payload.get("messages"), list):
+        raise RuntimeError("expected native Chat messages list")
+    [anchor] = pin_task_reminder({"input": []}, reminder, finalizing=finalizing)["input"]
+    system = {"role": "system", "content": anchor["content"][0]["text"]}
+    return {**payload, "messages": [system, *payload["messages"]]}
 
 
 def main():
@@ -47,13 +63,15 @@ def main():
     for name in ("memories", "skills", ".curator_backups"):
         (native_home / name).symlink_to(Path("/agent/memory") / name, target_is_directory=True)
     Path("/agent/temp/memory").symlink_to("/agent/memory", target_is_directory=True)
-    os.environ.update(HERMES_HOME=str(native_home), OPENAI_API_KEY="runner-managed",
-                      OPENAI_BASE_URL="https://model.invalid/v1", TERMINAL_CWD=str(workspace))
     from model_context import context_configuration
     context_config = context_configuration(config['model'])
+    api_mode = context_config["api_mode"]
+    provider, base_url, endpoint = NATIVE_MODEL_ROUTES[api_mode]
+    os.environ.update(HERMES_HOME=str(native_home), OPENAI_API_KEY="runner-managed",
+                      OPENAI_BASE_URL=base_url, TERMINAL_CWD=str(workspace))
     native_config = {
-        "model": {"default": config["model"], "provider": "custom",
-                  "base_url": "https://model.invalid/v1", "context_length": context_config['model_context_length']},
+        "model": {"default": config["model"], "provider": provider,
+                  "base_url": base_url, "context_length": context_config['model_context_length']},
         "terminal": {"backend": "local", "cwd": str(workspace)},
     }
     # JSON is valid YAML; no config library or model-written configuration needed.
@@ -66,9 +84,12 @@ def main():
     import httpx
     from response_stream import forwarded_httpx_response
     original_send = httpx.Client.send
+    pin_reminder = (
+        pin_chat_task_reminder if api_mode == "chat_completions" else pin_task_reminder
+    )
 
     def send(client, request, *args, **kwargs):
-        if str(request.url) != "https://model.invalid/v1/responses":
+        if str(request.url) != f"{base_url}/{endpoint}":
             # The jail blocks all external networking. Never redirect arbitrary
             # native requests to the authenticated model gateway.
             return original_send(client, request, *args, **kwargs)
@@ -78,8 +99,10 @@ def main():
             if phase_calls[phase] >= limit:
                 raise ModelBudgetExhausted()
             phase_calls[phase] += 1
-            payload = pin_task_reminder(json.loads(request.content), reminder, finalizing=finalizing)
+            payload = pin_reminder(json.loads(request.content), reminder, finalizing=finalizing)
             result = wire.call("model", payload)
+            if api_mode == "chat_completions" and "chat" in result:
+                return httpx.Response(200, json=result["chat"], request=request)
             if hasattr(result["lines"], "iter_bytes"):
                 return forwarded_httpx_response(httpx, request, result["lines"],
                                                 streaming=kwargs.get("stream", False))
@@ -174,8 +197,8 @@ def main():
     def tool_started(call_id, name, args=None, *unused, **kwargs):
         wire.emit("tool", name=str(name), args=args if isinstance(args, dict) else {}, response_text="")
 
-    agent = AIAgent(base_url="https://model.invalid/v1", api_key="runner-managed", provider="custom",
-        api_mode="codex_responses", model=config["model"], max_iterations=100000,
+    agent = AIAgent(base_url=base_url, api_key="runner-managed", provider=provider,
+        api_mode=api_mode, model=config["model"], max_iterations=100000,
         enabled_toolsets=["terminal", "file", "memory", "skills", "session_search", "todo", game_toolset],
         quiet_mode=True, verbose_logging=False, session_id=session_id, session_db=session_db,
         platform="benchmark", skip_context_files=False, skip_memory=False, skip_background_review=False,

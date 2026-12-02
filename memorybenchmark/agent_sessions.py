@@ -30,7 +30,17 @@ def observed_reasoning_effort(payload):
     """Describe a native field without interpreting or changing agent settings."""
     reasoning = payload.get("reasoning")
     effort = reasoning.get("effort") if isinstance(reasoning, dict) else None
-    return effort if isinstance(effort, str) else "unspecified"
+    if isinstance(effort, str):
+        return effort
+    effort = payload.get("reasoning_effort")
+    if isinstance(effort, str):
+        return effort.lower()
+    extra = payload.get("extra_body") or {}
+    google = extra.get("google") or payload.get("google") or {}
+    effort = (google.get("thinking_config") or {}).get("thinking_level")
+    if isinstance(effort, str):
+        return effort.lower()
+    return "unspecified"
 
 
 def native_model_request_kind(payload, worker_protocol):
