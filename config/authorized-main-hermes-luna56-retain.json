@@ -1,0 +1,58 @@
+{
+  "schema": "benchmark-campaign-1",
+  "id": "ijcai-trajectory-study-20261228",
+  "authorized_by": "The user designated both Luna generations and both agents as the main matrix. Run GPT-5.6 Luna retain only with four of eight shared slots per agent.",
+  "study_file": "ijcai-trajectory-study-unified-flexibility.json",
+  "study_sha256": "fa941f3371c048d8f49cc5f0e204391b944dbb22b50e70fbf1c0df8f26f2b327",
+  "movement_mode": "route",
+  "prompt_protocol": "station-fixed-map-task-only-1",
+  "maps": [
+    "capulin-easy",
+    "forest-easy",
+    "cascade-easy",
+    "nessie-normal",
+    "dingo-normal",
+    "boar-normal",
+    "orcia-hard",
+    "hampi-hard",
+    "angkor-hard",
+    "scandinavia-lunatic",
+    "mongolia-lunatic",
+    "andes-lunatic"
+  ],
+  "conditions": [
+    "retain"
+  ],
+  "models": [
+    "gpt-5.6-luna"
+  ],
+  "baseline_sha256": "61206e99079c991b44907fbb417f595c7f3372cc7c6229c864aa48e71478cb86",
+  "remaining_pairs": 11,
+  "remaining_task_outcomes": 348,
+  "parallel_pairs_per_gateway": 4,
+  "sealed_pairs": [
+    {
+      "model": "gpt-5.6-luna",
+      "map": "capulin-easy",
+      "design_id": "capulin-easy-unified-1.2",
+      "context_tokens": 272000,
+      "tasks": 12,
+      "pair_id": "fb0775fa807c7dc359f1f210d43ee5ca",
+      "prompt_protocol": "station-fixed-map-task-only-1",
+      "arms": [
+        {
+          "id": "49f073013df34cf6ae639271494d7929",
+          "condition": "retain",
+          "phase": "sealed",
+          "completed": 12,
+          "archive_sha256": "7ad521d55168525e6d9a33e94c3ee74a0550f872947de2aee46c93e1537e5a60",
+          "repeat_first_choice_success": {
+            "correct": 6,
+            "denominator": 24,
+            "rate": 0.25
+          }
+        }
+      ]
+    }
+  ]
+}

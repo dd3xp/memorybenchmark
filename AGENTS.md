@@ -1,5 +1,7 @@
 # Benchmark experiment defaults
 
+- 2026-12-28 main study. See `docs/MAIN_MATRIX.md`. Match the original GPT-6 Luna Hermes and GA v11 runs with GPT-5.6 Luna on all twelve unified 1.2 maps. Use the sealed task-only Hermes 5.6 Capulin trial once, add the other eleven Hermes maps and all twelve GA v11 maps, retain only. The two managed queues each have four slots (eight total). Keep replications, guided trials and counterfactuals separate.
+
 - 2026-12-28 Nessie Normal stability study. Count the three existing GA v11 retain runs and the original Hermes retain run. Only two additional Hermes runs of 24 commissions each were authorized and registered. Use the same GPT-6 Luna high, 272000 context, route mode, task-only protocol and independent starting memories. See `docs/NESSIE_STABILITY.md`. The earlier two GA Andes repeats remain separate.
 - The user requested a Codex heartbeat in this conversation to follow the pending Nessie and Andes replications through resolution. It may inspect and maintain the existing managed jobs. Do not register them again or restart previous campaigns. Close the heartbeat after final reporting and delivery.
 - Commit and push reviewed project changes and sanitized reports promptly to the current working branch. Verify the remote commit and check CI. Never commit private evidence, machine configuration, credentials or unrelated edits. Routine polling belongs in ignored local records.
