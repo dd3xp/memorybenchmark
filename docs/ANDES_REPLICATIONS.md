@@ -1,6 +1,6 @@
 # 安第斯 GA v11 同配置复测
 
-截至 2026-12-28 07:13 UTC，原跑和第一次复测均已封存并完成留存。第一次复测的重遇首选成功率从原跑的 **63/96 提高到 71/96**，增加 8.33 个百分点。第二次复测在运行，暂不计分。
+截至 2026-12-28 09:22 UTC，原跑和第一次复测均已封存并完成留存。第一次复测的重遇首选成功率从原跑的 **63/96 提高到 71/96**，增加 8.33 个百分点。第二次复测已交接全部 48 道委托，正在审计归档，待封存后计分。
 
 三次运行均使用 [安第斯 Lunatic 1.2](../memorybenchmark/data/unified-flexibility/andes-lunatic.json)、GA v11、GPT-6 Luna high、272000 上下文和多步移动。每次从相同的原始基线独立开始，记忆只在本次运行内保留。配置见[原跑](../config/authorized-unified-flexibility-ga-review11-luna6-retain.json)、[复测一](../config/authorized-ga-review11-nessie-andes-repeat-1.json)和[复测二](../config/authorized-ga-review11-nessie-andes-repeat-2.json)。
 
