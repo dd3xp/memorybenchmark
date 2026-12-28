@@ -2,12 +2,15 @@
 
 from contextlib import contextmanager
 from datetime import datetime, timezone
+import errno
 from hashlib import sha256
 import json
 from pathlib import Path
 import re
 
 from ..watch import atomic_json
+
+_ERROR_LOCK_VIOLATION = 33
 
 
 def utc():
@@ -27,7 +30,20 @@ def exclusive(path):
         if __import__("os").name == "nt":
             import msvcrt
 
-            msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            try:
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            except PermissionError as error:
+                # The Windows CRT reports a busy nonblocking byte lock as EACCES.
+                # Keep failures opening the file or running the owner visible.
+                winerror = getattr(error, "winerror", None)
+                if error.errno != errno.EACCES or winerror not in (
+                    None,
+                    _ERROR_LOCK_VIOLATION,
+                ):
+                    raise
+                raise BlockingIOError(
+                    errno.EAGAIN, "Lock is held", str(path)
+                ) from error
             try:
                 yield
             finally:
