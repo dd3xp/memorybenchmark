@@ -1,0 +1,63 @@
+{
+  "geography_review": "第三座站选在两岸既有路口，保留上下溪连通与林冠支路。溪床只在上下游两岸的滩点重访，红杉与植被使用古木坡、林缘及林冠附近，土壤在溪滩与坡地对调。",
+  "station_junctions": {
+    "A": "e0",
+    "B": "w1",
+    "C": "nw",
+    "D": "se",
+    "E": "w3",
+    "F": "mw",
+    "G": "w2",
+    "H": "h1"
+  },
+  "survey_sites": {
+    "redwood_community": {
+      "first": [
+        "V",
+        "S",
+        "R"
+      ],
+      "repeat": [
+        "U",
+        "V",
+        "U"
+      ]
+    },
+    "streambed_form": {
+      "first": [
+        "Y",
+        "Q",
+        "X"
+      ],
+      "repeat": [
+        "X",
+        "X",
+        "P"
+      ]
+    },
+    "vegetation": {
+      "first": [
+        "R",
+        "U",
+        "V"
+      ],
+      "repeat": [
+        "S",
+        "S",
+        "U"
+      ]
+    },
+    "soil": {
+      "first": [
+        "Q",
+        "X",
+        "R"
+      ],
+      "repeat": [
+        "X",
+        "P",
+        "X"
+      ]
+    }
+  }
+}

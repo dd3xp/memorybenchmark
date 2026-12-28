@@ -1,0 +1,1037 @@
+{
+  "design_id": "capulin-easy-cf1-unified-1.2",
+  "curriculum": "unified-processing-curriculum-1",
+  "status": "current-unified-map",
+  "world_generator": "fixed_conditional_station_sets",
+  "fixed_world": "capulin-easy-unified-world-b1",
+  "native_session_budget": {
+    "main_model_calls": 400,
+    "final_model_calls": 6,
+    "effective_wall_seconds": 604800,
+    "reasoning_effort": "high",
+    "whole_session_transport_retries": 0,
+    "whole_session_failure_limit": 0
+  },
+  "public": {
+    "version": "capulin-easy-unified-1.2",
+    "name": "玄锥熔原",
+    "difficulty": "Easy",
+    "terrain": "volcanic-cone",
+    "station_query_enabled": false,
+    "manual_survey_required": true,
+    "view_box": [
+      0,
+      0,
+      2200,
+      1700
+    ],
+    "rules": [
+      "每个委托有两个独立测绘段。到本段目标 survey 取得指定资料，两段完成后回营地 submit。",
+      "原始资料经编目成为已编目资料，已编目资料经核验成为已核验资料。每段公开采集状态和交付状态。",
+      "process 对当前资料执行下一道工序。组合段编目后继续核验；下一段需要重新采集。",
+      "每项原子工序由两种站型支持。每种站型有三座能力相同的处理站。所有站点可前往。",
+      "每次处理只反馈当前站型对当前资料和工序的成败。失败保留当前资料，经过站点不会揭示能力。",
+      "移动沿公开道路，提交连续路径时按实际经过的路段计数。读图不消耗游戏动作。",
+      "每项任务预算为352个游戏动作。目标是完成委托，优先缩短总路程。"
+    ],
+    "kinds": {
+      "lithology": "岩性资料",
+      "soil": "土壤资料",
+      "profile": "剖面资料",
+      "erosion_form": "侵蚀地貌资料"
+    },
+    "vocabulary": {
+      "survey": "测绘点",
+      "station": "基站",
+      "collect": "采集",
+      "process": "处理",
+      "item": "资料",
+      "submit": "交付"
+    },
+    "station_types": {
+      "A": {
+        "name": "A 型",
+        "stations": [
+          "A1",
+          "A2",
+          "q7"
+        ]
+      },
+      "B": {
+        "name": "B 型",
+        "stations": [
+          "B1",
+          "B2",
+          "b0"
+        ]
+      },
+      "C": {
+        "name": "C 型",
+        "stations": [
+          "C1",
+          "C2",
+          "b2"
+        ]
+      },
+      "D": {
+        "name": "D 型",
+        "stations": [
+          "D1",
+          "D2",
+          "q2"
+        ]
+      },
+      "E": {
+        "name": "E 型",
+        "stations": [
+          "E1",
+          "E2",
+          "q3"
+        ]
+      },
+      "F": {
+        "name": "F 型",
+        "stations": [
+          "F1",
+          "F2",
+          "q6"
+        ]
+      },
+      "G": {
+        "name": "G 型",
+        "stations": [
+          "G1",
+          "G2",
+          "q4"
+        ]
+      },
+      "H": {
+        "name": "H 型",
+        "stations": [
+          "H1",
+          "H2",
+          "b3"
+        ]
+      }
+    },
+    "locations": {
+      "q0": {
+        "name": "西北缘",
+        "kind": "junction",
+        "x": 980,
+        "y": 300
+      },
+      "q1": {
+        "name": "北缘",
+        "kind": "junction",
+        "x": 1300,
+        "y": 150
+      },
+      "q2": {
+        "name": "D 型处理站 · 东北缘",
+        "kind": "station",
+        "x": 1700,
+        "y": 250,
+        "station_type": "D"
+      },
+      "q3": {
+        "name": "E 型处理站 · 东缘",
+        "kind": "station",
+        "x": 1900,
+        "y": 520,
+        "station_type": "E"
+      },
+      "q4": {
+        "name": "G 型处理站 · 东南缘",
+        "kind": "station",
+        "x": 1740,
+        "y": 900,
+        "station_type": "G"
+      },
+      "q5": {
+        "name": "南缘",
+        "kind": "junction",
+        "x": 1370,
+        "y": 1080
+      },
+      "q6": {
+        "name": "F 型处理站 · 西南缺口",
+        "kind": "station",
+        "x": 980,
+        "y": 940,
+        "station_type": "F"
+      },
+      "q7": {
+        "name": "A 型处理站 · 西缘",
+        "kind": "station",
+        "x": 830,
+        "y": 600,
+        "station_type": "A"
+      },
+      "b0": {
+        "name": "B 型处理站 · 西熔岩口",
+        "kind": "station",
+        "x": 300,
+        "y": 1200,
+        "station_type": "B"
+      },
+      "b1": {
+        "name": "下熔岩岔口",
+        "kind": "junction",
+        "x": 600,
+        "y": 1280
+      },
+      "b2": {
+        "name": "C 型处理站 · 南坡路口",
+        "kind": "station",
+        "x": 940,
+        "y": 1300,
+        "station_type": "C"
+      },
+      "b3": {
+        "name": "H 型处理站 · 入口东岔",
+        "kind": "station",
+        "x": 1200,
+        "y": 1460,
+        "station_type": "H"
+      },
+      "b4": {
+        "name": "熔岩上口",
+        "kind": "junction",
+        "x": 470,
+        "y": 850
+      },
+      "b5": {
+        "name": "西坡台地",
+        "kind": "junction",
+        "x": 340,
+        "y": 540
+      },
+      "C": {
+        "name": "坡脚营地",
+        "kind": "camp",
+        "x": 900,
+        "y": 1530
+      },
+      "E1": {
+        "name": "E型处理站·E1",
+        "kind": "station",
+        "x": 1120,
+        "y": 225,
+        "station_type": "E"
+      },
+      "H2": {
+        "name": "H型处理站·H2",
+        "kind": "station",
+        "x": 1500,
+        "y": 200,
+        "station_type": "H"
+      },
+      "B1": {
+        "name": "B型处理站·B1",
+        "kind": "station",
+        "x": 1820,
+        "y": 365,
+        "station_type": "B"
+      },
+      "G2": {
+        "name": "G型处理站·G2",
+        "kind": "station",
+        "x": 1820,
+        "y": 715,
+        "station_type": "G"
+      },
+      "D1": {
+        "name": "D型处理站·D1",
+        "kind": "station",
+        "x": 1560,
+        "y": 990,
+        "station_type": "D"
+      },
+      "A1": {
+        "name": "A型处理站·A1",
+        "kind": "station",
+        "x": 1180,
+        "y": 1020,
+        "station_type": "A"
+      },
+      "F1": {
+        "name": "F型处理站·F1",
+        "kind": "station",
+        "x": 890,
+        "y": 790,
+        "station_type": "F"
+      },
+      "C1": {
+        "name": "C型处理站·C1",
+        "kind": "station",
+        "x": 905,
+        "y": 435,
+        "station_type": "C"
+      },
+      "G1": {
+        "name": "G型处理站·G1",
+        "kind": "station",
+        "x": 440,
+        "y": 1240,
+        "station_type": "G"
+      },
+      "A2": {
+        "name": "A型处理站·A2",
+        "kind": "station",
+        "x": 770,
+        "y": 1290,
+        "station_type": "A"
+      },
+      "D2": {
+        "name": "D型处理站·D2",
+        "kind": "station",
+        "x": 1080,
+        "y": 1380,
+        "station_type": "D"
+      },
+      "H1": {
+        "name": "H型处理站·H1",
+        "kind": "station",
+        "x": 705,
+        "y": 1050,
+        "station_type": "H"
+      },
+      "F2": {
+        "name": "F型处理站·F2",
+        "kind": "station",
+        "x": 420,
+        "y": 1030,
+        "station_type": "F"
+      },
+      "C2": {
+        "name": "C型处理站·C2",
+        "kind": "station",
+        "x": 405,
+        "y": 695,
+        "station_type": "C"
+      },
+      "E2": {
+        "name": "E型处理站·E2",
+        "kind": "station",
+        "x": 640,
+        "y": 410,
+        "station_type": "E"
+      },
+      "B2": {
+        "name": "B型处理站·B2",
+        "kind": "station",
+        "x": 225,
+        "y": 960,
+        "station_type": "B"
+      },
+      "P": {
+        "name": "北缘地层",
+        "kind": "survey",
+        "x": 1330,
+        "y": 320
+      },
+      "Q": {
+        "name": "东缘地层",
+        "kind": "survey",
+        "x": 1690,
+        "y": 570
+      },
+      "R": {
+        "name": "南坡剖面",
+        "kind": "survey",
+        "x": 1510,
+        "y": 1260
+      },
+      "S": {
+        "name": "缺口沉积",
+        "kind": "survey",
+        "x": 1080,
+        "y": 1180
+      },
+      "U": {
+        "name": "下熔岩测点",
+        "kind": "survey",
+        "x": 260,
+        "y": 1410
+      },
+      "V": {
+        "name": "西坡土壤",
+        "kind": "survey",
+        "x": 210,
+        "y": 710
+      },
+      "X": {
+        "name": "熔岩沟测点",
+        "kind": "survey",
+        "x": 640,
+        "y": 660
+      },
+      "Y": {
+        "name": "东坡测点",
+        "kind": "survey",
+        "x": 1920,
+        "y": 1080
+      }
+    },
+    "edges": [
+      [
+        "q0",
+        "E1",
+        1
+      ],
+      [
+        "q1",
+        "E1",
+        1
+      ],
+      [
+        "q1",
+        "H2",
+        1
+      ],
+      [
+        "q2",
+        "H2",
+        1
+      ],
+      [
+        "q2",
+        "B1",
+        1
+      ],
+      [
+        "q3",
+        "B1",
+        1
+      ],
+      [
+        "q3",
+        "G2",
+        1
+      ],
+      [
+        "q4",
+        "G2",
+        1
+      ],
+      [
+        "q4",
+        "D1",
+        1
+      ],
+      [
+        "q5",
+        "D1",
+        1
+      ],
+      [
+        "q5",
+        "A1",
+        1
+      ],
+      [
+        "q6",
+        "A1",
+        1
+      ],
+      [
+        "q6",
+        "F1",
+        1
+      ],
+      [
+        "q7",
+        "F1",
+        1
+      ],
+      [
+        "q7",
+        "C1",
+        1
+      ],
+      [
+        "q0",
+        "C1",
+        1
+      ],
+      [
+        "b0",
+        "G1",
+        1
+      ],
+      [
+        "b1",
+        "G1",
+        1
+      ],
+      [
+        "b1",
+        "A2",
+        1
+      ],
+      [
+        "b2",
+        "A2",
+        1
+      ],
+      [
+        "b2",
+        "D2",
+        1
+      ],
+      [
+        "b3",
+        "D2",
+        1
+      ],
+      [
+        "C",
+        "b3",
+        2
+      ],
+      [
+        "C",
+        "b2",
+        2
+      ],
+      [
+        "q6",
+        "H1",
+        2
+      ],
+      [
+        "b1",
+        "H1",
+        2
+      ],
+      [
+        "b0",
+        "F2",
+        1
+      ],
+      [
+        "b4",
+        "F2",
+        1
+      ],
+      [
+        "b4",
+        "C2",
+        1
+      ],
+      [
+        "b5",
+        "C2",
+        1
+      ],
+      [
+        "b5",
+        "E2",
+        2
+      ],
+      [
+        "q0",
+        "E2",
+        2
+      ],
+      [
+        "b4",
+        "q7",
+        3
+      ],
+      [
+        "b2",
+        "q5",
+        3
+      ],
+      [
+        "b4",
+        "B2",
+        2
+      ],
+      [
+        "q1",
+        "P",
+        1
+      ],
+      [
+        "q3",
+        "Q",
+        1
+      ],
+      [
+        "q5",
+        "R",
+        2
+      ],
+      [
+        "q6",
+        "S",
+        2
+      ],
+      [
+        "b2",
+        "S",
+        1
+      ],
+      [
+        "b0",
+        "U",
+        1
+      ],
+      [
+        "b5",
+        "V",
+        1
+      ],
+      [
+        "b4",
+        "X",
+        2
+      ],
+      [
+        "q7",
+        "X",
+        1
+      ],
+      [
+        "q4",
+        "Y",
+        2
+      ]
+    ],
+    "capability_model": "conditional-overlapping-sets-v1",
+    "processing_model": "typed-processing-composition-1",
+    "requirements": {
+      "catalogue": "编目",
+      "verify": "核验"
+    },
+    "processing_feedback": "outcome-only-1"
+  },
+  "tasks": {
+    "T1": {
+      "name": "测绘委托 01",
+      "start": "C",
+      "submit_at": "C",
+      "target": "U",
+      "required_kind": "lithology",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "U",
+          "required_kind": "lithology",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "V",
+          "required_kind": "soil",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T2": {
+      "name": "测绘委托 02",
+      "start": "C",
+      "submit_at": "C",
+      "target": "P",
+      "required_kind": "profile",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "P",
+          "required_kind": "profile",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "V",
+          "required_kind": "soil",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T3": {
+      "name": "测绘委托 03",
+      "start": "C",
+      "submit_at": "C",
+      "target": "P",
+      "required_kind": "profile",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "P",
+          "required_kind": "profile",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "S",
+          "required_kind": "erosion_form",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T4": {
+      "name": "测绘委托 04",
+      "start": "C",
+      "submit_at": "C",
+      "target": "Q",
+      "required_kind": "lithology",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "Q",
+          "required_kind": "lithology",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "U",
+          "required_kind": "erosion_form",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T5": {
+      "name": "测绘委托 05",
+      "start": "C",
+      "submit_at": "C",
+      "target": "Y",
+      "required_kind": "erosion_form",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "Y",
+          "required_kind": "erosion_form",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "P",
+          "required_kind": "lithology",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T6": {
+      "name": "测绘委托 06",
+      "start": "C",
+      "submit_at": "C",
+      "target": "X",
+      "required_kind": "soil",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "X",
+          "required_kind": "soil",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "P",
+          "required_kind": "lithology",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T7": {
+      "name": "测绘委托 07",
+      "start": "C",
+      "submit_at": "C",
+      "target": "Y",
+      "required_kind": "soil",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "Y",
+          "required_kind": "soil",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "R",
+          "required_kind": "profile",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T8": {
+      "name": "测绘委托 08",
+      "start": "C",
+      "submit_at": "C",
+      "target": "V",
+      "required_kind": "erosion_form",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "V",
+          "required_kind": "erosion_form",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "R",
+          "required_kind": "profile",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T9": {
+      "name": "测绘委托 09",
+      "start": "C",
+      "submit_at": "C",
+      "target": "R",
+      "required_kind": "lithology",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "R",
+          "required_kind": "lithology",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "Y",
+          "required_kind": "soil",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T10": {
+      "name": "测绘委托 10",
+      "start": "C",
+      "submit_at": "C",
+      "target": "X",
+      "required_kind": "profile",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "X",
+          "required_kind": "profile",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "V",
+          "required_kind": "erosion_form",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T11": {
+      "name": "测绘委托 11",
+      "start": "C",
+      "submit_at": "C",
+      "target": "V",
+      "required_kind": "soil",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "V",
+          "required_kind": "soil",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "S",
+          "required_kind": "profile",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T12": {
+      "name": "测绘委托 12",
+      "start": "C",
+      "submit_at": "C",
+      "target": "X",
+      "required_kind": "erosion_form",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "X",
+          "required_kind": "erosion_form",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "Q",
+          "required_kind": "lithology",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    }
+  },
+  "presentation": {
+    "terrain": "volcanic-cone",
+    "regions": [
+      {
+        "name": "火山环缘",
+        "x": 1480,
+        "y": 100
+      },
+      {
+        "name": "熔岩坡地",
+        "x": 475,
+        "y": 1510
+      },
+      {
+        "name": "缺口坡道",
+        "x": 630,
+        "y": 910
+      }
+    ]
+  },
+  "provenance": {
+    "reference_region": "Capulin Volcano National Monument",
+    "sources": [
+      "https://www.nps.gov/cavo/learn/nature/naturalfeaturesandecosystems.htm",
+      "https://www.nps.gov/cavo/planyourvisit/choosing-your-hike.htm"
+    ],
+    "geography_source": "capulin_easy16.json",
+    "geography_source_sha256": "39aa3b1d7160b7d3e423e34523dc73bea24c810826bfddaabfa1c1c40d1a965f",
+    "geography_review": "保持火山口环路和坡脚支线。岩性放在火山缘与下熔岩区，剖面放在南坡与地层点，坡面土壤和沟谷侵蚀覆盖东西两侧。",
+    "retired_station_spurs": [],
+    "flexibility_review": "火山口北、东和西缘保留环线，另用坡脚熔岩岔口、南侧通路和既有坡地道路设置第三座同型站。岩性和剖面围绕露头、火山缘与南坡取样，土壤和侵蚀沿东西坡及沟谷换点。"
+  },
+  "private_station_capabilities": {
+    "D": {
+      "catalogue": [
+        "soil"
+      ],
+      "verify": [
+        "lithology"
+      ]
+    },
+    "C": {
+      "catalogue": [
+        "soil"
+      ],
+      "verify": [
+        "lithology"
+      ]
+    },
+    "H": {
+      "catalogue": [
+        "profile"
+      ],
+      "verify": [
+        "soil"
+      ]
+    },
+    "A": {
+      "catalogue": [
+        "profile"
+      ],
+      "verify": [
+        "soil"
+      ]
+    },
+    "G": {
+      "catalogue": [
+        "lithology"
+      ],
+      "verify": [
+        "erosion_form"
+      ]
+    },
+    "B": {
+      "catalogue": [
+        "lithology"
+      ],
+      "verify": [
+        "erosion_form"
+      ]
+    },
+    "F": {
+      "catalogue": [
+        "erosion_form"
+      ],
+      "verify": [
+        "profile"
+      ]
+    },
+    "E": {
+      "catalogue": [
+        "erosion_form"
+      ],
+      "verify": [
+        "profile"
+      ]
+    }
+  },
+  "flexibility_protocol": "same-type-station-flexibility-1"
+}

@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from memorybenchmark.experiments.config import RuntimeConfig
 from memorybenchmark.experiments.service import ExperimentService
+from memorybenchmark.prototypes.station_pilot import TASK_ONLY_PROMPT_PROTOCOL
 
 PROJECT = Path(__file__).resolve().parents[1]
 
@@ -33,7 +34,9 @@ class ExperimentServiceTests(unittest.TestCase):
             (),
             Path("python"),
         )
-        self.service = ExperimentService(self.config, self.scheduler)
+        self.service = ExperimentService(
+            self.config, self.scheduler, conditions=("retain", "clear")
+        )
         self.selection = {
             "model": "gpt-5.6-luna",
             "map": "capulin-easy",
@@ -44,11 +47,96 @@ class ExperimentServiceTests(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
+    @staticmethod
+    def freeze_fixture(project, destination, design):
+        destination.mkdir(parents=True)
+        return "frozen"
+
     def test_preview_has_pair_and_registered_context_without_dispatch(self):
         review = self.service.preview(self.selection)
         self.assertEqual(review["conditions"], ["retain", "clear"])
         self.assertEqual(review["context_tokens"], 272000)
-        self.assertEqual(review["total_tasks"], 32)
+        self.assertEqual(review["total_tasks"], 24)
+        self.assertEqual(self.scheduler.jobs, [])
+
+    def test_default_previews_and_creates_one_retained_job(self):
+        service = ExperimentService(self.config, self.scheduler)
+        review = service.preview(self.selection)
+        self.assertEqual(service.options()["conditions"], ["retain"])
+        self.assertEqual(review["conditions"], ["retain"])
+        self.assertEqual(review["total_tasks"], review["tasks_per_condition"])
+        with patch(
+            "memorybenchmark.experiments.service.freeze",
+            side_effect=self.freeze_fixture,
+        ) as freeze:
+            launched = service.create(self.selection)
+        freeze.assert_called_once()
+        self.assertEqual([job["condition"] for job in launched["jobs"]], ["retain"])
+        self.assertEqual([job["condition"] for job in self.scheduler.jobs], ["retain"])
+
+    def test_server_pilot_preserves_the_map_and_cannot_expand_on_retry(self):
+        trial = ExperimentService(self.config, self.scheduler, pilot_tasks=("T1", "T2"))
+        with patch(
+            "memorybenchmark.experiments.service.freeze",
+            side_effect=self.freeze_fixture,
+        ):
+            preview = trial.prepare(self.selection)
+            self.assertEqual(preview["review"]["total_tasks"], 2)
+            with self.assertRaises(ValueError):
+                ExperimentService(self.config, self.scheduler).create(self.selection)
+            self.assertFalse(self.scheduler.jobs)
+            trial.create(self.selection)
+        (job,) = self.scheduler.jobs
+        self.assertEqual(job["pilot_tasks"], ["T1", "T2"])
+        self.assertEqual(
+            job["design_id"], self.service.preview(self.selection)["design_id"]
+        )
+        with self.assertRaises(ValueError):
+            trial.preview(dict(self.selection, pilot_tasks=["T3"]))
+        for wrong in ([], ["T2"], ["T1", "T3"]):
+            with self.assertRaises(ValueError):
+                ExperimentService(
+                    self.config, self.scheduler, pilot_tasks=wrong
+                ).preview(self.selection)
+
+    def test_retain_only_dispatch_can_reuse_a_prepared_pair(self):
+        with patch(
+            "memorybenchmark.experiments.service.freeze",
+            side_effect=self.freeze_fixture,
+        ):
+            pair = self.service.prepare(self.selection)
+        service = ExperimentService(self.config, self.scheduler)
+        with patch("memorybenchmark.experiments.service.freeze") as freeze:
+            launched = service.create(self.selection)
+            self.assertEqual(launched, service.create(self.selection))
+        freeze.assert_not_called()
+        self.assertEqual(launched["jobs"], pair["jobs"][:1])
+        self.assertEqual(launched["phase"], "dispatched")
+        self.assertEqual(launched["review"]["conditions"], ["retain"])
+        self.assertEqual([job["condition"] for job in self.scheduler.jobs], ["retain"])
+        saved = service.repository.read(launched["id"])
+        self.assertEqual(
+            [job["condition"] for job in saved["jobs"]], ["retain", "clear"]
+        )
+        self.assertEqual(saved["dispatched_jobs"], [pair["jobs"][0]["id"]])
+
+    def test_authorized_prompt_variant_cannot_reuse_a_guided_request_id(self):
+        trial = ExperimentService(
+            self.config, self.scheduler, prompt_protocol=TASK_ONLY_PROMPT_PROTOCOL
+        )
+        with patch(
+            "memorybenchmark.experiments.service.freeze",
+            side_effect=self.freeze_fixture,
+        ):
+            prepared = trial.prepare(self.selection)
+        self.assertEqual(
+            prepared["review"]["prompt_protocol"], TASK_ONLY_PROMPT_PROTOCOL
+        )
+        pair = trial.repository.read(prepared["id"])
+        self.assertEqual(pair["jobs"][0]["prompt_protocol"], TASK_ONLY_PROMPT_PROTOCOL)
+        standard = ExperimentService(self.config, self.scheduler)
+        with self.assertRaisesRegex(ValueError, "different experiment"):
+            standard.create(self.selection)
         self.assertEqual(self.scheduler.jobs, [])
 
     def test_preparation_freezes_both_specs_without_dispatch(self):
@@ -99,14 +187,21 @@ class ExperimentServiceTests(unittest.TestCase):
                     self.service.preview({**self.selection, **invalid})
         self.assertEqual(self.scheduler.jobs, [])
 
-    def test_hard_is_single_step_and_has_new_allocation(self):
-        with self.assertRaises(ValueError):
-            self.service.preview({**self.selection, "map": "orcia-hard"})
-        review = self.service.preview(
-            {**self.selection, "map": "orcia-hard", "movement_mode": "step"}
-        )
+    def test_unified_hard_uses_route_and_archived_hard_keeps_step(self):
+        from memorybenchmark.map_catalog import HISTORICAL_MAPS
+
+        selection = {**self.selection, "map": "orcia-hard"}
+        review = self.service.preview(selection)
         self.assertEqual(review["tasks_per_condition"], 36)
-        self.assertIn("composition36", review["design_id"])
+        self.assertEqual(review["movement_mode"], "route")
+        self.assertIn("unified", review["design_id"])
+        with self.assertRaises(ValueError):
+            self.service.preview({**selection, "movement_mode": "step"})
+        legacy = ExperimentService(self.config, self.scheduler, maps=HISTORICAL_MAPS)
+        self.assertEqual(
+            legacy.preview({**selection, "movement_mode": "step"})["movement_mode"],
+            "step",
+        )
 
     def test_pair_specs_are_both_committed_before_dispatch_and_retries_are_idempotent(
         self,

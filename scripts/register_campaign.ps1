@@ -1,6 +1,8 @@
 param(
     [Parameter(Mandatory=$true)][string]$RuntimeConfig,
-    [Parameter(Mandatory=$true)][string]$Control
+    [Parameter(Mandatory=$true)][string]$Control,
+    [string]$Authorization = 'authorized-ijcai-trajectory-campaign.json',
+    [switch]$QueueOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -8,11 +10,14 @@ $runtimePath = (Resolve-Path -LiteralPath $RuntimeConfig).Path
 $controlPath = (Resolve-Path -LiteralPath $Control).Path
 $project = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $runtime = Get-Content -LiteralPath $runtimePath -Raw -Encoding UTF8 | ConvertFrom-Json
-$authorization = Get-Content -LiteralPath (Join-Path $project 'config/authorized-ijcai-trajectory-campaign.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($Authorization -cnotmatch '^authorized-[a-z0-9-]+\.json$') {
+    throw 'Select a server-owned campaign authorization filename'
+}
+$policy = Get-Content -LiteralPath (Join-Path $project ('config/' + $Authorization)) -Raw -Encoding UTF8 | ConvertFrom-Json
 if (
     $runtime.schema -ne 'benchmark-runtime-1' -or $runtime.enabled -ne $true -or
-    $authorization.id -notmatch '^ijcai-trajectory-study-[0-9]{8}$' -or
-    (Split-Path -Leaf $controlPath) -ne $authorization.id
+    $policy.id -notmatch '^ijcai-(trajectory-study|unified-route-calibration)-[0-9]{8}(-(cf[0-9]+|ga([1-9][0-9]*)?))?$' -or
+    (Split-Path -Leaf $controlPath) -ne $policy.id
 ) {
     throw 'Invalid campaign ownership'
 }
@@ -22,6 +27,9 @@ if (-not $controlPath.StartsWith($privateRoot + '\', [StringComparison]::Ordinal
 }
 $python = (Resolve-Path -LiteralPath $runtime.python).Path
 $common = '-B -X utf8 -m memorybenchmark.experiments.campaign --runtime-config "' + $runtimePath + '" --control "' + $controlPath + '"'
+if ($Authorization -ne 'authorized-ijcai-trajectory-campaign.json') {
+    $common += ' --authorization ' + $Authorization
+}
 $scheduler = New-Object -ComObject Schedule.Service
 $scheduler.Connect()
 $folder = $scheduler.GetFolder('\')
@@ -68,10 +76,13 @@ function Register-CampaignTask {
     return $folder.RegisterTaskDefinition($Name, $definition, 2, $user, $null, 2, $null)
 }
 
-$suffix = $authorization.id.Substring($authorization.id.Length - 8)
+$suffix = $policy.id -replace '^ijcai-(trajectory-study|unified-route-calibration)-',''
 $queue = Register-CampaignTask -Name ('MemorybenchmarkIJCAIQueue_' + $suffix) -TaskArguments $common -Minutes $runtime.recovery_interval_minutes -AfterBoot $true
-$hourly = Register-CampaignTask -Name ('MemorybenchmarkIJCAIHourly_' + $suffix) -TaskArguments ($common + ' --observe') -Minutes 60 -AfterBoot $false
-$null = $hourly.Run($null)
+$hourly = $null
+if (-not $QueueOnly) {
+    $hourly = Register-CampaignTask -Name ('MemorybenchmarkIJCAIHourly_' + $suffix) -TaskArguments ($common + ' --observe') -Minutes 60 -AfterBoot $false
+    $null = $hourly.Run($null)
+}
 $null = $queue.Run($null)
 @{
     queue = $queue.Name

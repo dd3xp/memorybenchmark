@@ -11,6 +11,26 @@ def fraction(correct, denominator):
     }
 
 
+def unified_repeat_first_choice_success(tasks):
+    """Give each planned repeat of a material and operation one first choice."""
+    seen = set()
+    correct = denominator = 0
+    for task in tasks:
+        operations = task["processing_operations"]
+        if len(operations) != task["necessary_operation_denominator"]:
+            raise ValueError("A required operation was omitted from the audit")
+        for operation in operations:
+            key = operation["material"], operation["operation"]
+            first_correct = operation["first_processing_correct"]
+            if type(first_correct) is not bool:
+                raise ValueError("First choice requires a boolean outcome")
+            if key in seen:
+                denominator += 1
+                correct += first_correct
+            seen.add(key)
+    return fraction(correct, denominator)
+
+
 def processing_accuracy(tasks):
     """Count required opportunities identically for a prefix and a sealed result."""
     encounter = Counter()

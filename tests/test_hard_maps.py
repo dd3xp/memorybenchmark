@@ -33,7 +33,7 @@ class HardMapTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.designs = {
-            key: load_design(station_design(key + "-hard"))
+            key: load_design(station_design(key + "-hard", historical=True))
             for key in ("orcia", "hampi", "angkor")
         }
 
@@ -407,7 +407,7 @@ class HardMapTests(unittest.TestCase):
                     archive,
                     agent="ga",
                     condition="clear",
-                    design_path=station_design("hampi-hard"),
+                    design_path=station_design("hampi-hard", historical=True),
                 )
             self.assertEqual(report["max_turns"], 400)
             self.assertEqual(len(report["tasks"]), 36)
@@ -480,9 +480,9 @@ class HardMapTests(unittest.TestCase):
                         ) as response:
                             detail = json.load(response)
                         self.assertEqual(detail["name"], name)
-                        self.assertEqual(len(detail["triggers"]), 48)
+                        self.assertEqual(len(detail["triggers"]), 24 * 3)
                         first = detail["tasks"][0]["stage_options"][0]
-                        self.assertEqual(len(first["matching_stations"]), 4)
+                        self.assertEqual(len(first["matching_stations"]), 2 * 3)
                         terrain = initial["observation"]["environment"]["terrain"]
                         with urlopen(base + "/" + terrain + "-terrain.svg") as response:
                             self.assertIn("<svg", response.read().decode())

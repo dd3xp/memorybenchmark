@@ -3,6 +3,7 @@
   "map_id": "dingo-normal",
   "terrain": "sand-coast",
   "source_geometry_sha256": "09466cf27827f4d15870edc13af1412b3cd4b8c470394e24264b4b55c3c17263",
+  "road_geometry_sha256": "3a9356b056b7cdf4df6ce0aeb916f7ac6c820a5aa475700722578d1ff2fdbcb2",
   "view_box": [
     0,
     0,

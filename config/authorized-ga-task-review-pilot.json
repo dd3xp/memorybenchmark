@@ -1,0 +1,20 @@
+{
+  "schema": "ga-task-review-pilot-1",
+  "purpose": "Isolated check of autonomous cross-session consolidation. Preserve the paused original campaign. No full study.",
+  "request_id": "ga-task-review-2-capulin-luna6-retain-20261227",
+  "policy": "ga-task-review-2",
+  "upstream": "lsdefine/GenericAgent",
+  "native_commit": "8d7118da2740fe1d4946b9ec8ede392adeffe489",
+  "base_archive_sha256": "641a728650ddaf720220acef18a1ec579a5e42d4a9afb95608acceec0bbb7c9a",
+  "native_archive_sha256": "5b93c08da62322d38aea76cdf5e529fc7ad888fad3ff68572171d797cadf1c32",
+  "baseline_sha256": "f78d256025ec6f490ae9c360ba16e3f53fe17e3f193130b2b3a1e31b25b47fcd",
+  "agent": "ga",
+  "model": "gpt-6-luna",
+  "conditions": ["retain"],
+  "prompt_protocol": "station-fixed-map-task-only-1",
+  "movement_mode": "route",
+  "map": "capulin-easy",
+  "design_file": "unified-flexibility/capulin-easy.json",
+  "design_sha256": "8a0a62de98e626571387409003fffad6bf1827573f05fa30a0ae555d8f68d789",
+  "pilot_tasks": ["T1", "T2"]
+}

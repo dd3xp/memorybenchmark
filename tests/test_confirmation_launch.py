@@ -100,18 +100,20 @@ class ConfirmationLaunchTests(unittest.TestCase):
             "memorybenchmark.experiments.service.freeze", side_effect=self.freeze
         ):
             self.service.prepare(self.request)
-        paired = ExperimentService(self.config, self.scheduler, maps=self.maps)
+        paired = ExperimentService(
+            self.config, self.scheduler, maps=self.maps, conditions=("retain", "clear")
+        )
         with self.assertRaisesRegex(ValueError, "different experiment"):
             paired.create(self.request)
         self.assertEqual(self.dispatched, [])
 
     def test_default_browser_request_cannot_override_server_conditions(self):
-        paired = ExperimentService(self.config, self.scheduler, maps=self.maps)
+        default = ExperimentService(self.config, self.scheduler, maps=self.maps)
         self.assertEqual(
-            paired.preview(self.request)["conditions"], ["retain", "clear"]
+            default.preview(self.request)["conditions"], ["retain"]
         )
         with self.assertRaises(ValueError):
-            paired.preview({**self.request, "conditions": ["retain"]})
+            default.preview({**self.request, "conditions": ["retain", "clear"]})
 
     def test_changed_context_or_extra_condition_is_rejected_before_preparation(self):
         review = self.service.preview(self.request)

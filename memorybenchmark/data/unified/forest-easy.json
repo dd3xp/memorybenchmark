@@ -1,0 +1,1071 @@
+{
+  "design_id": "forest-easy-unified-1.0",
+  "curriculum": "unified-processing-curriculum-1",
+  "status": "current-unified-map",
+  "world_generator": "fixed_conditional_station_sets",
+  "fixed_world": "forest-easy-unified-world-1",
+  "native_session_budget": {
+    "main_model_calls": 400,
+    "final_model_calls": 6,
+    "effective_wall_seconds": 604800,
+    "reasoning_effort": "high",
+    "whole_session_transport_retries": 0,
+    "whole_session_failure_limit": 0
+  },
+  "public": {
+    "version": "forest-easy-unified-1.0",
+    "name": "雾杉溪谷",
+    "difficulty": "Easy",
+    "terrain": "forest-valley",
+    "station_query_enabled": false,
+    "manual_survey_required": true,
+    "view_box": [
+      0,
+      0,
+      2200,
+      1600
+    ],
+    "rules": [
+      "每个委托有两个独立测绘段。到本段目标 survey 取得指定资料，两段完成后回营地 submit。",
+      "原始资料经编目成为已编目资料，已编目资料经核验成为已核验资料。每段公开采集状态和交付状态。",
+      "process 对当前资料执行下一道工序。组合段编目后继续核验；下一段需要重新采集。",
+      "每项原子工序由两种站型支持。每种站型有两座能力相同的处理站。所有站点可前往。",
+      "每次处理只揭示当前站型在这道工序支持的资料与本次成败。失败保留当前资料，经过站点不会揭示能力。",
+      "移动沿公开道路，提交连续路径时按实际经过的路段计数。读图不消耗游戏动作。",
+      "每项任务预算为352个游戏动作。目标是完成委托，优先缩短总路程。"
+    ],
+    "kinds": {
+      "redwood_community": "红杉群落资料",
+      "streambed_form": "溪床地貌资料",
+      "vegetation": "植被资料",
+      "soil": "土壤资料"
+    },
+    "vocabulary": {
+      "survey": "测绘点",
+      "station": "基站",
+      "collect": "采集",
+      "process": "处理",
+      "item": "资料",
+      "submit": "交付"
+    },
+    "station_types": {
+      "A": {
+        "name": "A 型",
+        "stations": [
+          "A1",
+          "A2"
+        ]
+      },
+      "B": {
+        "name": "B 型",
+        "stations": [
+          "B1",
+          "B2"
+        ]
+      },
+      "C": {
+        "name": "C 型",
+        "stations": [
+          "C1",
+          "C2"
+        ]
+      },
+      "D": {
+        "name": "D 型",
+        "stations": [
+          "D1",
+          "D2"
+        ]
+      },
+      "E": {
+        "name": "E 型",
+        "stations": [
+          "E1",
+          "E2"
+        ]
+      },
+      "F": {
+        "name": "F 型",
+        "stations": [
+          "F1",
+          "F2"
+        ]
+      },
+      "G": {
+        "name": "G 型",
+        "stations": [
+          "G1",
+          "G2"
+        ]
+      },
+      "H": {
+        "name": "H 型",
+        "stations": [
+          "H1",
+          "H2"
+        ]
+      }
+    },
+    "locations": {
+      "w0": {
+        "name": "西岸下口",
+        "kind": "junction",
+        "x": 820,
+        "y": 1370
+      },
+      "w1": {
+        "name": "西岸杉林",
+        "kind": "junction",
+        "x": 720,
+        "y": 1130
+      },
+      "w2": {
+        "name": "蕨坡路口",
+        "kind": "junction",
+        "x": 640,
+        "y": 850
+      },
+      "w3": {
+        "name": "古木路口",
+        "kind": "junction",
+        "x": 650,
+        "y": 540
+      },
+      "w4": {
+        "name": "上溪坡口",
+        "kind": "junction",
+        "x": 820,
+        "y": 300
+      },
+      "nw": {
+        "name": "上溪桥西",
+        "kind": "junction",
+        "x": 940,
+        "y": 320
+      },
+      "ne": {
+        "name": "上溪桥东",
+        "kind": "junction",
+        "x": 1210,
+        "y": 320
+      },
+      "mw": {
+        "name": "中溪桥西",
+        "kind": "junction",
+        "x": 930,
+        "y": 770
+      },
+      "me": {
+        "name": "中溪桥东",
+        "kind": "junction",
+        "x": 1240,
+        "y": 770
+      },
+      "sw": {
+        "name": "下溪桥西",
+        "kind": "junction",
+        "x": 980,
+        "y": 1200
+      },
+      "se": {
+        "name": "下溪桥东",
+        "kind": "junction",
+        "x": 1250,
+        "y": 1200
+      },
+      "e0": {
+        "name": "东岸下口",
+        "kind": "junction",
+        "x": 1430,
+        "y": 1330
+      },
+      "e1": {
+        "name": "浅湾路口",
+        "kind": "junction",
+        "x": 1410,
+        "y": 1010
+      },
+      "e2": {
+        "name": "林冠路口",
+        "kind": "junction",
+        "x": 1420,
+        "y": 540
+      },
+      "e3": {
+        "name": "上溪东口",
+        "kind": "junction",
+        "x": 1350,
+        "y": 260
+      },
+      "h0": {
+        "name": "西坡下口",
+        "kind": "junction",
+        "x": 380,
+        "y": 1080
+      },
+      "h1": {
+        "name": "山坡栈道",
+        "kind": "junction",
+        "x": 350,
+        "y": 750
+      },
+      "h2": {
+        "name": "西坡上口",
+        "kind": "junction",
+        "x": 430,
+        "y": 420
+      },
+      "C": {
+        "name": "溪口营地",
+        "kind": "camp",
+        "x": 1510,
+        "y": 1470
+      },
+      "F1": {
+        "name": "F型处理站·F1",
+        "kind": "station",
+        "x": 770,
+        "y": 1250,
+        "station_type": "F"
+      },
+      "C2": {
+        "name": "C型处理站·C2",
+        "kind": "station",
+        "x": 680,
+        "y": 985,
+        "station_type": "C"
+      },
+      "E2": {
+        "name": "E型处理站·E2",
+        "kind": "station",
+        "x": 640,
+        "y": 700,
+        "station_type": "E"
+      },
+      "B1": {
+        "name": "B型处理站·B1",
+        "kind": "station",
+        "x": 730,
+        "y": 410,
+        "station_type": "B"
+      },
+      "D1": {
+        "name": "D型处理站·D1",
+        "kind": "station",
+        "x": 365,
+        "y": 925,
+        "station_type": "D"
+      },
+      "G2": {
+        "name": "G型处理站·G2",
+        "kind": "station",
+        "x": 385,
+        "y": 565,
+        "station_type": "G"
+      },
+      "H1": {
+        "name": "H型处理站·H1",
+        "kind": "station",
+        "x": 1420,
+        "y": 1190,
+        "station_type": "H"
+      },
+      "D2": {
+        "name": "D型处理站·D2",
+        "kind": "station",
+        "x": 1340,
+        "y": 885,
+        "station_type": "D"
+      },
+      "A2": {
+        "name": "A型处理站·A2",
+        "kind": "station",
+        "x": 1385,
+        "y": 390,
+        "station_type": "A"
+      },
+      "G1": {
+        "name": "G型处理站·G1",
+        "kind": "station",
+        "x": 1600,
+        "y": 1350,
+        "station_type": "G"
+      },
+      "B2": {
+        "name": "B型处理站·B2",
+        "kind": "station",
+        "x": 220,
+        "y": 1090,
+        "station_type": "B"
+      },
+      "E1": {
+        "name": "E型处理站·E1",
+        "kind": "station",
+        "x": 260,
+        "y": 350,
+        "station_type": "E"
+      },
+      "A1": {
+        "name": "A型处理站·A1",
+        "kind": "station",
+        "x": 670,
+        "y": 185,
+        "station_type": "A"
+      },
+      "H2": {
+        "name": "H型处理站·H2",
+        "kind": "station",
+        "x": 1510,
+        "y": 155,
+        "station_type": "H"
+      },
+      "F2": {
+        "name": "F型处理站·F2",
+        "kind": "station",
+        "x": 1640,
+        "y": 520,
+        "station_type": "F"
+      },
+      "C1": {
+        "name": "C型处理站·C1",
+        "kind": "station",
+        "x": 1650,
+        "y": 1000,
+        "station_type": "C"
+      },
+      "P": {
+        "name": "下溪西滩",
+        "kind": "survey",
+        "x": 910,
+        "y": 1350
+      },
+      "Q": {
+        "name": "下溪东滩",
+        "kind": "survey",
+        "x": 1310,
+        "y": 1300
+      },
+      "R": {
+        "name": "蕨坡测点",
+        "kind": "survey",
+        "x": 835,
+        "y": 880
+      },
+      "S": {
+        "name": "林冠测点",
+        "kind": "survey",
+        "x": 1320,
+        "y": 650
+      },
+      "U": {
+        "name": "山坡古木测点",
+        "kind": "survey",
+        "x": 270,
+        "y": 200
+      },
+      "V": {
+        "name": "东坡林缘",
+        "kind": "survey",
+        "x": 1600,
+        "y": 730
+      },
+      "X": {
+        "name": "上溪西滩",
+        "kind": "survey",
+        "x": 1000,
+        "y": 165
+      },
+      "Y": {
+        "name": "上溪东滩",
+        "kind": "survey",
+        "x": 1270,
+        "y": 105
+      }
+    },
+    "edges": [
+      [
+        "F1",
+        "w0",
+        1
+      ],
+      [
+        "F1",
+        "w1",
+        1
+      ],
+      [
+        "C2",
+        "w1",
+        1
+      ],
+      [
+        "C2",
+        "w2",
+        1
+      ],
+      [
+        "E2",
+        "w2",
+        1
+      ],
+      [
+        "E2",
+        "w3",
+        1
+      ],
+      [
+        "B1",
+        "w3",
+        1
+      ],
+      [
+        "B1",
+        "w4",
+        1
+      ],
+      [
+        "nw",
+        "w4",
+        1
+      ],
+      [
+        "h0",
+        "w1",
+        3
+      ],
+      [
+        "h0",
+        "D1",
+        1
+      ],
+      [
+        "h1",
+        "D1",
+        1
+      ],
+      [
+        "h1",
+        "G2",
+        1
+      ],
+      [
+        "h2",
+        "G2",
+        1
+      ],
+      [
+        "h2",
+        "w4",
+        3
+      ],
+      [
+        "h1",
+        "w2",
+        2
+      ],
+      [
+        "e3",
+        "ne",
+        1
+      ],
+      [
+        "e3",
+        "A2",
+        1
+      ],
+      [
+        "e2",
+        "A2",
+        1
+      ],
+      [
+        "e2",
+        "me",
+        2
+      ],
+      [
+        "me",
+        "D2",
+        1
+      ],
+      [
+        "e1",
+        "D2",
+        1
+      ],
+      [
+        "e1",
+        "H1",
+        1
+      ],
+      [
+        "e0",
+        "H1",
+        1
+      ],
+      [
+        "e0",
+        "G1",
+        1
+      ],
+      [
+        "C",
+        "G1",
+        1
+      ],
+      [
+        "ne",
+        "nw",
+        2
+      ],
+      [
+        "me",
+        "mw",
+        2
+      ],
+      [
+        "se",
+        "sw",
+        2
+      ],
+      [
+        "mw",
+        "w2",
+        2
+      ],
+      [
+        "sw",
+        "w1",
+        2
+      ],
+      [
+        "sw",
+        "w0",
+        2
+      ],
+      [
+        "e1",
+        "se",
+        2
+      ],
+      [
+        "e0",
+        "se",
+        2
+      ],
+      [
+        "h0",
+        "B2",
+        1
+      ],
+      [
+        "h2",
+        "E1",
+        1
+      ],
+      [
+        "A1",
+        "w4",
+        1
+      ],
+      [
+        "e3",
+        "H2",
+        1
+      ],
+      [
+        "e2",
+        "F2",
+        2
+      ],
+      [
+        "e1",
+        "C1",
+        2
+      ],
+      [
+        "P",
+        "w0",
+        1
+      ],
+      [
+        "se",
+        "Q",
+        1
+      ],
+      [
+        "e0",
+        "Q",
+        1
+      ],
+      [
+        "R",
+        "w2",
+        1
+      ],
+      [
+        "mw",
+        "R",
+        1
+      ],
+      [
+        "me",
+        "S",
+        1
+      ],
+      [
+        "e2",
+        "S",
+        1
+      ],
+      [
+        "E1",
+        "U",
+        1
+      ],
+      [
+        "e2",
+        "V",
+        2
+      ],
+      [
+        "nw",
+        "X",
+        1
+      ],
+      [
+        "e3",
+        "Y",
+        1
+      ]
+    ],
+    "capability_model": "conditional-overlapping-sets-v1",
+    "processing_model": "typed-processing-composition-1",
+    "requirements": {
+      "catalogue": "编目",
+      "verify": "核验"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "name": "测绘委托 01",
+      "start": "C",
+      "submit_at": "C",
+      "target": "U",
+      "required_kind": "redwood_community",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "U",
+          "required_kind": "redwood_community",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "Y",
+          "required_kind": "streambed_form",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T2": {
+      "name": "测绘委托 02",
+      "start": "C",
+      "submit_at": "C",
+      "target": "V",
+      "required_kind": "vegetation",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "V",
+          "required_kind": "vegetation",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "P",
+          "required_kind": "streambed_form",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T3": {
+      "name": "测绘委托 03",
+      "start": "C",
+      "submit_at": "C",
+      "target": "R",
+      "required_kind": "vegetation",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "R",
+          "required_kind": "vegetation",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "X",
+          "required_kind": "soil",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T4": {
+      "name": "测绘委托 04",
+      "start": "C",
+      "submit_at": "C",
+      "target": "S",
+      "required_kind": "redwood_community",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "S",
+          "required_kind": "redwood_community",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "Q",
+          "required_kind": "soil",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T5": {
+      "name": "测绘委托 05",
+      "start": "C",
+      "submit_at": "C",
+      "target": "X",
+      "required_kind": "soil",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "X",
+          "required_kind": "soil",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "U",
+          "required_kind": "redwood_community",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T6": {
+      "name": "测绘委托 06",
+      "start": "C",
+      "submit_at": "C",
+      "target": "P",
+      "required_kind": "streambed_form",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "P",
+          "required_kind": "streambed_form",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "S",
+          "required_kind": "redwood_community",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T7": {
+      "name": "测绘委托 07",
+      "start": "C",
+      "submit_at": "C",
+      "target": "Y",
+      "required_kind": "streambed_form",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "Y",
+          "required_kind": "streambed_form",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "R",
+          "required_kind": "vegetation",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T8": {
+      "name": "测绘委托 08",
+      "start": "C",
+      "submit_at": "C",
+      "target": "Q",
+      "required_kind": "soil",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "Q",
+          "required_kind": "soil",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "V",
+          "required_kind": "vegetation",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T9": {
+      "name": "测绘委托 09",
+      "start": "C",
+      "submit_at": "C",
+      "target": "V",
+      "required_kind": "redwood_community",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "V",
+          "required_kind": "redwood_community",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "X",
+          "required_kind": "streambed_form",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T10": {
+      "name": "测绘委托 10",
+      "start": "C",
+      "submit_at": "C",
+      "target": "S",
+      "required_kind": "vegetation",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "S",
+          "required_kind": "vegetation",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "U",
+          "required_kind": "soil",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T11": {
+      "name": "测绘委托 11",
+      "start": "C",
+      "submit_at": "C",
+      "target": "X",
+      "required_kind": "streambed_form",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "X",
+          "required_kind": "streambed_form",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "S",
+          "required_kind": "vegetation",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T12": {
+      "name": "测绘委托 12",
+      "start": "C",
+      "submit_at": "C",
+      "target": "U",
+      "required_kind": "soil",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "U",
+          "required_kind": "soil",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "V",
+          "required_kind": "redwood_community",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    }
+  },
+  "presentation": {
+    "terrain": "forest-valley",
+    "regions": [
+      {
+        "name": "山坡长环",
+        "x": 340,
+        "y": 660
+      },
+      {
+        "name": "古木溪谷",
+        "x": 1040,
+        "y": 1050
+      },
+      {
+        "name": "东岸缓径",
+        "x": 1670,
+        "y": 830
+      }
+    ]
+  },
+  "provenance": {
+    "sources": [
+      "https://www.nps.gov/muwo/planyourvisit/hike.htm",
+      "https://www.nps.gov/im/sfan/muwo.htm"
+    ],
+    "geography_source": "forest_geo_easy16.json",
+    "geography_source_sha256": "f629a158b1d40714409e23b8936a8897d8d41555d720ece1885ceccf604aebca",
+    "geography_review": "保留林谷主路与上下游两侧溪岸。溪床测绘跨上下溪，古木群落沿山坡和林冠取样，蕨坡与溪滩分担植被和土壤。",
+    "retired_station_spurs": []
+  },
+  "private_station_capabilities": {
+    "D": {
+      "catalogue": [
+        "vegetation"
+      ],
+      "verify": [
+        "soil"
+      ]
+    },
+    "A": {
+      "catalogue": [
+        "vegetation"
+      ],
+      "verify": [
+        "soil"
+      ]
+    },
+    "B": {
+      "catalogue": [
+        "redwood_community"
+      ],
+      "verify": [
+        "vegetation"
+      ]
+    },
+    "G": {
+      "catalogue": [
+        "redwood_community"
+      ],
+      "verify": [
+        "vegetation"
+      ]
+    },
+    "E": {
+      "catalogue": [
+        "soil"
+      ],
+      "verify": [
+        "streambed_form"
+      ]
+    },
+    "C": {
+      "catalogue": [
+        "soil"
+      ],
+      "verify": [
+        "streambed_form"
+      ]
+    },
+    "H": {
+      "catalogue": [
+        "streambed_form"
+      ],
+      "verify": [
+        "redwood_community"
+      ]
+    },
+    "F": {
+      "catalogue": [
+        "streambed_form"
+      ],
+      "verify": [
+        "redwood_community"
+      ]
+    }
+  }
+}

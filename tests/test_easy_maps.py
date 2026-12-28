@@ -119,7 +119,7 @@ class EasyMapsTests(unittest.TestCase):
                     self.assertNotIn('capabilities', initial)
                     self.assertFalse(any(token in json.dumps(initial['observation'], ensure_ascii=False).lower() for token in FORBIDDEN))
                     with urlopen(base+'/api/field/design?map='+key+'-easy&instance_id='+initial['instance_id']) as response:
-                        self.assertEqual(len(json.load(response)['triggers']), 16)
+                        self.assertEqual(len(json.load(response)["triggers"]), 8 * 3)
             finally:
                 server.shutdown(); server.server_close(); thread.join()
 

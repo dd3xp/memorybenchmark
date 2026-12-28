@@ -237,7 +237,7 @@ window.WorldAtlasView = class extends AtlasView {
     }
     if (o.layers?.labels!==false) {this.drawCountryNames(u);this.drawPlaceNames(u,zoom);}
     this.drawRegionPins(regions,u);
-    this.legend.hidden=!this.expandedRegions.some(r=>Object.keys(r.map.processing_regions).length);
+    this.legend.hidden=!this.expandedRegions.some(r=>Object.keys(r.map.processing_regions||{}).length);
     if(focused)this.svg.querySelector('[data-node="'+CSS.escape(focused)+'"]')?.focus({preventScroll:true});
     const latitude=Math.atan(Math.sinh((180-(b[1]+b[3]/2)/1000)*Math.PI/180));
     const metres=u*111.195*Math.cos(latitude), target=metres*80;
@@ -303,11 +303,12 @@ window.WorldAtlasView = class extends AtlasView {
       const selected=own&&id===o.selected,near=own&&o.neighbors?.includes(id);
       const size=(here||target||selected?6:detail?transit?2.2:5:transit?1.2:2.5)*u;
       const g=this.el('g',{transform:`translate(${n.x} ${n.y})`,'data-node':own?id:region.id+'/'+id,role:'button',tabindex:'0','aria-label':`${region.name} ${n.name} ${id}`});
-      g.append(this.el('title',{},`${n.name} ${id}${n.region_category?' · '+d.processing_regions[n.region_category]:''}`));
+      const processingRegion=d.processing_regions?.[n.region_category];
+      g.append(this.el('title',{},`${n.name} ${id}${processingRegion?' · '+processingRegion:''}`));
       g.append(this.el('circle',{r:15*u,class:'geo-selected',opacity:selected?'1':'0'}));
       if(here)g.append(this.el('circle',{r:15*u,class:'geo-halo'}));
       const cls=here?'geo-current':target?'geo-goal':n.kind==='station'?'geo-dot geo-station':transit?'geo-transit':'geo-dot';
-      if(n.kind==='station')g.append(this.el('rect',{x:-size,y:-size,width:size*2,height:size*2,rx:1.5*u,class:cls,...(n.region_category?{style:'fill:'+({natural:'#7c9a75',settlement:'#bd9971',habitat:'#a192b4'}[n.region_category])}:{})}));
+      if(n.kind==='station')g.append(this.el('rect',{x:-size,y:-size,width:size*2,height:size*2,rx:1.5*u,class:cls,...(processingRegion?{style:'fill:'+({natural:'#7c9a75',settlement:'#bd9971',habitat:'#a192b4'}[n.region_category])}:{})}));
       else if(n.kind==='camp')g.append(this.el('path',{d:`M0 ${-8*u}L${8*u} ${6*u}H${-8*u}Z`,class:cls}));
       else g.append(this.el('circle',{r:size,class:cls}));
       if(o.layers?.labels!==false&&(here||target||selected||near||n.kind==='camp'||(!dense||detail)&&!transit)) {

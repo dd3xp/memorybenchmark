@@ -15,6 +15,8 @@ from .station_knowledge import (
 )
 from itertools import product
 
+from . import station_composition as composition
+
 from .station_capability import (
     active_stage,
     capability_groups,
@@ -236,6 +238,8 @@ def known_world_route(design, task_id, assignment):
     """Human design/analysis only: jointly enumerate matching stage endpoints."""
     task = design["tasks"][task_id]
     stages = task_stages(task)
+    if composition.enabled(design):
+        return typed_world_route(design, task, stages, assignment)
     matches = [
         [
             s
@@ -264,3 +268,53 @@ def known_world_route(design, task_id, assignment):
         options.append((distance, len(path), stations, path))
     distance, _, stations, path = min(options)
     return {"path": path, "distance": distance, "stations": list(stations)}
+
+
+def typed_world_route(design, task, stages, assignment):
+    """Shortest legal route through every required operation, including intermediates."""
+    waypoints, operation_counts = [], []
+    for stage in stages:
+        waypoints.append((stage["target"],))
+        operations = composition.requirements(stage)
+        operation_counts.append(len(operations))
+        for operation in operations:
+            waypoints.append(
+                tuple(
+                    station
+                    for station, capabilities in assignment.items()
+                    if region_matches(design, stage, station)
+                    and supports(capabilities, stage["required_kind"], operation)
+                )
+            )
+    waypoints.append((task["submit_at"],))
+    start = task["start"]
+    edges = tuple(tuple(edge) for edge in design["public"]["edges"])
+    routes = {start: (0, 0, (start,), ())}
+    for options in waypoints:
+        candidates = {}
+        for previous, (cost, moves, path, reached) in routes.items():
+            legs = _routes_from(edges, previous)
+            for stop in options:
+                leg, distance = legs[stop]
+                candidate = (
+                    cost + distance,
+                    moves + len(leg) - 1,
+                    path + leg[1:],
+                    reached + (stop,),
+                )
+                if stop not in candidates or candidate < candidates[stop]:
+                    candidates[stop] = candidate
+        routes = candidates
+    if task["submit_at"] not in routes:
+        raise ValueError("A processing stage has no legal chain to the final camp")
+    distance, _, path, reached = routes[task["submit_at"]]
+    index, station_chains = 0, []
+    for count in operation_counts:
+        station_chains.append(list(reached[index + 1 : index + count + 1]))
+        index += count + 1
+    return {
+        "path": list(path),
+        "distance": distance,
+        "stations": [chain[-1] for chain in station_chains],
+        "station_chains": station_chains,
+    }

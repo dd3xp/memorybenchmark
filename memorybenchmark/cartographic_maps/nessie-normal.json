@@ -3,6 +3,7 @@
   "map_id": "nessie-normal",
   "terrain": "long-lake-normal",
   "source_geometry_sha256": "15733b9a507dfcbba3d19606a77bda1d224e1e2209721bb822042339acc75cfb",
+  "road_geometry_sha256": "e3e742235c2456d5c7c189b4188d1491d89424cf50ffaf61ed8293fb11a94895",
   "view_box": [
     0,
     0,

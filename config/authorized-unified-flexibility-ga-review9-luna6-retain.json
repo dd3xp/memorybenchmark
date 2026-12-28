@@ -1,0 +1,41 @@
+{
+  "schema": "benchmark-campaign-1",
+  "id": "ijcai-trajectory-study-20261227-ga9",
+  "authorized_by": "New full run of GenericAgent ga-task-review-9 with GPT-6 Luna on all twelve original unified 1.2 maps. Retain only, up to four simultaneous maps, independent baselines. Leave prior campaigns paused and exclude all pilot data. Observe in-play memory reads passively.",
+  "agent": "ga",
+  "native_upstream": "lsdefine/GenericAgent",
+  "native_commit": "8d7118da2740fe1d4946b9ec8ede392adeffe489",
+  "native_archive_sha256": "14ccea86ac720118f30d7bf90b2c673480ac42fff42fa5ce778b649339710378",
+  "study_file": "ijcai-trajectory-study-unified-flexibility-ga-luna6-task-only.json",
+  "study_sha256": "5c6abd23862f64afaba2c667864f0a301971bed93dacc16b9e4c19bc40f3164c",
+  "movement_mode": "route",
+  "prompt_protocol": "station-fixed-map-task-only-1",
+  "maps": [
+    "capulin-easy",
+    "forest-easy",
+    "cascade-easy",
+    "nessie-normal",
+    "dingo-normal",
+    "boar-normal",
+    "orcia-hard",
+    "hampi-hard",
+    "angkor-hard",
+    "scandinavia-lunatic",
+    "mongolia-lunatic",
+    "andes-lunatic"
+  ],
+  "conditions": [
+    "retain"
+  ],
+  "models": [
+    "gpt-6-luna"
+  ],
+  "baseline_sha256": "f78d256025ec6f490ae9c360ba16e3f53fe17e3f193130b2b3a1e31b25b47fcd",
+  "remaining_pairs": 12,
+  "remaining_task_outcomes": 360,
+  "parallel_pairs_per_gateway": 4,
+  "sealed_pairs": [],
+  "native_base_archive_sha256": "641a728650ddaf720220acef18a1ec579a5e42d4a9afb95608acceec0bbb7c9a",
+  "task_review_policy": "ga-task-review-9",
+  "observe_memory_reads": true
+}

@@ -4,6 +4,7 @@ Python: ``from game_client import action; print(action('move', target='J'))``.
 CLI: ``python -m game_client move J`` (or ``read``, ``inspect``, ``process``, ...).
 The endpoint is task-scoped and supplied by the isolated runner.
 """
+
 import argparse
 import json
 import os
@@ -18,6 +19,7 @@ MAX_MESSAGE = 4 * 1024**2
 
 class DecisionBoundaryReached(BaseException):
     """End the current script while preserving feedback from its accepted step."""
+
     def __init__(self, response):
         self.response = response
         super().__init__(json.dumps(response, ensure_ascii=False))
@@ -38,7 +40,9 @@ def request(method, params=None, *, endpoint=None):
         # before a preceding bounded model request can release that pipe.
         connection.settimeout(300)
         connection.connect(address)
-        payload = json.dumps({"method": method, "params": params or {}}, ensure_ascii=False)
+        payload = json.dumps(
+            {"method": method, "params": params or {}}, ensure_ascii=False
+        )
         connection.sendall(payload.encode("utf-8") + b"\n")
         with connection.makefile("rb") as stream:
             line = stream.readline(MAX_MESSAGE + 1)
@@ -47,11 +51,13 @@ def request(method, params=None, *, endpoint=None):
     return json.loads(line)
 
 
-def action(action, target=None, *, endpoint=None):
+def action(action, target=None, *, path=None, endpoint=None):
     """Execute exactly the requested public operation; never plan or retrieve."""
     args = {"action": action}
     if target is not None:
         args["target"] = target
+    if path is not None:
+        args["path"] = path
     result = request("call", args, endpoint=endpoint)
     if result.get("error") == "decision_boundary":
         raise DecisionBoundaryReached(result)
@@ -69,9 +75,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action")
     parser.add_argument("target", nargs="?")
+    parser.add_argument("--path", nargs="+")
     args = parser.parse_args()
     try:
-        result = action(args.action, args.target)
+        result = action(args.action, args.target, path=args.path)
     except DecisionBoundaryReached as stopped:
         print(json.dumps(stopped.response, ensure_ascii=False))
         raise SystemExit(75)

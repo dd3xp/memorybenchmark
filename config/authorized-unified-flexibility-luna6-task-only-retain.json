@@ -1,0 +1,58 @@
+{
+  "schema": "benchmark-campaign-1",
+  "id": "ijcai-trajectory-study-20261226",
+  "authorized_by": "The user requested all eleven remaining maps on GPT-6 Luna, with four concurrent retain-only experiments. Reuse the sealed task-only Capulin trial.",
+  "study_file": "ijcai-trajectory-study-unified-flexibility-luna6-task-only.json",
+  "study_sha256": "06412a23caf7f0f1936b4275ae0c87217ec070e22ae45e577f9ca39a63b08571",
+  "movement_mode": "route",
+  "prompt_protocol": "station-fixed-map-task-only-1",
+  "maps": [
+    "capulin-easy",
+    "forest-easy",
+    "cascade-easy",
+    "nessie-normal",
+    "dingo-normal",
+    "boar-normal",
+    "orcia-hard",
+    "hampi-hard",
+    "angkor-hard",
+    "scandinavia-lunatic",
+    "mongolia-lunatic",
+    "andes-lunatic"
+  ],
+  "conditions": [
+    "retain"
+  ],
+  "models": [
+    "gpt-6-luna"
+  ],
+  "baseline_sha256": "61206e99079c991b44907fbb417f595c7f3372cc7c6229c864aa48e71478cb86",
+  "remaining_pairs": 11,
+  "remaining_task_outcomes": 348,
+  "parallel_pairs_per_gateway": 4,
+  "sealed_pairs": [
+    {
+      "model": "gpt-6-luna",
+      "map": "capulin-easy",
+      "design_id": "capulin-easy-unified-1.2",
+      "context_tokens": 272000,
+      "tasks": 12,
+      "pair_id": "86c446e06dc85f6f72de737a9d3943ea",
+      "prompt_protocol": "station-fixed-map-task-only-1",
+      "arms": [
+        {
+          "id": "bcbaff056dae4d1288364819f0ba0ed4",
+          "condition": "retain",
+          "phase": "sealed",
+          "completed": 12,
+          "archive_sha256": "2b47e0964c0a5ecd7d38052e6cc27cfbc0a2d138c0ceba5caa5801cfc8ff0490",
+          "repeat_first_choice_success": {
+            "correct": 24,
+            "denominator": 24,
+            "rate": 1
+          }
+        }
+      ]
+    }
+  ]
+}

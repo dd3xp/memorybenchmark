@@ -1,0 +1,212 @@
+{
+  "capulin-easy": {
+    "base": "capulin_easy16.json",
+    "seed": 1723,
+    "geography_review": "保持火山口环路和坡脚支线。岩性放在火山缘与下熔岩区，剖面放在南坡与地层点，坡面土壤和沟谷侵蚀覆盖东西两侧。",
+    "sites": {
+      "lithology": ["P", "Q", "U"],
+      "soil": ["V", "Y", "S"],
+      "profile": ["R", "S", "P"],
+      "erosion_form": ["X", "U", "V"]
+    }
+  },
+  "forest-easy": {
+    "base": "forest_geo_easy16.json",
+    "seed": 2069,
+    "geography_review": "保留林谷主路与上下游两侧溪岸。溪床测绘跨上下溪，古木群落沿山坡和林冠取样，蕨坡与溪滩分担植被和土壤。",
+    "sites": {
+      "redwood_community": ["U", "S", "V"],
+      "streambed_form": ["P", "Y", "X"],
+      "vegetation": ["R", "V", "S"],
+      "soil": ["Q", "X", "U"]
+    }
+  },
+  "cascade-easy": {
+    "base": "cascade_easy16.json",
+    "seed": 2903,
+    "geography_review": "沿阶梯湖由上至下保留栈道和崖边支路。跌水断面使用青潭与末端瀑段，湖岸及水质分布于多级湖盆，石灰华覆盖崖壁和石滩。",
+    "sites": {
+      "tufa_deposit": ["U", "V", "P"],
+      "shore": ["Q", "R", "X"],
+      "waterfall_section": ["S", "Y", "U"],
+      "water_quality": ["R", "X", "V"]
+    }
+  },
+  "nessie-normal": {
+    "base": "nessie_normal24.json",
+    "seed": 3259,
+    "geography_review": "保持南北长湖、东西两岸及山谷回路。湖面目击、声响、水纹和水样分配给不同岸段，坡地林样与南岸沉积走不同支路。",
+    "sites": {
+      "shore": ["P", "V", "T"],
+      "bathymetry": ["R", "T", "Q"],
+      "vegetation": ["X", "Z", "O"],
+      "sediment": ["T", "W", "P"],
+      "lake_sighting": ["Q", "R", "V"],
+      "animal_echo": ["Y", "S", "W"],
+      "surface_wake": ["V", "Q", "Y"],
+      "water_edna": ["W", "U", "Z"]
+    }
+  },
+  "dingo-normal": {
+    "base": "dingo_normal24.json",
+    "seed": 4051,
+    "geography_review": "保留岛上干线、内湖和海岸支线。岸鸟和岸线覆盖外海岸，沉积使用内湖与湿地，野犬足迹和叫声沿沙脊与林缘，爬行动物分布于溪畔与林地。",
+    "sites": {
+      "shore": ["Q", "Y", "X"],
+      "sediment": ["W", "V", "Z"],
+      "vegetation": ["S", "R", "U"],
+      "elevation": ["O", "P", "T"],
+      "dingo_tracks": ["X", "T", "S"],
+      "dingo_calls": ["R", "O", "P"],
+      "shorebird_record": ["Y", "Q", "V"],
+      "reptile_signs": ["Z", "U", "R"]
+    }
+  },
+  "boar-normal": {
+    "base": "boar_normal24.json",
+    "seed": 4733,
+    "geography_review": "保留森林坡面与双溪合流的环路。足迹、翻拱和鹿迹使用不同林缘支路，水系资料穿过上下游，植被和林鸟覆盖北岭及东南林地。",
+    "sites": {
+      "vegetation": ["X", "V", "Q"],
+      "soil": ["U", "O", "R"],
+      "drainage": ["S", "W", "U"],
+      "streambed_form": ["Y", "R", "W"],
+      "boar_tracks": ["Z", "T", "O"],
+      "boar_rooting": ["R", "P", "X"],
+      "deer_activity": ["T", "W", "V"],
+      "woodland_birds": ["Q", "P", "Z"]
+    }
+  },
+  "orcia-hard": {
+    "base": "orcia_hard36.json",
+    "seed": 5483,
+    "geography_review": "保留奥尔恰丘陵、谷底河道和历史道路。地质目标沿白垩坡及脊线，水工与排水沿泉地、河岸和梯田，聚落与建成形态使用村畴和旧道相邻的调查点。",
+    "sites": {
+      "profile": ["v02", "v03", "v12"],
+      "vegetation": ["v01", "v06", "v13"],
+      "soil": ["v03", "v09", "v15"],
+      "elevation": ["v05", "v04", "v16"],
+      "lithology": ["v02", "v10", "v07"],
+      "slope": ["v06", "v14", "v02"],
+      "drainage": ["v07", "v12", "v10"],
+      "waterworks": ["v11", "v08", "v09"],
+      "land_cover": ["v04", "v13", "v14"],
+      "built_form": ["v15", "v11", "v03"],
+      "settlement_layout": ["v09", "v11", "v08"],
+      "historic_road": ["v13", "v16", "v04"]
+    }
+  },
+  "hampi-hard": {
+    "base": "hampi_hard36.json",
+    "seed": 6421,
+    "geography_review": "保留河谷、岩隘、田畴和旧作坊之间的道路。砾滩和河湾支持水文取样，岩隘和双岩谷支持地形调查，作坊、院地与远田分担聚落目标。",
+    "sites": {
+      "shore": ["v01", "v03", "v05"],
+      "streamflow": ["v02", "v04", "v01"],
+      "water_quality": ["v05", "v15", "v02"],
+      "profile": ["v06", "v08", "v03"],
+      "lithology": ["v07", "v03", "v06"],
+      "erosion_form": ["v04", "v03", "v07"],
+      "elevation": ["v02", "v14", "v04"],
+      "soil": ["v09", "v08", "v13"],
+      "built_form": ["v10", "v12", "v11"],
+      "waterworks": ["v15", "v16", "v08"],
+      "settlement_layout": ["v12", "v11", "v16"],
+      "historic_road": ["v14", "v10", "v09"]
+    }
+  },
+  "angkor-hard": {
+    "base": "angkor_hard36.json",
+    "seed": 7753,
+    "geography_review": "保留东西水池、城渠和外侧村田的路网。水文、沉积与水工覆盖池岸、城渠和东渠，林地和远村提供可在不同位置重用的处理目标。",
+    "sites": {
+      "bathymetry": ["v03", "v12", "v04"],
+      "water_quality": ["v08", "v09", "v10"],
+      "sediment": ["v04", "v12", "v03"],
+      "drainage": ["v10", "v03", "v12"],
+      "waterworks": ["v12", "v04", "v08"],
+      "soil": ["v02", "v15", "v09"],
+      "vegetation": ["v01", "v07", "v05"],
+      "profile": ["v09", "v02", "v15"],
+      "land_cover": ["v07", "v02", "v11"],
+      "built_form": ["v06", "v05", "v13"],
+      "settlement_layout": ["v11", "v13", "v16"],
+      "historic_road": ["v14", "v13", "v06"]
+    }
+  },
+  "scandinavia-lunatic": {
+    "base": "scandinavia_lunatic_recall64.json",
+    "seed": 8123,
+    "pairing_axis": "y",
+    "retired_spurs": ["A3", "E3", "E1", "S1", "H1", "D2", "W1"],
+    "geography_review": "保留峡湾两岸、半岛及全部渡线。撤下七条邻近另一站点的末端站支路；同型站分布在不同纬向位置，所有路线互通。各资料在沿岸和内陆的原测点中单独选三个目标。",
+    "sites": {
+      "profile": ["v44", "v33", "v47"],
+      "elevation": ["v42", "v30", "v41"],
+      "shore": ["v12", "v27", "v62"],
+      "drainage": ["v17", "v31", "v14"],
+      "sediment": ["v02", "v26", "v35"],
+      "vegetation": ["v09", "v24", "v28"],
+      "lithology": ["v64", "v04", "v51"],
+      "water_quality": ["v11", "v19", "v55"],
+      "waterbird_record": ["v56", "v43", "v60"],
+      "otter_signs": ["v13", "v57", "v45"],
+      "livestock_signs": ["v10", "v23", "v15"],
+      "woodland_birds": ["v06", "v49", "v16"],
+      "built_form": ["v18", "v54", "v07"],
+      "waterworks": ["v03", "v25", "v61"],
+      "settlement_layout": ["v01", "v52", "v37"],
+      "historic_road": ["v38", "v53", "v08"]
+    }
+  },
+  "mongolia-lunatic": {
+    "base": "mongolia_lunatic_recall64.json",
+    "seed": 9079,
+    "pairing_axis": "x",
+    "retired_spurs": ["A3", "C3", "E2", "L1", "I2", "Q2", "V2"],
+    "geography_review": "保持东西草原走廊、盆地环路及原跨水连接。选点覆盖两端、高地和中段路线；旧站支路缩减以横向站点距离为依据，同型站按东西方向配对。",
+    "sites": {
+      "profile": ["v42", "v03", "v34"],
+      "elevation": ["v18", "v46", "v55"],
+      "slope": ["v04", "v27", "v16"],
+      "soil": ["v32", "v49", "v36"],
+      "drainage": ["v07", "v22", "v14"],
+      "vegetation": ["v02", "v24", "v62"],
+      "lithology": ["v33", "v25", "v58"],
+      "land_cover": ["v05", "v26", "v64"],
+      "ungulate_tracks": ["v56", "v30", "v48"],
+      "livestock_signs": ["v41", "v06", "v29"],
+      "farmland_birds": ["v20", "v47", "v31"],
+      "small_mammal_signs": ["v01", "v21", "v37"],
+      "built_form": ["v63", "v28", "v45"],
+      "waterworks": ["v08", "v43", "v12"],
+      "settlement_layout": ["v10", "v35", "v19"],
+      "historic_road": ["v15", "v50", "v13"]
+    }
+  },
+  "andes-lunatic": {
+    "base": "andes_lunatic_recall64.json",
+    "seed": 10613,
+    "pairing_axis": "y",
+    "retired_spurs": ["A1", "W1", "D1", "K2", "E2", "G3", "U3"],
+    "geography_review": "保留南北山地走廊、山口横桥及跨水连接。岩性、高程和侵蚀点沿高地与峡谷分布，农牧和聚落选用原调查地点。只收回相邻站附近的七条末端支路。",
+    "sites": {
+      "profile": ["v12", "v57", "v17"],
+      "elevation": ["v01", "v62", "v44"],
+      "slope": ["v08", "v60", "v19"],
+      "soil": ["v47", "v33", "v31"],
+      "drainage": ["v05", "v61", "v21"],
+      "lithology": ["v14", "v38", "v49"],
+      "erosion_form": ["v18", "v37", "v29"],
+      "land_cover": ["v09", "v26", "v50"],
+      "ungulate_tracks": ["v63", "v28", "v20"],
+      "livestock_signs": ["v45", "v34", "v53"],
+      "woodland_birds": ["v16", "v59", "v43"],
+      "small_mammal_signs": ["v03", "v24", "v13"],
+      "built_form": ["v46", "v64", "v55"],
+      "waterworks": ["v06", "v30", "v54"],
+      "settlement_layout": ["v02", "v27", "v22"],
+      "historic_road": ["v15", "v04", "v48"]
+    }
+  }
+}

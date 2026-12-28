@@ -31,7 +31,8 @@
   function selectNode(id) {
     node=id;const place=current.map.locations[id];if(!place)return;
     $('location-sheet').hidden=false;
-    $('location-name').textContent=place.name+(place.region_category?' · '+current.map.processing_regions[place.region_category]:'');
+    const processingRegion=current.map.processing_regions?.[place.region_category];
+    $('location-name').textContent=place.name+(processingRegion?' · '+processingRegion:'');
     $('location-id').textContent=id;const neighbors=$('neighbors');neighbors.replaceChildren();
     for(const[a,b,w]of current.map.edges) {
       const to=a===id?b:b===id?a:null;if(!to)continue;

@@ -374,7 +374,7 @@ def main():
         read,
         snapshot,
     )
-    from memorybenchmark.experiments.config import RuntimeConfig
+    from memorybenchmark.experiments.config import RuntimeConfig, pilot_directory
     from memorybenchmark.experiments.repository import exclusive, utc
     from memorybenchmark.experiments.scheduler import WindowsScheduler
     from memorybenchmark.experiments.service import ExperimentService
@@ -417,11 +417,7 @@ def main():
                 directory = filesystem_path(service.repository.pair_directory(pair_id))
                 for job in pair["jobs"]:
                     root = directory / job["condition"]
-                    run = (
-                        root
-                        / "runtime-hermes/.runs"
-                        / f"pilot-hermes-{job['condition']}-{job['map']}-{pair_id[:12]}"
-                    )
+                    run = pilot_directory(root, job)
                     require(
                         job["id"] in pair["dispatched_jobs"]
                         and root.resolve().parent == directory.resolve()

@@ -10,6 +10,8 @@ import json
 import os
 from pathlib import Path
 
+from ..request_recovery import durable_json
+
 
 def read(path):
     return json.loads(Path(path).read_text(encoding="utf-8-sig"))
@@ -61,8 +63,7 @@ def execute(output, jail, model, *, checkpoint_observer=None):
     """The original experiment() caller already holds this run's ownership lock."""
     from memorybenchmark.ga_runtime import filesystem_path, memory_manifest
     from memorybenchmark.prototypes.station_capability import StationGame
-    from memorybenchmark.prototypes.station_independent import now, save_json
-    from memorybenchmark.prototypes.station_pilot import StationNativeSessions
+    from memorybenchmark.prototypes.station_independent import native_sessions, now
     from memorybenchmark.prototypes.station_parallel import _completed_peer
 
     output = filesystem_path(output)
@@ -98,22 +99,7 @@ def execute(output, jail, model, *, checkpoint_observer=None):
             memory = folder / "memory-after"
     else:
         game = StationGame(report["world"], design)
-    native = StationNativeSessions(
-        output / "source/hermes-agent",
-        output / "support",
-        jail,
-        agent="hermes",
-        feedback_mode=report["feedback_mode"],
-        game_access="native",
-        action_policy=report["action_policy"],
-        movement_mode=report.get("movement_mode", "step"),
-        model_alias=report["model_alias"],
-        reasoning_effort=report["reasoning_effort"],
-        seed=report["seed"],
-        max_turns=report["max_turns"],
-        final_turns=report["final_turns"],
-        wall_seconds=report["wall_seconds"],
-    )
+    native = native_sessions(output, jail, report)
     if not (output / "probe/summary.json").is_file():
         if count == 0 and report["status"] == "ready":
             native.probe(baseline, output / "probe")
@@ -134,7 +120,7 @@ def execute(output, jail, model, *, checkpoint_observer=None):
             "resume_policy": "own_committed_boundary; unchanged_prefix; original_final_strict_audit",
         }
     )
-    save_json(output / "pilot.json", report)
+    durable_json(output / "pilot.json", report)
     try:
         if count and checkpoint_observer is not None:
             checkpoint_observer(report, game)
@@ -157,21 +143,21 @@ def execute(output, jail, model, *, checkpoint_observer=None):
                 )
             from memorybenchmark.model_context import context_configuration
 
+            if not result["infrastructure_ok"]:
+                raise RuntimeError(
+                    "Native infrastructure failed; preserve task for classification"
+                )
             if result["initial_session"][
                 "native_context_configuration"
             ] != context_configuration(report["model_alias"]):
                 raise ValueError(
                     "Actual native context differs from frozen configuration"
                 )
-            if not result["infrastructure_ok"]:
-                raise RuntimeError(
-                    "Native infrastructure failed; preserve task for classification"
-                )
             verified = _completed_peer(
                 folder, game, task, condition, task_memory, report
             )
             report["sessions"].append({"name": name, **verified})
-            save_json(output / "pilot.json", report)
+            durable_json(output / "pilot.json", report)
             game = restore(
                 design,
                 report["world"],
@@ -204,9 +190,9 @@ def execute(output, jail, model, *, checkpoint_observer=None):
                 "at_utc": now(),
             },
         )
-        save_json(output / "pilot.json", report)
+        durable_json(output / "pilot.json", report)
         raise
-    save_json(output / "pilot.json", report)
+    durable_json(output / "pilot.json", report)
     return report
 
 

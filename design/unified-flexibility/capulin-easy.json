@@ -1,0 +1,63 @@
+{
+  "geography_review": "火山口北、东和西缘保留环线，另用坡脚熔岩岔口、南侧通路和既有坡地道路设置第三座同型站。岩性和剖面围绕露头、火山缘与南坡取样，土壤和侵蚀沿东西坡及沟谷换点。",
+  "station_junctions": {
+    "A": "q7",
+    "B": "b0",
+    "C": "b2",
+    "D": "q2",
+    "E": "q3",
+    "F": "q6",
+    "G": "q4",
+    "H": "b3"
+  },
+  "survey_sites": {
+    "lithology": {
+      "first": [
+        "U",
+        "Q",
+        "R"
+      ],
+      "repeat": [
+        "P",
+        "P",
+        "Q"
+      ]
+    },
+    "soil": {
+      "first": [
+        "V",
+        "V",
+        "Y"
+      ],
+      "repeat": [
+        "X",
+        "Y",
+        "V"
+      ]
+    },
+    "profile": {
+      "first": [
+        "P",
+        "P",
+        "X"
+      ],
+      "repeat": [
+        "R",
+        "R",
+        "S"
+      ]
+    },
+    "erosion_form": {
+      "first": [
+        "U",
+        "S",
+        "V"
+      ],
+      "repeat": [
+        "V",
+        "Y",
+        "X"
+      ]
+    }
+  }
+}

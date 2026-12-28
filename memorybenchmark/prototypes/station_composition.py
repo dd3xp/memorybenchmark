@@ -8,6 +8,7 @@ from collections import Counter
 from dataclasses import replace
 
 PROTOCOL = "typed-processing-composition-1"
+OUTCOME_ONLY_FEEDBACK = "outcome-only-1"
 STATES = {"raw": "原始资料", "catalogued": "已编目资料", "verified": "已核验资料"}
 OPERATIONS = {"raw": "catalogue", "catalogued": "verify"}
 OUTPUTS = {"catalogue": "catalogued", "verify": "verified"}
@@ -15,6 +16,17 @@ OUTPUTS = {"catalogue": "catalogued", "verify": "verified"}
 
 def enabled(design):
     return design["public"].get("processing_model") == PROTOCOL
+
+
+def outcome_only(design):
+    return (
+        enabled(design)
+        and design["public"].get("processing_feedback") == OUTCOME_ONLY_FEEDBACK
+    )
+
+
+def outcome_key(feedback):
+    return feedback["required_kind"], feedback["station_type"], feedback["requirement"]
 
 
 def current_state(stage, state):
@@ -74,7 +86,7 @@ def validate_allocation(design):
     combinations = Counter()
     for task_index, task in enumerate(design["tasks"].values()):
         if len(task["stages"]) != 2:
-            raise ValueError("Hard commissions have two independent stages")
+            raise ValueError("Commissions have two independent stages")
         for stage in task["stages"]:
             validate_stage(stage)
             operations = requirements(stage)
@@ -107,15 +119,54 @@ def validate_allocation(design):
         )
     return {
         "tasks": len(design["tasks"]),
-        "stages": 72,
-        "basic_experiences": 24,
-        "standalone_stages": 48,
-        "combined_stages": 24,
-        "necessary_operations": 96,
+        "stages": sum(single.values()) + sum(combinations.values()),
+        "basic_experiences": len(expected),
+        "standalone_stages": sum(single.values()),
+        "combined_stages": sum(combinations.values()),
+        "necessary_operations": sum(single.values()) + sum(combined.values()),
         "per_experience_standalone": 2,
         "per_experience_combined": 2,
         "prerequisite_policy": "both basic operations first occur in earlier normal scored tasks",
     }
+
+
+def _attempt_evidence(prior, processing):
+    """Link an attempt only to receipts delivered before it, at the type level."""
+    earlier = {}
+    for event in prior:
+        feedback = event["delivered"]["feedback"]
+        if feedback["kind"] == "processing_outcome":
+            earlier.setdefault(
+                outcome_key(feedback),
+                {
+                    "event_id": event["event_id"],
+                    "task_id": event["task_id"],
+                    "result": feedback["result"],
+                },
+            )
+    current = {}
+    attempts = {}
+    for event in processing:
+        feedback = event["delivered"]["feedback"]
+        key = outcome_key(feedback)
+        source = {
+            "event_id": event["event_id"],
+            "task_id": event["task_id"],
+            "result": feedback["result"],
+        }
+        attempts[event["event_id"]] = {
+            **source,
+            "station_type": feedback["station_type"],
+            "prior_task_feedback": earlier.get(key),
+            "current_task_feedback": current.get(key),
+        }
+        current.setdefault(key, source)
+    available = {
+        (material, operation)
+        for (material, _, operation), source in earlier.items()
+        if source["result"] == "processed"
+    }
+    return available, attempts
 
 
 def analyze(design, events, task_run_id):
@@ -125,6 +176,20 @@ def analyze(design, events, task_run_id):
     actions = [e for e in selected if e["kind"] == "action"]
     processing = [e for e in actions if e["action"]["type"] == "process"]
     prior = [e for e in events if e["event_id"] < first["event_id"]]
+    binary_feedback = outcome_only(design)
+    if binary_feedback:
+        earlier_matches, attempt_evidence = _attempt_evidence(prior, processing)
+    else:
+        earlier_matches = set()
+        for event in prior:
+            feedback = event.get("delivered", {}).get("feedback", {})
+            if feedback.get("kind") == "station_information":
+                materials = feedback["capability"]
+                if isinstance(materials, str):
+                    materials = [materials]
+                earlier_matches.update(
+                    (material, feedback.get("requirement")) for material in materials
+                )
     rows = []
     for stage_index, stage in enumerate(task["stages"]):
         for operation in requirements(stage):
@@ -134,25 +199,14 @@ def analyze(design, events, task_run_id):
                 if e["state_before"].get("stage", 0) == stage_index
                 and e["delivered"]["feedback"].get("requirement") == operation
             ]
-            history = [
-                e
-                for e in prior
-                if e.get("delivered", {}).get("feedback", {}).get("kind")
-                == "station_information"
-                and e["delivered"]["feedback"].get("requirement") == operation
-            ]
-            matches = [
-                e
-                for e in history
-                if stage["required_kind"] in e["delivered"]["feedback"]["capability"]
-            ]
             rows.append(
                 {
                     "stage_index": stage_index,
                     "material": stage["required_kind"],
                     "operation": operation,
                     "composition": len(requirements(stage)) == 2,
-                    "prior_matching_feedback": bool(matches),
+                    "prior_matching_feedback": (stage["required_kind"], operation)
+                    in earlier_matches,
                     "first_processing_correct": bool(
                         attempts
                         and attempts[0]["delivered"]["feedback"].get("result")
@@ -165,6 +219,10 @@ def analyze(design, events, task_run_id):
                     ),
                 }
             )
+            if binary_feedback:
+                rows[-1]["attempt_evidence"] = [
+                    attempt_evidence[e["event_id"]] for e in attempts
+                ]
     moves = [e for e in actions if e["moved"]]
     return {
         "task_id": first["task_id"],

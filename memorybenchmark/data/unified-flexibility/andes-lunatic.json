@@ -1,0 +1,6606 @@
+{
+  "design_id": "andes-lunatic-unified-1.2",
+  "curriculum": "unified-processing-curriculum-1",
+  "status": "current-unified-map",
+  "world_generator": "fixed_conditional_station_sets",
+  "fixed_world": "andes-lunatic-unified-world-1",
+  "native_session_budget": {
+    "main_model_calls": 400,
+    "final_model_calls": 6,
+    "effective_wall_seconds": 604800,
+    "reasoning_effort": "high",
+    "whole_session_transport_retries": 0,
+    "whole_session_failure_limit": 0
+  },
+  "public": {
+    "version": "andes-lunatic-unified-1.2",
+    "name": "云脊长邦",
+    "difficulty": "Lunatic",
+    "terrain": "andean-passes",
+    "capability_model": "conditional-overlapping-sets-v1",
+    "requirements": {
+      "catalogue": "编目",
+      "verify": "核验"
+    },
+    "station_query_enabled": false,
+    "manual_survey_required": true,
+    "view_box": [
+      0,
+      0,
+      6400,
+      14300
+    ],
+    "rules": [
+      "每个委托有两个独立测绘段。到本段目标 survey 取得指定资料，两段完成后回营地 submit。",
+      "原始资料经编目成为已编目资料，已编目资料经核验成为已核验资料。每段公开采集状态和交付状态。",
+      "process 对当前资料执行下一道工序。组合段编目后继续核验；下一段需要重新采集。",
+      "每项原子工序由两种站型支持。每种站型有三座能力相同的处理站。所有站点可前往。",
+      "每次处理只反馈当前站型对当前资料和工序的成败。失败保留当前资料，经过站点不会揭示能力。",
+      "移动沿公开道路，提交连续路径时按实际经过的路段计数。读图不消耗游戏动作。",
+      "每项任务预算为352个游戏动作。目标是完成委托，优先缩短总路程。"
+    ],
+    "kinds": {
+      "profile": "剖面资料",
+      "elevation": "高程资料",
+      "slope": "坡度资料",
+      "soil": "土壤资料",
+      "drainage": "水系资料",
+      "lithology": "岩性资料",
+      "erosion_form": "侵蚀地貌资料",
+      "land_cover": "地表覆盖资料",
+      "ungulate_tracks": "有蹄动物足迹资料",
+      "livestock_signs": "牧畜活动资料",
+      "woodland_birds": "林鸟声学资料",
+      "small_mammal_signs": "小型哺乳动物活动资料",
+      "built_form": "建筑形制资料",
+      "waterworks": "水工设施资料",
+      "settlement_layout": "聚落格局资料",
+      "historic_road": "历史道路遗迹资料"
+    },
+    "vocabulary": {
+      "survey": "测绘点",
+      "station": "处理站",
+      "collect": "采集",
+      "process": "处理",
+      "item": "资料",
+      "submit": "交付"
+    },
+    "station_types": {
+      "A": {
+        "name": "A 型",
+        "stations": [
+          "Q2",
+          "E3",
+          "l82"
+        ]
+      },
+      "B": {
+        "name": "B 型",
+        "stations": [
+          "U1",
+          "J1",
+          "p21"
+        ]
+      },
+      "C": {
+        "name": "C 型",
+        "stations": [
+          "I2",
+          "K1",
+          "p70"
+        ]
+      },
+      "D": {
+        "name": "D 型",
+        "stations": [
+          "A2",
+          "M2",
+          "j001"
+        ]
+      },
+      "E": {
+        "name": "E 型",
+        "stations": [
+          "V1",
+          "L1",
+          "p64"
+        ]
+      },
+      "F": {
+        "name": "F 型",
+        "stations": [
+          "B1",
+          "U2",
+          "p56"
+        ]
+      },
+      "G": {
+        "name": "G 型",
+        "stations": [
+          "C1",
+          "F3",
+          "p18"
+        ]
+      },
+      "H": {
+        "name": "H 型",
+        "stations": [
+          "A3",
+          "Q3",
+          "l96"
+        ]
+      },
+      "I": {
+        "name": "I 型",
+        "stations": [
+          "W3",
+          "M1",
+          "p60"
+        ]
+      },
+      "J": {
+        "name": "J 型",
+        "stations": [
+          "J2",
+          "N1",
+          "p53"
+        ]
+      },
+      "K": {
+        "name": "K 型",
+        "stations": [
+          "L3",
+          "F2",
+          "l98"
+        ]
+      },
+      "L": {
+        "name": "L 型",
+        "stations": [
+          "B3",
+          "V2",
+          "p52"
+        ]
+      },
+      "M": {
+        "name": "M 型",
+        "stations": [
+          "B2",
+          "N2",
+          "l86"
+        ]
+      },
+      "N": {
+        "name": "N 型",
+        "stations": [
+          "M3",
+          "O1",
+          "p20"
+        ]
+      },
+      "O": {
+        "name": "O 型",
+        "stations": [
+          "R2",
+          "R3",
+          "p25"
+        ]
+      },
+      "P": {
+        "name": "P 型",
+        "stations": [
+          "X3",
+          "S3",
+          "p61"
+        ]
+      },
+      "Q": {
+        "name": "Q 型",
+        "stations": [
+          "X1",
+          "H3",
+          "p72"
+        ]
+      },
+      "R": {
+        "name": "R 型",
+        "stations": [
+          "E1",
+          "W2",
+          "l91"
+        ]
+      },
+      "S": {
+        "name": "S 型",
+        "stations": [
+          "C3",
+          "O2",
+          "l89"
+        ]
+      },
+      "T": {
+        "name": "T 型",
+        "stations": [
+          "N3",
+          "P1",
+          "l90"
+        ]
+      },
+      "U": {
+        "name": "U 型",
+        "stations": [
+          "C2",
+          "I3",
+          "l103"
+        ]
+      },
+      "V": {
+        "name": "V 型",
+        "stations": [
+          "S2",
+          "T3",
+          "p28"
+        ]
+      },
+      "W": {
+        "name": "W 型",
+        "stations": [
+          "F1",
+          "Q1",
+          "p15"
+        ]
+      },
+      "X": {
+        "name": "X 型",
+        "stations": [
+          "G1",
+          "R1",
+          "p37"
+        ]
+      },
+      "Y": {
+        "name": "Y 型",
+        "stations": [
+          "H1",
+          "J3",
+          "l81"
+        ]
+      },
+      "Z": {
+        "name": "Z 型",
+        "stations": [
+          "D3",
+          "S1",
+          "l102"
+        ]
+      },
+      "AA": {
+        "name": "AA 型",
+        "stations": [
+          "O3",
+          "K3",
+          "p26"
+        ]
+      },
+      "AB": {
+        "name": "AB 型",
+        "stations": [
+          "L2",
+          "V3",
+          "p11"
+        ]
+      },
+      "AC": {
+        "name": "AC 型",
+        "stations": [
+          "D2",
+          "T1",
+          "p5"
+        ]
+      },
+      "AD": {
+        "name": "AD 型",
+        "stations": [
+          "I1",
+          "P2",
+          "p68"
+        ]
+      },
+      "AE": {
+        "name": "AE 型",
+        "stations": [
+          "T2",
+          "X2",
+          "l75"
+        ]
+      },
+      "AF": {
+        "name": "AF 型",
+        "stations": [
+          "P3",
+          "H2",
+          "l80"
+        ]
+      }
+    },
+    "locations": {
+      "p1": {
+        "x": 984.48,
+        "y": 3057.0,
+        "name": "地区路口·p1",
+        "kind": "junction"
+      },
+      "p2": {
+        "x": 1360.47,
+        "y": 2862.23,
+        "name": "地区路口·p2",
+        "kind": "junction"
+      },
+      "p3": {
+        "x": 1394.55,
+        "y": 2645.26,
+        "name": "地区路口·p3",
+        "kind": "junction"
+      },
+      "p4": {
+        "x": 1752.3555,
+        "y": 2292.5297,
+        "name": "地区路口·p4",
+        "kind": "junction"
+      },
+      "p5": {
+        "x": 2670.0,
+        "y": 1657.24,
+        "name": "AC 型处理站 · 地区路口·p5",
+        "kind": "station",
+        "station_type": "AC"
+      },
+      "p6": {
+        "x": 2209.49,
+        "y": 1613.71,
+        "name": "地区路口·p6",
+        "kind": "junction"
+      },
+      "p7": {
+        "x": 2338.79,
+        "y": 1689.99,
+        "name": "地区路口·p7",
+        "kind": "junction"
+      },
+      "p8": {
+        "x": 3369.82,
+        "y": 397.72,
+        "name": "地区路口·p8",
+        "kind": "junction"
+      },
+      "p9": {
+        "x": 2376.0327,
+        "y": 373.4301,
+        "name": "地区路口·p9",
+        "kind": "junction"
+      },
+      "p10": {
+        "x": 2472.27,
+        "y": 359.1,
+        "name": "地区路口·p10",
+        "kind": "junction"
+      },
+      "p11": {
+        "x": 1244.97,
+        "y": 4268.96,
+        "name": "AB 型处理站 · 地区路口·p11",
+        "kind": "station",
+        "station_type": "AB"
+      },
+      "p12": {
+        "x": 1009.14,
+        "y": 3990.27,
+        "name": "地区路口·p12",
+        "kind": "junction"
+      },
+      "p13": {
+        "x": 912.86,
+        "y": 3646.66,
+        "name": "地区路口·p13",
+        "kind": "junction"
+      },
+      "p14": {
+        "x": 1323.8632,
+        "y": 3797.778,
+        "name": "地区路口·p14",
+        "kind": "junction"
+      },
+      "p15": {
+        "x": 3280.24,
+        "y": 5378.87,
+        "name": "W 型处理站 · 地区路口·p15",
+        "kind": "station",
+        "station_type": "W"
+      },
+      "p16": {
+        "x": 2631.12,
+        "y": 5307.0,
+        "name": "地区路口·p16",
+        "kind": "junction"
+      },
+      "p17": {
+        "x": 4383.44,
+        "y": 5988.96,
+        "name": "地区路口·p17",
+        "kind": "junction"
+      },
+      "p18": {
+        "x": 3809.34,
+        "y": 5784.43,
+        "name": "G 型处理站 · 地区路口·p18",
+        "kind": "station",
+        "station_type": "G"
+      },
+      "p19": {
+        "x": 1374.91,
+        "y": 4464.03,
+        "name": "地区路口·p19",
+        "kind": "junction"
+      },
+      "p20": {
+        "x": 2047.76,
+        "y": 4638.59,
+        "name": "N 型处理站 · 地区路口·p20",
+        "kind": "station",
+        "station_type": "N"
+      },
+      "p21": {
+        "x": 2348.09,
+        "y": 5082.13,
+        "name": "B 型处理站 · 地区路口·p21",
+        "kind": "station",
+        "station_type": "B"
+      },
+      "p22": {
+        "x": 2039.11,
+        "y": 4796.7,
+        "name": "地区路口·p22",
+        "kind": "junction"
+      },
+      "p23": {
+        "x": 1250.73,
+        "y": 3197.03,
+        "name": "地区路口·p23",
+        "kind": "junction"
+      },
+      "p24": {
+        "x": 973.51,
+        "y": 3270.96,
+        "name": "地区路口·p24",
+        "kind": "junction"
+      },
+      "p25": {
+        "x": 2239.24,
+        "y": 1312.55,
+        "name": "O 型处理站 · 地区路口·p25",
+        "kind": "station",
+        "station_type": "O"
+      },
+      "p26": {
+        "x": 2946.5,
+        "y": 1136.96,
+        "name": "AA 型处理站 · 地区路口·p26",
+        "kind": "station",
+        "station_type": "AA"
+      },
+      "p27": {
+        "x": 2331.25,
+        "y": 1301.66,
+        "name": "地区路口·p27",
+        "kind": "junction"
+      },
+      "p28": {
+        "x": 1972.13,
+        "y": 1902.94,
+        "name": "V 型处理站 · 地区路口·p28",
+        "kind": "station",
+        "station_type": "V"
+      },
+      "p29": {
+        "x": 2310.49,
+        "y": 1999.63,
+        "name": "地区路口·p29",
+        "kind": "junction"
+      },
+      "p30": {
+        "x": 1940.91,
+        "y": 2104.57,
+        "name": "地区路口·p30",
+        "kind": "junction"
+      },
+      "p31": {
+        "x": 3122.04,
+        "y": 975.15,
+        "name": "地区路口·p31",
+        "kind": "junction"
+      },
+      "p32": {
+        "x": 3230.01,
+        "y": 1005.95,
+        "name": "地区路口·p32",
+        "kind": "junction"
+      },
+      "p33": {
+        "x": 3479.1879,
+        "y": 917.1094,
+        "name": "地区路口·p33",
+        "kind": "junction"
+      },
+      "p34": {
+        "x": 3578.3,
+        "y": 13518.9,
+        "name": "地区路口·p34",
+        "kind": "junction"
+      },
+      "p35": {
+        "x": 3426.23,
+        "y": 13413.15,
+        "name": "地区路口·p35",
+        "kind": "junction"
+      },
+      "p36": {
+        "x": 3812.22,
+        "y": 6759.84,
+        "name": "地区路口·p36",
+        "kind": "junction"
+      },
+      "p37": {
+        "x": 3766.01,
+        "y": 6400.48,
+        "name": "X 型处理站 · 地区路口·p37",
+        "kind": "station",
+        "station_type": "X"
+      },
+      "p38": {
+        "x": 4161.64,
+        "y": 7211.61,
+        "name": "地区路口·p38",
+        "kind": "junction"
+      },
+      "p39": {
+        "x": 5120.39,
+        "y": 7135.54,
+        "name": "地区路口·p39",
+        "kind": "junction"
+      },
+      "p40": {
+        "x": 3751.58,
+        "y": 8219.87,
+        "name": "地区路口·p40",
+        "kind": "junction"
+      },
+      "p41": {
+        "x": 3805.4063,
+        "y": 8292.136,
+        "name": "地区路口·p41",
+        "kind": "junction"
+      },
+      "p42": {
+        "x": 4277.15,
+        "y": 9080.29,
+        "name": "地区路口·p42",
+        "kind": "junction"
+      },
+      "p43": {
+        "x": 3503.2,
+        "y": 8883.15,
+        "name": "地区路口·p43",
+        "kind": "junction"
+      },
+      "p44": {
+        "x": 3656.57,
+        "y": 9470.05,
+        "name": "地区路口·p44",
+        "kind": "junction"
+      },
+      "p45": {
+        "x": 4190.93,
+        "y": 9353.68,
+        "name": "地区路口·p45",
+        "kind": "junction"
+      },
+      "p46": {
+        "x": 3104.7,
+        "y": 10554.69,
+        "name": "地区路口·p46",
+        "kind": "junction"
+      },
+      "p47": {
+        "x": 2912.66,
+        "y": 10773.39,
+        "name": "地区路口·p47",
+        "kind": "junction"
+      },
+      "p48": {
+        "x": 2968.97,
+        "y": 10164.53,
+        "name": "地区路口·p48",
+        "kind": "junction"
+      },
+      "p49": {
+        "x": 3241.59,
+        "y": 10117.3,
+        "name": "地区路口·p49",
+        "kind": "junction"
+      },
+      "p50": {
+        "x": 3367.49,
+        "y": 9882.17,
+        "name": "地区路口·p50",
+        "kind": "junction"
+      },
+      "p51": {
+        "x": 3491.66,
+        "y": 9784.63,
+        "name": "地区路口·p51",
+        "kind": "junction"
+      },
+      "p52": {
+        "x": 3003.64,
+        "y": 11117.34,
+        "name": "L 型处理站 · 地区路口·p52",
+        "kind": "station",
+        "station_type": "L"
+      },
+      "p53": {
+        "x": 2937.21,
+        "y": 10932.53,
+        "name": "J 型处理站 · 地区路口·p53",
+        "kind": "station",
+        "station_type": "J"
+      },
+      "p54": {
+        "x": 3469.54,
+        "y": 11411.0,
+        "name": "地区路口·p54",
+        "kind": "junction"
+      },
+      "p55": {
+        "x": 2810.15,
+        "y": 11451.98,
+        "name": "地区路口·p55",
+        "kind": "junction"
+      },
+      "p56": {
+        "x": 3124.43,
+        "y": 13221.83,
+        "name": "F 型处理站 · 地区路口·p56",
+        "kind": "station",
+        "station_type": "F"
+      },
+      "p57": {
+        "x": 3215.56,
+        "y": 13207.81,
+        "name": "地区路口·p57",
+        "kind": "junction"
+      },
+      "p58": {
+        "x": 3306.7395,
+        "y": 12030.7041,
+        "name": "地区路口·p58",
+        "kind": "junction"
+      },
+      "p59": {
+        "x": 3070.04,
+        "y": 11924.35,
+        "name": "地区路口·p59",
+        "kind": "junction"
+      },
+      "p60": {
+        "x": 5192.6,
+        "y": 7365.62,
+        "name": "I 型处理站 · 地区路口·p60",
+        "kind": "station",
+        "station_type": "I"
+      },
+      "p61": {
+        "x": 5091.52,
+        "y": 7266.36,
+        "name": "P 型处理站 · 地区路口·p61",
+        "kind": "station",
+        "station_type": "P"
+      },
+      "p62": {
+        "x": 3777.56,
+        "y": 6297.8,
+        "name": "地区路口·p62",
+        "kind": "junction"
+      },
+      "p63": {
+        "x": 4678.56,
+        "y": 6293.68,
+        "name": "地区路口·p63",
+        "kind": "junction"
+      },
+      "p64": {
+        "x": 3113.38,
+        "y": 12307.61,
+        "name": "E 型处理站 · 地区路口·p64",
+        "kind": "station",
+        "station_type": "E"
+      },
+      "p65": {
+        "x": 3580.22,
+        "y": 12170.79,
+        "name": "地区路口·p65",
+        "kind": "junction"
+      },
+      "p66": {
+        "x": 3835.32,
+        "y": 8016.5,
+        "name": "地区路口·p66",
+        "kind": "junction"
+      },
+      "p67": {
+        "x": 5014.52,
+        "y": 7957.62,
+        "name": "地区路口·p67",
+        "kind": "junction"
+      },
+      "p68": {
+        "x": 4759.43,
+        "y": 8640.82,
+        "name": "AD 型处理站 · 地区路口·p68",
+        "kind": "station",
+        "station_type": "AD"
+      },
+      "p69": {
+        "x": 3461.75,
+        "y": 8752.32,
+        "name": "地区路口·p69",
+        "kind": "junction"
+      },
+      "p70": {
+        "x": 4337.79,
+        "y": 13852.6,
+        "name": "C 型处理站 · 地区路口·p70",
+        "kind": "station",
+        "station_type": "C"
+      },
+      "p71": {
+        "x": 4515.8789,
+        "y": 13902.2847,
+        "name": "地区路口·p71",
+        "kind": "junction"
+      },
+      "p72": {
+        "x": 3185.56,
+        "y": 12937.42,
+        "name": "Q 型处理站 · 地区路口·p72",
+        "kind": "station",
+        "station_type": "Q"
+      },
+      "l73": {
+        "x": 3012.29,
+        "y": 404.28,
+        "name": "地区路口·l73",
+        "kind": "junction"
+      },
+      "l74": {
+        "x": 3560.98,
+        "y": 835.51,
+        "name": "地区路口·l74",
+        "kind": "junction"
+      },
+      "l75": {
+        "x": 3127.8,
+        "y": 1246.21,
+        "name": "AE 型处理站 · 地区路口·l75",
+        "kind": "station",
+        "station_type": "AE"
+      },
+      "l76": {
+        "x": 2319.22,
+        "y": 1574.77,
+        "name": "地区路口·l76",
+        "kind": "junction"
+      },
+      "l77": {
+        "x": 1972.68,
+        "y": 1780.12,
+        "name": "地区路口·l77",
+        "kind": "junction"
+      },
+      "l78": {
+        "x": 1712.78,
+        "y": 2396.17,
+        "name": "地区路口·l78",
+        "kind": "junction"
+      },
+      "l79": {
+        "x": 1424.0,
+        "y": 2745.26,
+        "name": "地区路口·l79",
+        "kind": "junction"
+      },
+      "l80": {
+        "x": 1539.51,
+        "y": 2971.14,
+        "name": "AF 型处理站 · 地区路口·l80",
+        "kind": "station",
+        "station_type": "AF"
+      },
+      "l81": {
+        "x": 1192.98,
+        "y": 3422.91,
+        "name": "Y 型处理站 · 地区路口·l81",
+        "kind": "station",
+        "station_type": "Y"
+      },
+      "l82": {
+        "x": 1279.61,
+        "y": 3710.4,
+        "name": "A 型处理站 · 地区路口·l82",
+        "kind": "station",
+        "station_type": "A"
+      },
+      "l83": {
+        "x": 1683.9,
+        "y": 4470.19,
+        "name": "地区路口·l83",
+        "kind": "junction"
+      },
+      "l84": {
+        "x": 2261.46,
+        "y": 4963.03,
+        "name": "地区路口·l84",
+        "kind": "junction"
+      },
+      "l85": {
+        "x": 3503.22,
+        "y": 5435.33,
+        "name": "地区路口·l85",
+        "kind": "junction"
+      },
+      "l86": {
+        "x": 4083.4028,
+        "y": 5816.1449,
+        "name": "M 型处理站 · 地区路口·l86",
+        "kind": "station",
+        "station_type": "M"
+      },
+      "l87": {
+        "x": 4167.41,
+        "y": 6318.34,
+        "name": "地区路口·l87",
+        "kind": "junction"
+      },
+      "l88": {
+        "x": 4629.46,
+        "y": 6770.1,
+        "name": "地区路口·l88",
+        "kind": "junction"
+      },
+      "l89": {
+        "x": 4485.07,
+        "y": 7365.62,
+        "name": "S 型处理站 · 地区路口·l89",
+        "kind": "station",
+        "station_type": "S"
+      },
+      "l90": {
+        "x": 4860.49,
+        "y": 7837.92,
+        "name": "T 型处理站 · 地区路口·l90",
+        "kind": "station",
+        "station_type": "T"
+      },
+      "l91": {
+        "x": 3878.63,
+        "y": 8761.99,
+        "name": "R 型处理站 · 地区路口·l91",
+        "kind": "station",
+        "station_type": "R"
+      },
+      "l92": {
+        "x": 3849.76,
+        "y": 9295.9,
+        "name": "地区路口·l92",
+        "kind": "junction"
+      },
+      "l93": {
+        "x": 3618.73,
+        "y": 9891.41,
+        "name": "地区路口·l93",
+        "kind": "junction"
+      },
+      "l94": {
+        "x": 3474.34,
+        "y": 10507.46,
+        "name": "地区路口·l94",
+        "kind": "junction"
+      },
+      "l95": {
+        "x": 3387.71,
+        "y": 11041.37,
+        "name": "地区路口·l95",
+        "kind": "junction"
+      },
+      "l96": {
+        "x": 3358.83,
+        "y": 11534.21,
+        "name": "H 型处理站 · 地区路口·l96",
+        "kind": "station",
+        "station_type": "H"
+      },
+      "l97": {
+        "x": 3205.8368,
+        "y": 12005.6941,
+        "name": "地区路口·l97",
+        "kind": "junction"
+      },
+      "l98": {
+        "x": 2896.78,
+        "y": 12211.86,
+        "name": "K 型处理站 · 地区路口·l98",
+        "kind": "station",
+        "station_type": "K"
+      },
+      "l99": {
+        "x": 2896.78,
+        "y": 12663.63,
+        "name": "地区路口·l99",
+        "kind": "junction"
+      },
+      "l100": {
+        "x": 2983.41,
+        "y": 13074.32,
+        "name": "地区路口·l100",
+        "kind": "junction"
+      },
+      "l101": {
+        "x": 3307.8289,
+        "y": 13546.3547,
+        "name": "地区路口·l101",
+        "kind": "junction"
+      },
+      "l102": {
+        "x": 3994.15,
+        "y": 13834.12,
+        "name": "Z 型处理站 · 地区路口·l102",
+        "kind": "station",
+        "station_type": "Z"
+      },
+      "l103": {
+        "x": 4167.41,
+        "y": 13793.05,
+        "name": "U 型处理站 · 地区路口·l103",
+        "kind": "station",
+        "station_type": "U"
+      },
+      "C": {
+        "x": 3792.0,
+        "y": 5907.64,
+        "name": "巡测营地",
+        "kind": "camp"
+      },
+      "B1": {
+        "x": 3615.3506,
+        "y": 908.3126,
+        "name": "F 型处理站 · B1",
+        "kind": "station",
+        "station_type": "F"
+      },
+      "C1": {
+        "x": 3272.3,
+        "y": 1234.16,
+        "name": "G 型处理站 · C1",
+        "kind": "station",
+        "station_type": "G"
+      },
+      "E1": {
+        "x": 1567.0,
+        "y": 2721.24,
+        "name": "R 型处理站 · E1",
+        "kind": "station",
+        "station_type": "R"
+      },
+      "F1": {
+        "x": 1048.39,
+        "y": 3412.01,
+        "name": "W 型处理站 · F1",
+        "kind": "station",
+        "station_type": "W"
+      },
+      "G1": {
+        "x": 1336.67,
+        "y": 3577.1,
+        "name": "X 型处理站 · G1",
+        "kind": "station",
+        "station_type": "X"
+      },
+      "H1": {
+        "x": 1791.6,
+        "y": 4567.28,
+        "name": "Y 型处理站 · H1",
+        "kind": "station",
+        "station_type": "Y"
+      },
+      "I1": {
+        "x": 3376.53,
+        "y": 5505.86,
+        "name": "AD 型处理站 · I1",
+        "kind": "station",
+        "station_type": "AD"
+      },
+      "J1": {
+        "x": 4141.63,
+        "y": 6175.65,
+        "name": "B 型处理站 · J1",
+        "kind": "station",
+        "station_type": "B"
+      },
+      "K1": {
+        "x": 4772.82,
+        "y": 6791.83,
+        "name": "C 型处理站 · K1",
+        "kind": "station",
+        "station_type": "C"
+      },
+      "L1": {
+        "x": 4418.16,
+        "y": 7494.26,
+        "name": "E 型处理站 · L1",
+        "kind": "station",
+        "station_type": "E"
+      },
+      "M1": {
+        "x": 3778.53,
+        "y": 8657.08,
+        "name": "I 型处理站 · M1",
+        "kind": "station",
+        "station_type": "I"
+      },
+      "N1": {
+        "x": 3981.39,
+        "y": 9235.09,
+        "name": "J 型处理站 · N1",
+        "kind": "station",
+        "station_type": "J"
+      },
+      "O1": {
+        "x": 3633.72,
+        "y": 10035.63,
+        "name": "N 型处理站 · O1",
+        "kind": "station",
+        "station_type": "N"
+      },
+      "P1": {
+        "x": 3217.51,
+        "y": 11501.77,
+        "name": "T 型处理站 · P1",
+        "kind": "station",
+        "station_type": "T"
+      },
+      "Q1": {
+        "x": 2973.17,
+        "y": 12088.61,
+        "name": "W 型处理站 · Q1",
+        "kind": "station",
+        "station_type": "W"
+      },
+      "R1": {
+        "x": 2966.5889,
+        "y": 12796.0247,
+        "name": "X 型处理站 · R1",
+        "kind": "station",
+        "station_type": "X"
+      },
+      "S1": {
+        "x": 3194.12,
+        "y": 13576.83,
+        "name": "Z 型处理站 · S1",
+        "kind": "station",
+        "station_type": "Z"
+      },
+      "T1": {
+        "x": 3990.04,
+        "y": 13689.18,
+        "name": "AC 型处理站 · T1",
+        "kind": "station",
+        "station_type": "AC"
+      },
+      "U1": {
+        "x": 2881.15,
+        "y": 466.14,
+        "name": "B 型处理站 · U1",
+        "kind": "station",
+        "station_type": "B"
+      },
+      "V1": {
+        "x": 3544.84,
+        "y": 691.41,
+        "name": "E 型处理站 · V1",
+        "kind": "station",
+        "station_type": "E"
+      },
+      "X1": {
+        "x": 1800.2784,
+        "y": 2429.4056,
+        "name": "Q 型处理站 · X1",
+        "kind": "station",
+        "station_type": "Q"
+      },
+      "A2": {
+        "x": 2541.4,
+        "y": 472.5,
+        "name": "D 型处理站 · A2",
+        "kind": "station",
+        "station_type": "D"
+      },
+      "B2": {
+        "x": 2529.21,
+        "y": 1691.93,
+        "name": "M 型处理站 · B2",
+        "kind": "station",
+        "station_type": "M"
+      },
+      "C2": {
+        "x": 1095.86,
+        "y": 3193.14,
+        "name": "U 型处理站 · C2",
+        "kind": "station",
+        "station_type": "U"
+      },
+      "D2": {
+        "x": 3142.82,
+        "y": 5425.14,
+        "name": "AC 型处理站 · D2",
+        "kind": "station",
+        "station_type": "AC"
+      },
+      "F2": {
+        "x": 3587.62,
+        "y": 9342.49,
+        "name": "K 型处理站 · F2",
+        "kind": "station",
+        "station_type": "K"
+      },
+      "G2": {
+        "x": 2798.73,
+        "y": 11307.43,
+        "name": "路标 G2",
+        "kind": "junction",
+        "transit": true
+      },
+      "H2": {
+        "x": 4314.28,
+        "y": 13995.68,
+        "name": "AF 型处理站 · H2",
+        "kind": "station",
+        "station_type": "AF"
+      },
+      "I2": {
+        "x": 2383.65,
+        "y": 471.81,
+        "name": "C 型处理站 · I2",
+        "kind": "station",
+        "station_type": "C"
+      },
+      "J2": {
+        "x": 2776.14,
+        "y": 1558.45,
+        "name": "J 型处理站 · J2",
+        "kind": "station",
+        "station_type": "J"
+      },
+      "L2": {
+        "x": 3377.8,
+        "y": 5271.6,
+        "name": "AB 型处理站 · L2",
+        "kind": "station",
+        "station_type": "AB"
+      },
+      "M2": {
+        "x": 5226.79,
+        "y": 7224.71,
+        "name": "D 型处理站 · M2",
+        "kind": "station",
+        "station_type": "D"
+      },
+      "N2": {
+        "x": 3778.86,
+        "y": 9547.96,
+        "name": "M 型处理站 · N2",
+        "kind": "station",
+        "station_type": "M"
+      },
+      "O2": {
+        "x": 2669.39,
+        "y": 11417.18,
+        "name": "S 型处理站 · O2",
+        "kind": "station",
+        "station_type": "S"
+      },
+      "P2": {
+        "x": 4416.23,
+        "y": 13730.65,
+        "name": "AD 型处理站 · P2",
+        "kind": "station",
+        "station_type": "AD"
+      },
+      "Q2": {
+        "x": 2298.71,
+        "y": 421.41,
+        "name": "A 型处理站 · Q2",
+        "kind": "station",
+        "station_type": "A"
+      },
+      "R2": {
+        "x": 2625.31,
+        "y": 1795.18,
+        "name": "O 型处理站 · R2",
+        "kind": "station",
+        "station_type": "O"
+      },
+      "S2": {
+        "x": 815.63,
+        "y": 3355.3,
+        "name": "V 型处理站 · S2",
+        "kind": "station",
+        "station_type": "V"
+      },
+      "T2": {
+        "x": 3247.18,
+        "y": 5520.05,
+        "name": "AE 型处理站 · T2",
+        "kind": "station",
+        "station_type": "AE"
+      },
+      "U2": {
+        "x": 5231.26,
+        "y": 7505.37,
+        "name": "F 型处理站 · U2",
+        "kind": "station",
+        "station_type": "F"
+      },
+      "V2": {
+        "x": 3511.82,
+        "y": 9461.46,
+        "name": "L 型处理站 · V2",
+        "kind": "station",
+        "station_type": "L"
+      },
+      "W2": {
+        "x": 2688.84,
+        "y": 11320.35,
+        "name": "R 型处理站 · W2",
+        "kind": "station",
+        "station_type": "R"
+      },
+      "X2": {
+        "x": 4217.34,
+        "y": 13933.33,
+        "name": "AE 型处理站 · X2",
+        "kind": "station",
+        "station_type": "AE"
+      },
+      "A3": {
+        "x": 2304.65,
+        "y": 1436.79,
+        "name": "H 型处理站 · A3",
+        "kind": "station",
+        "station_type": "H"
+      },
+      "B3": {
+        "x": 1867.42,
+        "y": 1680.39,
+        "name": "L 型处理站 · B3",
+        "kind": "station",
+        "station_type": "L"
+      },
+      "C3": {
+        "x": 1667.91,
+        "y": 2903.77,
+        "name": "S 型处理站 · C3",
+        "kind": "station",
+        "station_type": "S"
+      },
+      "D3": {
+        "x": 2178.27,
+        "y": 4872.4,
+        "name": "Z 型处理站 · D3",
+        "kind": "station",
+        "station_type": "Z"
+      },
+      "E3": {
+        "x": 3935.2285,
+        "y": 5880.686,
+        "name": "A 型处理站 · E3",
+        "kind": "station",
+        "station_type": "A"
+      },
+      "F3": {
+        "x": 4930.57,
+        "y": 7710.98,
+        "name": "G 型处理站 · F3",
+        "kind": "station",
+        "station_type": "G"
+      },
+      "H3": {
+        "x": 3254.61,
+        "y": 11098.9,
+        "name": "Q 型处理站 · H3",
+        "kind": "station",
+        "station_type": "Q"
+      },
+      "I3": {
+        "x": 3260.79,
+        "y": 11800.35,
+        "name": "U 型处理站 · I3",
+        "kind": "station",
+        "station_type": "U"
+      },
+      "J3": {
+        "x": 3094.3486,
+        "y": 13105.0345,
+        "name": "Y 型处理站 · J3",
+        "kind": "station",
+        "station_type": "Y"
+      },
+      "K3": {
+        "x": 4144.03,
+        "y": 13649.95,
+        "name": "AA 型处理站 · K3",
+        "kind": "station",
+        "station_type": "AA"
+      },
+      "L3": {
+        "x": 2462.2,
+        "y": 1598.9,
+        "name": "K 型处理站 · L3",
+        "kind": "station",
+        "station_type": "K"
+      },
+      "M3": {
+        "x": 2109.73,
+        "y": 1732.76,
+        "name": "N 型处理站 · M3",
+        "kind": "station",
+        "station_type": "N"
+      },
+      "N3": {
+        "x": 1540.02,
+        "y": 3116.14,
+        "name": "T 型处理站 · N3",
+        "kind": "station",
+        "station_type": "T"
+      },
+      "O3": {
+        "x": 2394.1,
+        "y": 4904.44,
+        "name": "AA 型处理站 · O3",
+        "kind": "station",
+        "station_type": "AA"
+      },
+      "P3": {
+        "x": 4169.09,
+        "y": 5731.03,
+        "name": "AF 型处理站 · P3",
+        "kind": "station",
+        "station_type": "AF"
+      },
+      "Q3": {
+        "x": 4719.73,
+        "y": 7803.11,
+        "name": "H 型处理站 · Q3",
+        "kind": "station",
+        "station_type": "H"
+      },
+      "R3": {
+        "x": 3334.12,
+        "y": 10544.39,
+        "name": "O 型处理站 · R3",
+        "kind": "station",
+        "station_type": "O"
+      },
+      "S3": {
+        "x": 3398.1,
+        "y": 10896.74,
+        "name": "P 型处理站 · S3",
+        "kind": "station",
+        "station_type": "P"
+      },
+      "T3": {
+        "x": 3405.7,
+        "y": 12001.48,
+        "name": "V 型处理站 · T3",
+        "kind": "station",
+        "station_type": "V"
+      },
+      "V3": {
+        "x": 4290.12,
+        "y": 13662.73,
+        "name": "AB 型处理站 · V3",
+        "kind": "station",
+        "station_type": "AB"
+      },
+      "W3": {
+        "x": 2425.43,
+        "y": 1476.05,
+        "name": "I 型处理站 · W3",
+        "kind": "station",
+        "station_type": "I"
+      },
+      "X3": {
+        "x": 1848.5528,
+        "y": 1820.6649,
+        "name": "P 型处理站 · X3",
+        "kind": "station",
+        "station_type": "P"
+      },
+      "v01": {
+        "x": 3104.31,
+        "y": 292.22,
+        "name": "测绘点·v01",
+        "kind": "survey"
+      },
+      "v02": {
+        "x": 3468.4253,
+        "y": 780.4363,
+        "name": "测绘点·v02",
+        "kind": "survey"
+      },
+      "v03": {
+        "x": 3052.51,
+        "y": 1370.13,
+        "name": "测绘点·v03",
+        "kind": "survey"
+      },
+      "v04": {
+        "x": 2225.88,
+        "y": 1482.42,
+        "name": "测绘点·v04",
+        "kind": "survey"
+      },
+      "v05": {
+        "x": 2029.74,
+        "y": 1646.82,
+        "name": "测绘点·v05",
+        "kind": "survey"
+      },
+      "v06": {
+        "x": 1610.93,
+        "y": 2292.96,
+        "name": "测绘点·v06",
+        "kind": "survey"
+      },
+      "v07": {
+        "x": 1482.7185,
+        "y": 2673.876,
+        "name": "测绘点·v07",
+        "kind": "survey"
+      },
+      "v08": {
+        "x": 1654.9,
+        "y": 3058.94,
+        "name": "测绘点·v08",
+        "kind": "survey"
+      },
+      "v09": {
+        "x": 1317.88,
+        "y": 3349.26,
+        "name": "测绘点·v09",
+        "kind": "survey"
+      },
+      "v10": {
+        "x": 1420.7,
+        "y": 3676.96,
+        "name": "测绘点·v10",
+        "kind": "survey"
+      },
+      "v11": {
+        "x": 1570.64,
+        "y": 4560.72,
+        "name": "测绘点·v11",
+        "kind": "survey"
+      },
+      "v12": {
+        "x": 2325.17,
+        "y": 4832.77,
+        "name": "测绘点·v12",
+        "kind": "survey"
+      },
+      "v13": {
+        "x": 3501.29,
+        "y": 5580.32,
+        "name": "测绘点·v13",
+        "kind": "survey"
+      },
+      "v14": {
+        "x": 4020.56,
+        "y": 5714.13,
+        "name": "测绘点·v14",
+        "kind": "survey"
+      },
+      "v15": {
+        "x": 4278.23,
+        "y": 6411.85,
+        "name": "测绘点·v15",
+        "kind": "survey"
+      },
+      "v16": {
+        "x": 4489.31,
+        "y": 6732.92,
+        "name": "测绘点·v16",
+        "kind": "survey"
+      },
+      "v17": {
+        "x": 4627.67,
+        "y": 7339.33,
+        "name": "测绘点·v17",
+        "kind": "survey"
+      },
+      "v18": {
+        "x": 4742.81,
+        "y": 7922.63,
+        "name": "测绘点·v18",
+        "kind": "survey"
+      },
+      "v19": {
+        "x": 3948.82,
+        "y": 8635.11,
+        "name": "测绘点·v19",
+        "kind": "survey"
+      },
+      "v20": {
+        "x": 3840.53,
+        "y": 9440.61,
+        "name": "测绘点·v20",
+        "kind": "survey"
+      },
+      "v21": {
+        "x": 3749.21,
+        "y": 9954.65,
+        "name": "测绘点·v21",
+        "kind": "survey"
+      },
+      "v22": {
+        "x": 3582.2,
+        "y": 10410.56,
+        "name": "测绘点·v22",
+        "kind": "survey"
+      },
+      "v23": {
+        "x": 3249.61,
+        "y": 10997.17,
+        "name": "测绘点·v23",
+        "kind": "survey"
+      },
+      "v24": {
+        "x": 3480.4489,
+        "y": 11535.4147,
+        "name": "测绘点·v24",
+        "kind": "survey"
+      },
+      "v25": {
+        "x": 3276.9533,
+        "y": 11943.0608,
+        "name": "测绘点·v25",
+        "kind": "survey"
+      },
+      "v26": {
+        "x": 2923.58,
+        "y": 12354.36,
+        "name": "测绘点·v26",
+        "kind": "survey"
+      },
+      "v27": {
+        "x": 2858.1389,
+        "y": 12827.9547,
+        "name": "测绘点·v27",
+        "kind": "survey"
+      },
+      "v28": {
+        "x": 2914.6589,
+        "y": 12957.2847,
+        "name": "测绘点·v28",
+        "kind": "survey"
+      },
+      "v29": {
+        "x": 3430.79,
+        "y": 13630.29,
+        "name": "测绘点·v29",
+        "kind": "survey"
+      },
+      "v30": {
+        "x": 3858.45,
+        "y": 13783.02,
+        "name": "测绘点·v30",
+        "kind": "survey"
+      },
+      "v31": {
+        "x": 4065.19,
+        "y": 13568.19,
+        "name": "测绘点·v31",
+        "kind": "survey"
+      },
+      "v32": {
+        "x": 3073.46,
+        "y": 535.75,
+        "name": "测绘点·v32",
+        "kind": "survey"
+      },
+      "v33": {
+        "x": 3643.59,
+        "y": 716.35,
+        "name": "测绘点·v33",
+        "kind": "survey"
+      },
+      "v34": {
+        "x": 3153.9889,
+        "y": 1129.7647,
+        "name": "测绘点·v34",
+        "kind": "survey"
+      },
+      "v35": {
+        "x": 1988.3844,
+        "y": 1565.7282,
+        "name": "测绘点·v35",
+        "kind": "survey"
+      },
+      "v36": {
+        "x": 2073.3855,
+        "y": 1829.4997,
+        "name": "测绘点·v36",
+        "kind": "survey"
+      },
+      "v37": {
+        "x": 1870.1163,
+        "y": 2523.936,
+        "name": "测绘点·v37",
+        "kind": "survey"
+      },
+      "v38": {
+        "x": 1310.5,
+        "y": 2724.44,
+        "name": "测绘点·v38",
+        "kind": "survey"
+      },
+      "v39": {
+        "x": 1410.4,
+        "y": 3037.14,
+        "name": "测绘点·v39",
+        "kind": "survey"
+      },
+      "v40": {
+        "x": 1205.29,
+        "y": 3567.39,
+        "name": "测绘点·v40",
+        "kind": "survey"
+      },
+      "v41": {
+        "x": 1207.1884,
+        "y": 3772.1896,
+        "name": "测绘点·v41",
+        "kind": "survey"
+      },
+      "v42": {
+        "x": 1651.33,
+        "y": 4328.89,
+        "name": "测绘点·v42",
+        "kind": "survey"
+      },
+      "v43": {
+        "x": 2228.4128,
+        "y": 5073.6849,
+        "name": "测绘点·v43",
+        "kind": "survey"
+      },
+      "v44": {
+        "x": 3642.55,
+        "y": 5395.18,
+        "name": "测绘点·v44",
+        "kind": "survey"
+      },
+      "v45": {
+        "x": 4225.75,
+        "y": 5848.85,
+        "name": "测绘点·v45",
+        "kind": "survey"
+      },
+      "v46": {
+        "x": 4035.14,
+        "y": 6377.74,
+        "name": "测绘点·v46",
+        "kind": "survey"
+      },
+      "v47": {
+        "x": 4723.66,
+        "y": 6659.86,
+        "name": "测绘点·v47",
+        "kind": "survey"
+      },
+      "v48": {
+        "x": 4418.61,
+        "y": 7236.75,
+        "name": "测绘点·v48",
+        "kind": "survey"
+      },
+      "v49": {
+        "x": 4835.09,
+        "y": 7695.16,
+        "name": "测绘点·v49",
+        "kind": "survey"
+      },
+      "v50": {
+        "x": 3962.61,
+        "y": 8880.2,
+        "name": "测绘点·v50",
+        "kind": "survey"
+      },
+      "v51": {
+        "x": 3723.32,
+        "y": 9224.92,
+        "name": "测绘点·v51",
+        "kind": "survey"
+      },
+      "v52": {
+        "x": 3505.23,
+        "y": 9981.65,
+        "name": "测绘点·v52",
+        "kind": "survey"
+      },
+      "v53": {
+        "x": 3350.35,
+        "y": 10432.29,
+        "name": "测绘点·v53",
+        "kind": "survey"
+      },
+      "v54": {
+        "x": 3487.34,
+        "y": 10936.02,
+        "name": "测绘点·v54",
+        "kind": "survey"
+      },
+      "v55": {
+        "x": 3313.78,
+        "y": 11672.03,
+        "name": "测绘点·v55",
+        "kind": "survey"
+      },
+      "v56": {
+        "x": 3375.31,
+        "y": 11842.95,
+        "name": "测绘点·v56",
+        "kind": "survey"
+      },
+      "v57": {
+        "x": 2756.73,
+        "y": 12174.31,
+        "name": "测绘点·v57",
+        "kind": "survey"
+      },
+      "v58": {
+        "x": 2774.08,
+        "y": 12586.37,
+        "name": "测绘点·v58",
+        "kind": "survey"
+      },
+      "v59": {
+        "x": 2844.69,
+        "y": 13032.1,
+        "name": "测绘点·v59",
+        "kind": "survey"
+      },
+      "v60": {
+        "x": 3209.91,
+        "y": 13444.76,
+        "name": "测绘点·v60",
+        "kind": "survey"
+      },
+      "v61": {
+        "x": 3873.48,
+        "y": 13914.52,
+        "name": "测绘点·v61",
+        "kind": "survey"
+      },
+      "v62": {
+        "x": 4115.46,
+        "y": 13928.43,
+        "name": "测绘点·v62",
+        "kind": "survey"
+      },
+      "v63": {
+        "x": 3001.4,
+        "y": 259.69,
+        "name": "测绘点·v63",
+        "kind": "survey"
+      },
+      "v64": {
+        "x": 3692.62,
+        "y": 961.57,
+        "name": "测绘点·v64",
+        "kind": "survey"
+      },
+      "j001": {
+        "x": 1397.7804,
+        "y": 3155.9124,
+        "kind": "station",
+        "name": "D 型处理站 · 道路交汇·j001",
+        "station_type": "D"
+      }
+    },
+    "edges": [
+      [
+        "C",
+        "p18",
+        1
+      ],
+      [
+        "l86",
+        "p18",
+        1
+      ],
+      [
+        "l86",
+        "p17",
+        2
+      ],
+      [
+        "C",
+        "p62",
+        2
+      ],
+      [
+        "p37",
+        "p62",
+        1
+      ],
+      [
+        "p36",
+        "p37",
+        2
+      ],
+      [
+        "l87",
+        "p62",
+        2
+      ],
+      [
+        "p17",
+        "p63",
+        2
+      ],
+      [
+        "l85",
+        "p18",
+        2
+      ],
+      [
+        "l85",
+        "p15",
+        1
+      ],
+      [
+        "l88",
+        "p63",
+        2
+      ],
+      [
+        "p36",
+        "p38",
+        3
+      ],
+      [
+        "l89",
+        "p38",
+        2
+      ],
+      [
+        "l89",
+        "l90",
+        3
+      ],
+      [
+        "l90",
+        "p67",
+        1
+      ],
+      [
+        "p60",
+        "p61",
+        1
+      ],
+      [
+        "p39",
+        "p61",
+        1
+      ],
+      [
+        "p15",
+        "p16",
+        3
+      ],
+      [
+        "p16",
+        "p21",
+        2
+      ],
+      [
+        "l84",
+        "p21",
+        1
+      ],
+      [
+        "l84",
+        "p22",
+        1
+      ],
+      [
+        "p20",
+        "p22",
+        1
+      ],
+      [
+        "l83",
+        "p20",
+        2
+      ],
+      [
+        "l83",
+        "p19",
+        1
+      ],
+      [
+        "p11",
+        "p19",
+        1
+      ],
+      [
+        "p11",
+        "p12",
+        2
+      ],
+      [
+        "p12",
+        "p13",
+        2
+      ],
+      [
+        "l81",
+        "p13",
+        2
+      ],
+      [
+        "l81",
+        "p23",
+        1
+      ],
+      [
+        "l81",
+        "p24",
+        1
+      ],
+      [
+        "p1",
+        "p24",
+        1
+      ],
+      [
+        "l81",
+        "l82",
+        1
+      ],
+      [
+        "l82",
+        "p14",
+        1
+      ],
+      [
+        "p2",
+        "p23",
+        2
+      ],
+      [
+        "l79",
+        "p2",
+        1
+      ],
+      [
+        "l79",
+        "p3",
+        1
+      ],
+      [
+        "l80",
+        "p2",
+        1
+      ],
+      [
+        "l78",
+        "p3",
+        2
+      ],
+      [
+        "l78",
+        "p4",
+        1
+      ],
+      [
+        "p30",
+        "p4",
+        1
+      ],
+      [
+        "p28",
+        "p30",
+        1
+      ],
+      [
+        "l77",
+        "p28",
+        1
+      ],
+      [
+        "l77",
+        "p6",
+        1
+      ],
+      [
+        "l76",
+        "p6",
+        1
+      ],
+      [
+        "l76",
+        "p7",
+        1
+      ],
+      [
+        "l76",
+        "p25",
+        1
+      ],
+      [
+        "p25",
+        "p27",
+        1
+      ],
+      [
+        "p29",
+        "p7",
+        1
+      ],
+      [
+        "p5",
+        "p7",
+        2
+      ],
+      [
+        "p26",
+        "p5",
+        3
+      ],
+      [
+        "l75",
+        "p26",
+        1
+      ],
+      [
+        "p26",
+        "p31",
+        1
+      ],
+      [
+        "p31",
+        "p32",
+        1
+      ],
+      [
+        "p32",
+        "p33",
+        1
+      ],
+      [
+        "l74",
+        "p33",
+        1
+      ],
+      [
+        "l74",
+        "p8",
+        2
+      ],
+      [
+        "l73",
+        "p8",
+        2
+      ],
+      [
+        "l73",
+        "p10",
+        2
+      ],
+      [
+        "p10",
+        "p9",
+        1
+      ],
+      [
+        "p67",
+        "p68",
+        3
+      ],
+      [
+        "p42",
+        "p68",
+        3
+      ],
+      [
+        "p42",
+        "p45",
+        1
+      ],
+      [
+        "l92",
+        "p45",
+        2
+      ],
+      [
+        "l92",
+        "p44",
+        1
+      ],
+      [
+        "p44",
+        "p51",
+        2
+      ],
+      [
+        "p50",
+        "p51",
+        1
+      ],
+      [
+        "l93",
+        "p51",
+        1
+      ],
+      [
+        "p49",
+        "p50",
+        1
+      ],
+      [
+        "p48",
+        "p49",
+        1
+      ],
+      [
+        "p46",
+        "p48",
+        2
+      ],
+      [
+        "p46",
+        "p47",
+        1
+      ],
+      [
+        "p47",
+        "p53",
+        1
+      ],
+      [
+        "p52",
+        "p53",
+        1
+      ],
+      [
+        "l94",
+        "p46",
+        2
+      ],
+      [
+        "p52",
+        "p55",
+        2
+      ],
+      [
+        "l95",
+        "p52",
+        2
+      ],
+      [
+        "l95",
+        "p54",
+        2
+      ],
+      [
+        "l96",
+        "p54",
+        1
+      ],
+      [
+        "l97",
+        "p58",
+        1
+      ],
+      [
+        "l98",
+        "p59",
+        2
+      ],
+      [
+        "l98",
+        "p64",
+        1
+      ],
+      [
+        "l97",
+        "p65",
+        2
+      ],
+      [
+        "l99",
+        "p64",
+        2
+      ],
+      [
+        "l99",
+        "p72",
+        2
+      ],
+      [
+        "l100",
+        "p72",
+        1
+      ],
+      [
+        "l100",
+        "p56",
+        1
+      ],
+      [
+        "p56",
+        "p57",
+        1
+      ],
+      [
+        "p35",
+        "p57",
+        1
+      ],
+      [
+        "l101",
+        "p35",
+        1
+      ],
+      [
+        "p34",
+        "p35",
+        1
+      ],
+      [
+        "l91",
+        "p42",
+        2
+      ],
+      [
+        "l91",
+        "p43",
+        2
+      ],
+      [
+        "p43",
+        "p69",
+        1
+      ],
+      [
+        "l102",
+        "p34",
+        2
+      ],
+      [
+        "l102",
+        "l103",
+        1
+      ],
+      [
+        "l103",
+        "p70",
+        1
+      ],
+      [
+        "p70",
+        "p71",
+        1
+      ],
+      [
+        "l91",
+        "p41",
+        2
+      ],
+      [
+        "p40",
+        "p41",
+        1
+      ],
+      [
+        "p40",
+        "p66",
+        1
+      ],
+      [
+        "p1",
+        "p23",
+        1
+      ],
+      [
+        "p6",
+        "p7",
+        1
+      ],
+      [
+        "l73",
+        "p9",
+        3
+      ],
+      [
+        "p12",
+        "p14",
+        2
+      ],
+      [
+        "l84",
+        "p16",
+        2
+      ],
+      [
+        "l87",
+        "p17",
+        2
+      ],
+      [
+        "l84",
+        "p20",
+        2
+      ],
+      [
+        "p23",
+        "p24",
+        1
+      ],
+      [
+        "l76",
+        "p27",
+        1
+      ],
+      [
+        "p28",
+        "p29",
+        2
+      ],
+      [
+        "l75",
+        "p32",
+        1
+      ],
+      [
+        "l101",
+        "p34",
+        1
+      ],
+      [
+        "p36",
+        "p62",
+        2
+      ],
+      [
+        "p39",
+        "p60",
+        1
+      ],
+      [
+        "p41",
+        "p66",
+        1
+      ],
+      [
+        "l92",
+        "p42",
+        2
+      ],
+      [
+        "l93",
+        "p50",
+        1
+      ],
+      [
+        "p47",
+        "p52",
+        2
+      ],
+      [
+        "p53",
+        "p55",
+        2
+      ],
+      [
+        "l97",
+        "p59",
+        1
+      ],
+      [
+        "p58",
+        "p64",
+        2
+      ],
+      [
+        "p58",
+        "p65",
+        1
+      ],
+      [
+        "p60",
+        "p67",
+        3
+      ],
+      [
+        "l91",
+        "p69",
+        2
+      ],
+      [
+        "l103",
+        "p71",
+        2
+      ],
+      [
+        "p57",
+        "p72",
+        1
+      ],
+      [
+        "l79",
+        "l80",
+        1
+      ],
+      [
+        "C",
+        "l86",
+        1
+      ],
+      [
+        "l88",
+        "p39",
+        3
+      ],
+      [
+        "l94",
+        "p49",
+        2
+      ],
+      [
+        "l102",
+        "p70",
+        2
+      ],
+      [
+        "l75",
+        "p31",
+        1
+      ],
+      [
+        "p25",
+        "p6",
+        1
+      ],
+      [
+        "l80",
+        "p23",
+        2
+      ],
+      [
+        "l97",
+        "l98",
+        2
+      ],
+      [
+        "l82",
+        "p13",
+        2
+      ],
+      [
+        "p13",
+        "p24",
+        2
+      ],
+      [
+        "p29",
+        "p30",
+        2
+      ],
+      [
+        "l82",
+        "p12",
+        2
+      ],
+      [
+        "p29",
+        "p6",
+        2
+      ],
+      [
+        "l87",
+        "p37",
+        2
+      ],
+      [
+        "p46",
+        "p53",
+        2
+      ],
+      [
+        "l93",
+        "p44",
+        2
+      ],
+      [
+        "l93",
+        "p49",
+        2
+      ],
+      [
+        "l98",
+        "l99",
+        2
+      ],
+      [
+        "p46",
+        "p49",
+        2
+      ],
+      [
+        "l95",
+        "p53",
+        2
+      ],
+      [
+        "p11",
+        "p14",
+        2
+      ],
+      [
+        "l75",
+        "p33",
+        2
+      ],
+      [
+        "l83",
+        "p22",
+        2
+      ],
+      [
+        "l83",
+        "p11",
+        2
+      ],
+      [
+        "l96",
+        "p59",
+        2
+      ],
+      [
+        "p64",
+        "p65",
+        2
+      ],
+      [
+        "p48",
+        "p50",
+        2
+      ],
+      [
+        "p27",
+        "p5",
+        2
+      ],
+      [
+        "C",
+        "p37",
+        2
+      ],
+      [
+        "p3",
+        "p4",
+        2
+      ],
+      [
+        "l87",
+        "p63",
+        2
+      ],
+      [
+        "p35",
+        "p72",
+        2
+      ],
+      [
+        "l91",
+        "l92",
+        2
+      ],
+      [
+        "l77",
+        "p25",
+        2
+      ],
+      [
+        "l92",
+        "p43",
+        2
+      ],
+      [
+        "l94",
+        "l95",
+        2
+      ],
+      [
+        "C",
+        "l85",
+        3
+      ],
+      [
+        "l91",
+        "p40",
+        3
+      ],
+      [
+        "p2",
+        "p24",
+        3
+      ],
+      [
+        "l95",
+        "p46",
+        3
+      ],
+      [
+        "l87",
+        "p36",
+        3
+      ],
+      [
+        "l73",
+        "p31",
+        3
+      ],
+      [
+        "p40",
+        "p69",
+        3
+      ],
+      [
+        "p47",
+        "p48",
+        3
+      ],
+      [
+        "l88",
+        "l89",
+        3
+      ],
+      [
+        "l89",
+        "p61",
+        3
+      ],
+      [
+        "l75",
+        "p5",
+        3
+      ],
+      [
+        "l90",
+        "p61",
+        3
+      ],
+      [
+        "l93",
+        "l94",
+        3
+      ],
+      [
+        "p26",
+        "p27",
+        3
+      ],
+      [
+        "l88",
+        "p38",
+        3
+      ],
+      [
+        "l87",
+        "l88",
+        3
+      ],
+      [
+        "l89",
+        "p39",
+        3
+      ],
+      [
+        "p17",
+        "p62",
+        3
+      ],
+      [
+        "l85",
+        "l86",
+        3
+      ],
+      [
+        "p19",
+        "p22",
+        3
+      ],
+      [
+        "l91",
+        "p66",
+        3
+      ],
+      [
+        "l83",
+        "p14",
+        3
+      ],
+      [
+        "l93",
+        "p45",
+        4
+      ],
+      [
+        "l90",
+        "p68",
+        4
+      ],
+      [
+        "l88",
+        "p36",
+        4
+      ],
+      [
+        "p66",
+        "p69",
+        4
+      ],
+      [
+        "p38",
+        "p66",
+        4
+      ],
+      [
+        "l91",
+        "p68",
+        4
+      ],
+      [
+        "p10",
+        "p31",
+        4
+      ],
+      [
+        "p10",
+        "p26",
+        4
+      ],
+      [
+        "p45",
+        "p68",
+        4
+      ],
+      [
+        "p27",
+        "p9",
+        4
+      ],
+      [
+        "p25",
+        "p9",
+        4
+      ],
+      [
+        "p10",
+        "p27",
+        4
+      ],
+      [
+        "B1",
+        "l74",
+        1
+      ],
+      [
+        "B1",
+        "p33",
+        1
+      ],
+      [
+        "C1",
+        "l75",
+        1
+      ],
+      [
+        "F1",
+        "l81",
+        1
+      ],
+      [
+        "F1",
+        "p24",
+        1
+      ],
+      [
+        "H1",
+        "l83",
+        1
+      ],
+      [
+        "H1",
+        "p20",
+        1
+      ],
+      [
+        "J1",
+        "l87",
+        1
+      ],
+      [
+        "J1",
+        "p17",
+        1
+      ],
+      [
+        "K1",
+        "l88",
+        1
+      ],
+      [
+        "L1",
+        "l89",
+        1
+      ],
+      [
+        "M1",
+        "l91",
+        1
+      ],
+      [
+        "N1",
+        "l92",
+        1
+      ],
+      [
+        "N1",
+        "p45",
+        1
+      ],
+      [
+        "O1",
+        "l93",
+        1
+      ],
+      [
+        "P1",
+        "l96",
+        1
+      ],
+      [
+        "Q1",
+        "l98",
+        1
+      ],
+      [
+        "R1",
+        "l99",
+        1
+      ],
+      [
+        "R1",
+        "p72",
+        1
+      ],
+      [
+        "S1",
+        "l101",
+        1
+      ],
+      [
+        "T1",
+        "l102",
+        1
+      ],
+      [
+        "T1",
+        "l103",
+        1
+      ],
+      [
+        "U1",
+        "l73",
+        1
+      ],
+      [
+        "V1",
+        "l74",
+        1
+      ],
+      [
+        "X1",
+        "l78",
+        1
+      ],
+      [
+        "A2",
+        "p10",
+        1
+      ],
+      [
+        "B2",
+        "p5",
+        1
+      ],
+      [
+        "B2",
+        "p7",
+        1
+      ],
+      [
+        "C2",
+        "p24",
+        1
+      ],
+      [
+        "D2",
+        "p15",
+        1
+      ],
+      [
+        "F2",
+        "p44",
+        1
+      ],
+      [
+        "G2",
+        "p55",
+        1
+      ],
+      [
+        "H2",
+        "p70",
+        1
+      ],
+      [
+        "H2",
+        "p71",
+        1
+      ],
+      [
+        "I2",
+        "p9",
+        1
+      ],
+      [
+        "J2",
+        "p5",
+        1
+      ],
+      [
+        "J2",
+        "p26",
+        2
+      ],
+      [
+        "L2",
+        "p15",
+        1
+      ],
+      [
+        "L2",
+        "l85",
+        1
+      ],
+      [
+        "M2",
+        "p39",
+        1
+      ],
+      [
+        "N2",
+        "p44",
+        1
+      ],
+      [
+        "O2",
+        "p55",
+        1
+      ],
+      [
+        "P2",
+        "p70",
+        1
+      ],
+      [
+        "P2",
+        "p71",
+        1
+      ],
+      [
+        "Q2",
+        "p9",
+        1
+      ],
+      [
+        "R2",
+        "p5",
+        1
+      ],
+      [
+        "S2",
+        "p24",
+        1
+      ],
+      [
+        "U2",
+        "p60",
+        1
+      ],
+      [
+        "V2",
+        "p44",
+        1
+      ],
+      [
+        "W2",
+        "p55",
+        1
+      ],
+      [
+        "X2",
+        "p70",
+        1
+      ],
+      [
+        "X2",
+        "l103",
+        1
+      ],
+      [
+        "A3",
+        "p27",
+        1
+      ],
+      [
+        "B3",
+        "l77",
+        1
+      ],
+      [
+        "C3",
+        "l80",
+        1
+      ],
+      [
+        "D3",
+        "l84",
+        1
+      ],
+      [
+        "D3",
+        "p22",
+        1
+      ],
+      [
+        "F3",
+        "l90",
+        1
+      ],
+      [
+        "H3",
+        "l95",
+        1
+      ],
+      [
+        "H3",
+        "p52",
+        1
+      ],
+      [
+        "I3",
+        "l97",
+        1
+      ],
+      [
+        "J3",
+        "l100",
+        1
+      ],
+      [
+        "K3",
+        "l103",
+        1
+      ],
+      [
+        "L3",
+        "l76",
+        1
+      ],
+      [
+        "M3",
+        "l77",
+        1
+      ],
+      [
+        "N3",
+        "l80",
+        1
+      ],
+      [
+        "P3",
+        "l86",
+        1
+      ],
+      [
+        "P3",
+        "p17",
+        2
+      ],
+      [
+        "Q3",
+        "l90",
+        1
+      ],
+      [
+        "R3",
+        "l94",
+        1
+      ],
+      [
+        "R3",
+        "p46",
+        1
+      ],
+      [
+        "S3",
+        "l95",
+        1
+      ],
+      [
+        "T3",
+        "p58",
+        1
+      ],
+      [
+        "V3",
+        "l103",
+        1
+      ],
+      [
+        "V3",
+        "p70",
+        1
+      ],
+      [
+        "W3",
+        "l76",
+        1
+      ],
+      [
+        "l73",
+        "v01",
+        1
+      ],
+      [
+        "l75",
+        "v03",
+        1
+      ],
+      [
+        "l76",
+        "v04",
+        1
+      ],
+      [
+        "l77",
+        "v05",
+        1
+      ],
+      [
+        "p4",
+        "v06",
+        1
+      ],
+      [
+        "l79",
+        "v07",
+        1
+      ],
+      [
+        "l80",
+        "v08",
+        1
+      ],
+      [
+        "l81",
+        "v09",
+        1
+      ],
+      [
+        "l82",
+        "v10",
+        1
+      ],
+      [
+        "l83",
+        "v11",
+        1
+      ],
+      [
+        "l84",
+        "v12",
+        1
+      ],
+      [
+        "l85",
+        "v13",
+        1
+      ],
+      [
+        "l86",
+        "v14",
+        1
+      ],
+      [
+        "l87",
+        "v15",
+        1
+      ],
+      [
+        "l88",
+        "v16",
+        1
+      ],
+      [
+        "l89",
+        "v17",
+        1
+      ],
+      [
+        "l90",
+        "v18",
+        1
+      ],
+      [
+        "l91",
+        "v19",
+        1
+      ],
+      [
+        "l92",
+        "v20",
+        1
+      ],
+      [
+        "l93",
+        "v21",
+        1
+      ],
+      [
+        "l94",
+        "v22",
+        1
+      ],
+      [
+        "l95",
+        "v23",
+        1
+      ],
+      [
+        "p58",
+        "v25",
+        1
+      ],
+      [
+        "l98",
+        "v26",
+        1
+      ],
+      [
+        "l99",
+        "v27",
+        1
+      ],
+      [
+        "l100",
+        "v28",
+        1
+      ],
+      [
+        "l101",
+        "v29",
+        1
+      ],
+      [
+        "l102",
+        "v30",
+        1
+      ],
+      [
+        "l103",
+        "v31",
+        1
+      ],
+      [
+        "l73",
+        "v32",
+        1
+      ],
+      [
+        "l74",
+        "v33",
+        1
+      ],
+      [
+        "l75",
+        "v34",
+        1
+      ],
+      [
+        "l77",
+        "v35",
+        1
+      ],
+      [
+        "l78",
+        "v37",
+        1
+      ],
+      [
+        "l80",
+        "v39",
+        1
+      ],
+      [
+        "l81",
+        "v40",
+        1
+      ],
+      [
+        "l82",
+        "v41",
+        1
+      ],
+      [
+        "l83",
+        "v42",
+        1
+      ],
+      [
+        "l85",
+        "v44",
+        1
+      ],
+      [
+        "l86",
+        "v45",
+        1
+      ],
+      [
+        "l87",
+        "v46",
+        1
+      ],
+      [
+        "l88",
+        "v47",
+        1
+      ],
+      [
+        "l89",
+        "v48",
+        1
+      ],
+      [
+        "l90",
+        "v49",
+        1
+      ],
+      [
+        "l91",
+        "v50",
+        1
+      ],
+      [
+        "l92",
+        "v51",
+        1
+      ],
+      [
+        "l93",
+        "v52",
+        1
+      ],
+      [
+        "l94",
+        "v53",
+        1
+      ],
+      [
+        "l95",
+        "v54",
+        1
+      ],
+      [
+        "l96",
+        "v55",
+        1
+      ],
+      [
+        "p58",
+        "v56",
+        1
+      ],
+      [
+        "l98",
+        "v57",
+        1
+      ],
+      [
+        "l99",
+        "v58",
+        1
+      ],
+      [
+        "l100",
+        "v59",
+        1
+      ],
+      [
+        "l101",
+        "v60",
+        1
+      ],
+      [
+        "l102",
+        "v61",
+        1
+      ],
+      [
+        "l103",
+        "v62",
+        1
+      ],
+      [
+        "l73",
+        "v63",
+        1
+      ],
+      [
+        "l74",
+        "v64",
+        1
+      ],
+      [
+        "F3",
+        "p60",
+        2
+      ],
+      [
+        "F3",
+        "p67",
+        1
+      ],
+      [
+        "l96",
+        "l97",
+        2
+      ],
+      [
+        "l79",
+        "v38",
+        1
+      ],
+      [
+        "L3",
+        "p5",
+        1
+      ],
+      [
+        "L3",
+        "p7",
+        1
+      ],
+      [
+        "J3",
+        "p57",
+        1
+      ],
+      [
+        "J3",
+        "p56",
+        1
+      ],
+      [
+        "E1",
+        "l79",
+        1
+      ],
+      [
+        "p28",
+        "v36",
+        1
+      ],
+      [
+        "p6",
+        "v36",
+        1
+      ],
+      [
+        "l77",
+        "v36",
+        1
+      ],
+      [
+        "G1",
+        "l82",
+        1
+      ],
+      [
+        "l84",
+        "v43",
+        1
+      ],
+      [
+        "p31",
+        "p33",
+        2
+      ],
+      [
+        "l95",
+        "l96",
+        2
+      ],
+      [
+        "R2",
+        "p29",
+        2
+      ],
+      [
+        "R2",
+        "p7",
+        1
+      ],
+      [
+        "l96",
+        "p58",
+        2
+      ],
+      [
+        "V2",
+        "p51",
+        1
+      ],
+      [
+        "C",
+        "E3",
+        1
+      ],
+      [
+        "p44",
+        "v20",
+        1
+      ],
+      [
+        "p45",
+        "v20",
+        2
+      ],
+      [
+        "N2",
+        "v20",
+        1
+      ],
+      [
+        "p28",
+        "p4",
+        2
+      ],
+      [
+        "X3",
+        "p28",
+        1
+      ],
+      [
+        "j001",
+        "l80",
+        1
+      ],
+      [
+        "j001",
+        "l81",
+        2
+      ],
+      [
+        "N3",
+        "j001",
+        1
+      ],
+      [
+        "j001",
+        "p23",
+        1
+      ],
+      [
+        "p54",
+        "v24",
+        1
+      ],
+      [
+        "p58",
+        "v24",
+        2
+      ],
+      [
+        "l96",
+        "v24",
+        1
+      ],
+      [
+        "C",
+        "I1",
+        3
+      ],
+      [
+        "I1",
+        "l85",
+        1
+      ],
+      [
+        "F2",
+        "p43",
+        2
+      ],
+      [
+        "O3",
+        "l84",
+        1
+      ],
+      [
+        "L1",
+        "p66",
+        4
+      ],
+      [
+        "L1",
+        "p38",
+        2
+      ],
+      [
+        "X1",
+        "p4",
+        1
+      ],
+      [
+        "T2",
+        "p15",
+        1
+      ],
+      [
+        "I1",
+        "T2",
+        1
+      ],
+      [
+        "I1",
+        "p15",
+        1
+      ],
+      [
+        "X3",
+        "l77",
+        1
+      ],
+      [
+        "l74",
+        "v02",
+        1
+      ],
+      [
+        "V1",
+        "v02",
+        1
+      ],
+      [
+        "p33",
+        "v02",
+        1
+      ],
+      [
+        "F2",
+        "l92",
+        1
+      ]
+    ],
+    "ferry_edges": [
+      [
+        "l86",
+        "p18"
+      ],
+      [
+        "l86",
+        "p17"
+      ],
+      [
+        "p36",
+        "p37"
+      ],
+      [
+        "p11",
+        "p19"
+      ],
+      [
+        "p1",
+        "p24"
+      ],
+      [
+        "l74",
+        "p8"
+      ],
+      [
+        "l73",
+        "p10"
+      ],
+      [
+        "p52",
+        "p55"
+      ],
+      [
+        "l99",
+        "p72"
+      ],
+      [
+        "l101",
+        "p35"
+      ],
+      [
+        "p34",
+        "p35"
+      ],
+      [
+        "l102",
+        "p34"
+      ],
+      [
+        "p70",
+        "p71"
+      ],
+      [
+        "p1",
+        "p23"
+      ],
+      [
+        "l73",
+        "p9"
+      ],
+      [
+        "l101",
+        "p34"
+      ],
+      [
+        "p36",
+        "p62"
+      ],
+      [
+        "p47",
+        "p52"
+      ],
+      [
+        "p53",
+        "p55"
+      ],
+      [
+        "p58",
+        "p64"
+      ],
+      [
+        "l103",
+        "p71"
+      ],
+      [
+        "C",
+        "l86"
+      ],
+      [
+        "R1",
+        "p72"
+      ],
+      [
+        "T1",
+        "l102"
+      ],
+      [
+        "G2",
+        "p55"
+      ],
+      [
+        "H2",
+        "p70"
+      ],
+      [
+        "H2",
+        "p71"
+      ],
+      [
+        "P2",
+        "p71"
+      ],
+      [
+        "X2",
+        "p70"
+      ],
+      [
+        "X2",
+        "l103"
+      ],
+      [
+        "l101",
+        "v29"
+      ],
+      [
+        "l101",
+        "v60"
+      ],
+      [
+        "l102",
+        "v61"
+      ],
+      [
+        "l103",
+        "v62"
+      ]
+    ],
+    "processing_model": "typed-processing-composition-1",
+    "processing_feedback": "outcome-only-1"
+  },
+  "tasks": {
+    "T1": {
+      "name": "测绘委托 01",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v12",
+      "required_kind": "profile",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v12",
+          "required_kind": "profile",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v62",
+          "required_kind": "elevation",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T2": {
+      "name": "测绘委托 02",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v08",
+      "required_kind": "slope",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v08",
+          "required_kind": "slope",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v31",
+          "required_kind": "elevation",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T3": {
+      "name": "测绘委托 03",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v08",
+      "required_kind": "slope",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v08",
+          "required_kind": "slope",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v31",
+          "required_kind": "soil",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T4": {
+      "name": "测绘委托 04",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v05",
+      "required_kind": "drainage",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v05",
+          "required_kind": "drainage",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v31",
+          "required_kind": "soil",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T5": {
+      "name": "测绘委托 05",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v05",
+      "required_kind": "drainage",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v05",
+          "required_kind": "drainage",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v18",
+          "required_kind": "lithology",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T6": {
+      "name": "测绘委托 06",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v18",
+      "required_kind": "erosion_form",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v18",
+          "required_kind": "erosion_form",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v38",
+          "required_kind": "lithology",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T7": {
+      "name": "测绘委托 07",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v60",
+      "required_kind": "erosion_form",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v60",
+          "required_kind": "erosion_form",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v09",
+          "required_kind": "land_cover",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T8": {
+      "name": "测绘委托 08",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v20",
+      "required_kind": "ungulate_tracks",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v20",
+          "required_kind": "ungulate_tracks",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v26",
+          "required_kind": "land_cover",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T9": {
+      "name": "测绘委托 09",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v28",
+      "required_kind": "ungulate_tracks",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v28",
+          "required_kind": "ungulate_tracks",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v34",
+          "required_kind": "livestock_signs",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T10": {
+      "name": "测绘委托 10",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v43",
+      "required_kind": "woodland_birds",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v43",
+          "required_kind": "woodland_birds",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v03",
+          "required_kind": "livestock_signs",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T11": {
+      "name": "测绘委托 11",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v12",
+      "required_kind": "woodland_birds",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v12",
+          "required_kind": "woodland_birds",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v13",
+          "required_kind": "small_mammal_signs",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T12": {
+      "name": "测绘委托 12",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v55",
+      "required_kind": "built_form",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v55",
+          "required_kind": "built_form",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v24",
+          "required_kind": "small_mammal_signs",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T13": {
+      "name": "测绘委托 13",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v46",
+      "required_kind": "built_form",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v46",
+          "required_kind": "built_form",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v23",
+          "required_kind": "waterworks",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T14": {
+      "name": "测绘委托 14",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v53",
+      "required_kind": "settlement_layout",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v53",
+          "required_kind": "settlement_layout",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v54",
+          "required_kind": "waterworks",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T15": {
+      "name": "测绘委托 15",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v22",
+      "required_kind": "settlement_layout",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v22",
+          "required_kind": "settlement_layout",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v46",
+          "required_kind": "historic_road",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T16": {
+      "name": "测绘委托 16",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v57",
+      "required_kind": "profile",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v57",
+          "required_kind": "profile",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v04",
+          "required_kind": "historic_road",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T17": {
+      "name": "测绘委托 17",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v04",
+      "required_kind": "historic_road",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v04",
+          "required_kind": "historic_road",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v26",
+          "required_kind": "profile",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T18": {
+      "name": "测绘委托 18",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v01",
+      "required_kind": "elevation",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v01",
+          "required_kind": "elevation",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v26",
+          "required_kind": "profile",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T19": {
+      "name": "测绘委托 19",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v01",
+      "required_kind": "elevation",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v01",
+          "required_kind": "elevation",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v60",
+          "required_kind": "slope",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T20": {
+      "name": "测绘委托 20",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v33",
+      "required_kind": "soil",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v33",
+          "required_kind": "soil",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v19",
+          "required_kind": "slope",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T21": {
+      "name": "测绘委托 21",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v47",
+      "required_kind": "soil",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v47",
+          "required_kind": "soil",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v61",
+          "required_kind": "drainage",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T22": {
+      "name": "测绘委托 22",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v14",
+      "required_kind": "lithology",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v14",
+          "required_kind": "lithology",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v61",
+          "required_kind": "drainage",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T23": {
+      "name": "测绘委托 23",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v38",
+      "required_kind": "lithology",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v38",
+          "required_kind": "lithology",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v18",
+          "required_kind": "erosion_form",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T24": {
+      "name": "测绘委托 24",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v40",
+      "required_kind": "land_cover",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v40",
+          "required_kind": "land_cover",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v29",
+          "required_kind": "erosion_form",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T25": {
+      "name": "测绘委托 25",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v26",
+      "required_kind": "land_cover",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v26",
+          "required_kind": "land_cover",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v63",
+          "required_kind": "ungulate_tracks",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T26": {
+      "name": "测绘委托 26",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v53",
+      "required_kind": "livestock_signs",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v53",
+          "required_kind": "livestock_signs",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v63",
+          "required_kind": "ungulate_tracks",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T27": {
+      "name": "测绘委托 27",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v53",
+      "required_kind": "livestock_signs",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v53",
+          "required_kind": "livestock_signs",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v59",
+          "required_kind": "woodland_birds",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T28": {
+      "name": "测绘委托 28",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v13",
+      "required_kind": "small_mammal_signs",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v13",
+          "required_kind": "small_mammal_signs",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v59",
+          "required_kind": "woodland_birds",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T29": {
+      "name": "测绘委托 29",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v24",
+      "required_kind": "small_mammal_signs",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v24",
+          "required_kind": "small_mammal_signs",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v02",
+          "required_kind": "built_form",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T30": {
+      "name": "测绘委托 30",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v06",
+      "required_kind": "waterworks",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v06",
+          "required_kind": "waterworks",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v64",
+          "required_kind": "built_form",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T31": {
+      "name": "测绘委托 31",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v06",
+      "required_kind": "waterworks",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v06",
+          "required_kind": "waterworks",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "v02",
+          "required_kind": "settlement_layout",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T32": {
+      "name": "测绘委托 32",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v17",
+      "required_kind": "historic_road",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "v17",
+          "required_kind": "historic_road",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "v02",
+          "required_kind": "settlement_layout",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T33": {
+      "name": "测绘委托 33",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v57",
+      "required_kind": "profile",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v57",
+          "required_kind": "profile",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v44",
+          "required_kind": "elevation",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T34": {
+      "name": "测绘委托 34",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v08",
+      "required_kind": "slope",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v08",
+          "required_kind": "slope",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v16",
+          "required_kind": "soil",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T35": {
+      "name": "测绘委托 35",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v61",
+      "required_kind": "drainage",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v61",
+          "required_kind": "drainage",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v18",
+          "required_kind": "lithology",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T36": {
+      "name": "测绘委托 36",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v49",
+      "required_kind": "erosion_form",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v49",
+          "required_kind": "erosion_form",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v50",
+          "required_kind": "land_cover",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T37": {
+      "name": "测绘委托 37",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v63",
+      "required_kind": "ungulate_tracks",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v63",
+          "required_kind": "ungulate_tracks",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v14",
+          "required_kind": "livestock_signs",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T38": {
+      "name": "测绘委托 38",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v59",
+      "required_kind": "woodland_birds",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v59",
+          "required_kind": "woodland_birds",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v03",
+          "required_kind": "small_mammal_signs",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T39": {
+      "name": "测绘委托 39",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v64",
+      "required_kind": "built_form",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v64",
+          "required_kind": "built_form",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v54",
+          "required_kind": "waterworks",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T40": {
+      "name": "测绘委托 40",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v27",
+      "required_kind": "settlement_layout",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v27",
+          "required_kind": "settlement_layout",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v48",
+          "required_kind": "historic_road",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T41": {
+      "name": "测绘委托 41",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v13",
+      "required_kind": "elevation",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v13",
+          "required_kind": "elevation",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v39",
+          "required_kind": "slope",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T42": {
+      "name": "测绘委托 42",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v02",
+      "required_kind": "soil",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v02",
+          "required_kind": "soil",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v05",
+          "required_kind": "drainage",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T43": {
+      "name": "测绘委托 43",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v38",
+      "required_kind": "lithology",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v38",
+          "required_kind": "lithology",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v37",
+          "required_kind": "erosion_form",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T44": {
+      "name": "测绘委托 44",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v09",
+      "required_kind": "land_cover",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v09",
+          "required_kind": "land_cover",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v20",
+          "required_kind": "ungulate_tracks",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T45": {
+      "name": "测绘委托 45",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v45",
+      "required_kind": "livestock_signs",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v45",
+          "required_kind": "livestock_signs",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v16",
+          "required_kind": "woodland_birds",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T46": {
+      "name": "测绘委托 46",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v34",
+      "required_kind": "small_mammal_signs",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v34",
+          "required_kind": "small_mammal_signs",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v46",
+          "required_kind": "built_form",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T47": {
+      "name": "测绘委托 47",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v06",
+      "required_kind": "waterworks",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v06",
+          "required_kind": "waterworks",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v02",
+          "required_kind": "settlement_layout",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T48": {
+      "name": "测绘委托 48",
+      "start": "C",
+      "submit_at": "C",
+      "target": "v04",
+      "required_kind": "historic_road",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "v04",
+          "required_kind": "historic_road",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "v43",
+          "required_kind": "profile",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    }
+  },
+  "presentation": {
+    "terrain": "andean-passes",
+    "edge_tags": {
+      "C|p18": [
+        "land"
+      ],
+      "l86|p18": [
+        "ferry"
+      ],
+      "l86|p17": [
+        "ferry"
+      ],
+      "C|p62": [
+        "land"
+      ],
+      "p37|p62": [
+        "land"
+      ],
+      "p36|p37": [
+        "ferry"
+      ],
+      "l87|p62": [
+        "land"
+      ],
+      "p17|p63": [
+        "land"
+      ],
+      "l85|p18": [
+        "land"
+      ],
+      "l85|p15": [
+        "land"
+      ],
+      "l88|p63": [
+        "land"
+      ],
+      "p36|p38": [
+        "land"
+      ],
+      "l89|p38": [
+        "land"
+      ],
+      "l89|l90": [
+        "land"
+      ],
+      "l90|p67": [
+        "land"
+      ],
+      "p60|p61": [
+        "land"
+      ],
+      "p39|p61": [
+        "land"
+      ],
+      "p15|p16": [
+        "land"
+      ],
+      "p16|p21": [
+        "land"
+      ],
+      "l84|p21": [
+        "land"
+      ],
+      "l84|p22": [
+        "land"
+      ],
+      "p20|p22": [
+        "land"
+      ],
+      "l83|p20": [
+        "land"
+      ],
+      "l83|p19": [
+        "land"
+      ],
+      "p11|p19": [
+        "ferry"
+      ],
+      "p11|p12": [
+        "land"
+      ],
+      "p12|p13": [
+        "land"
+      ],
+      "l81|p13": [
+        "land"
+      ],
+      "l81|p23": [
+        "land"
+      ],
+      "l81|p24": [
+        "land"
+      ],
+      "p1|p24": [
+        "ferry"
+      ],
+      "l81|l82": [
+        "land"
+      ],
+      "l82|p14": [
+        "land"
+      ],
+      "p2|p23": [
+        "land"
+      ],
+      "l79|p2": [
+        "land"
+      ],
+      "l79|p3": [
+        "land"
+      ],
+      "l80|p2": [
+        "land"
+      ],
+      "l78|p3": [
+        "land"
+      ],
+      "l78|p4": [
+        "land"
+      ],
+      "p30|p4": [
+        "land"
+      ],
+      "p28|p30": [
+        "land"
+      ],
+      "l77|p28": [
+        "land"
+      ],
+      "l77|p6": [
+        "land"
+      ],
+      "l76|p6": [
+        "land"
+      ],
+      "l76|p7": [
+        "land"
+      ],
+      "l76|p25": [
+        "land"
+      ],
+      "p25|p27": [
+        "land"
+      ],
+      "p29|p7": [
+        "land"
+      ],
+      "p5|p7": [
+        "land"
+      ],
+      "p26|p5": [
+        "land"
+      ],
+      "l75|p26": [
+        "land"
+      ],
+      "p26|p31": [
+        "land"
+      ],
+      "p31|p32": [
+        "land"
+      ],
+      "p32|p33": [
+        "land"
+      ],
+      "l74|p33": [
+        "land"
+      ],
+      "l74|p8": [
+        "ferry"
+      ],
+      "l73|p8": [
+        "land"
+      ],
+      "l73|p10": [
+        "ferry"
+      ],
+      "p10|p9": [
+        "land"
+      ],
+      "p67|p68": [
+        "land"
+      ],
+      "p42|p68": [
+        "land"
+      ],
+      "p42|p45": [
+        "land"
+      ],
+      "l92|p45": [
+        "land"
+      ],
+      "l92|p44": [
+        "land"
+      ],
+      "p44|p51": [
+        "land"
+      ],
+      "p50|p51": [
+        "land"
+      ],
+      "l93|p51": [
+        "land"
+      ],
+      "p49|p50": [
+        "land"
+      ],
+      "p48|p49": [
+        "land"
+      ],
+      "p46|p48": [
+        "land"
+      ],
+      "p46|p47": [
+        "land"
+      ],
+      "p47|p53": [
+        "land"
+      ],
+      "p52|p53": [
+        "land"
+      ],
+      "l94|p46": [
+        "land"
+      ],
+      "p52|p55": [
+        "ferry"
+      ],
+      "l95|p52": [
+        "land"
+      ],
+      "l95|p54": [
+        "land"
+      ],
+      "l96|p54": [
+        "land"
+      ],
+      "l97|p58": [
+        "land"
+      ],
+      "l98|p59": [
+        "land"
+      ],
+      "l98|p64": [
+        "land"
+      ],
+      "l97|p65": [
+        "land"
+      ],
+      "l99|p64": [
+        "land"
+      ],
+      "l99|p72": [
+        "ferry"
+      ],
+      "l100|p72": [
+        "land"
+      ],
+      "l100|p56": [
+        "land"
+      ],
+      "p56|p57": [
+        "land"
+      ],
+      "p35|p57": [
+        "land"
+      ],
+      "l101|p35": [
+        "ferry"
+      ],
+      "p34|p35": [
+        "ferry"
+      ],
+      "l91|p42": [
+        "land"
+      ],
+      "l91|p43": [
+        "land"
+      ],
+      "p43|p69": [
+        "land"
+      ],
+      "l102|p34": [
+        "ferry"
+      ],
+      "l102|l103": [
+        "land"
+      ],
+      "l103|p70": [
+        "land"
+      ],
+      "p70|p71": [
+        "ferry"
+      ],
+      "l91|p41": [
+        "land"
+      ],
+      "p40|p41": [
+        "land"
+      ],
+      "p40|p66": [
+        "land"
+      ],
+      "p1|p23": [
+        "ferry"
+      ],
+      "p6|p7": [
+        "land"
+      ],
+      "l73|p9": [
+        "ferry"
+      ],
+      "p12|p14": [
+        "land"
+      ],
+      "l84|p16": [
+        "land"
+      ],
+      "l87|p17": [
+        "land"
+      ],
+      "l84|p20": [
+        "land"
+      ],
+      "p23|p24": [
+        "land"
+      ],
+      "l76|p27": [
+        "land"
+      ],
+      "p28|p29": [
+        "land"
+      ],
+      "l75|p32": [
+        "land"
+      ],
+      "l101|p34": [
+        "ferry"
+      ],
+      "p36|p62": [
+        "ferry"
+      ],
+      "p39|p60": [
+        "land"
+      ],
+      "p41|p66": [
+        "land"
+      ],
+      "l92|p42": [
+        "land"
+      ],
+      "l93|p50": [
+        "land"
+      ],
+      "p47|p52": [
+        "ferry"
+      ],
+      "p53|p55": [
+        "ferry"
+      ],
+      "l97|p59": [
+        "land"
+      ],
+      "p58|p64": [
+        "ferry"
+      ],
+      "p58|p65": [
+        "land"
+      ],
+      "p60|p67": [
+        "land"
+      ],
+      "l91|p69": [
+        "land"
+      ],
+      "l103|p71": [
+        "ferry"
+      ],
+      "p57|p72": [
+        "land"
+      ],
+      "l79|l80": [
+        "land"
+      ],
+      "C|l86": [
+        "ferry"
+      ],
+      "l88|p39": [
+        "land"
+      ],
+      "l94|p49": [
+        "land"
+      ],
+      "l102|p70": [
+        "land"
+      ],
+      "l75|p31": [
+        "land"
+      ],
+      "p25|p6": [
+        "land"
+      ],
+      "l80|p23": [
+        "land"
+      ],
+      "l97|l98": [
+        "land"
+      ],
+      "l82|p13": [
+        "land"
+      ],
+      "p13|p24": [
+        "land"
+      ],
+      "p29|p30": [
+        "land"
+      ],
+      "l82|p12": [
+        "land"
+      ],
+      "p29|p6": [
+        "land"
+      ],
+      "l87|p37": [
+        "land"
+      ],
+      "p46|p53": [
+        "land"
+      ],
+      "l93|p44": [
+        "land"
+      ],
+      "l93|p49": [
+        "land"
+      ],
+      "l98|l99": [
+        "land"
+      ],
+      "p46|p49": [
+        "land"
+      ],
+      "l95|p53": [
+        "land"
+      ],
+      "p11|p14": [
+        "land"
+      ],
+      "l75|p33": [
+        "land"
+      ],
+      "l83|p22": [
+        "land"
+      ],
+      "l83|p11": [
+        "land"
+      ],
+      "l96|p59": [
+        "land"
+      ],
+      "p64|p65": [
+        "land"
+      ],
+      "p48|p50": [
+        "land"
+      ],
+      "p27|p5": [
+        "land"
+      ],
+      "C|p37": [
+        "land"
+      ],
+      "p3|p4": [
+        "land"
+      ],
+      "l87|p63": [
+        "land"
+      ],
+      "p35|p72": [
+        "land"
+      ],
+      "l91|l92": [
+        "land"
+      ],
+      "l77|p25": [
+        "land"
+      ],
+      "l92|p43": [
+        "land"
+      ],
+      "l94|l95": [
+        "land"
+      ],
+      "C|l85": [
+        "land"
+      ],
+      "l91|p40": [
+        "land"
+      ],
+      "p2|p24": [
+        "land"
+      ],
+      "l95|p46": [
+        "land"
+      ],
+      "l87|p36": [
+        "land"
+      ],
+      "l73|p31": [
+        "land"
+      ],
+      "p40|p69": [
+        "land"
+      ],
+      "p47|p48": [
+        "land"
+      ],
+      "l88|l89": [
+        "land"
+      ],
+      "l89|p61": [
+        "land"
+      ],
+      "l75|p5": [
+        "land"
+      ],
+      "l90|p61": [
+        "land"
+      ],
+      "l93|l94": [
+        "land"
+      ],
+      "p26|p27": [
+        "land"
+      ],
+      "l88|p38": [
+        "land"
+      ],
+      "l87|l88": [
+        "land"
+      ],
+      "l89|p39": [
+        "land"
+      ],
+      "p17|p62": [
+        "land"
+      ],
+      "l85|l86": [
+        "land"
+      ],
+      "p19|p22": [
+        "land"
+      ],
+      "l91|p66": [
+        "land"
+      ],
+      "l83|p14": [
+        "land"
+      ],
+      "l93|p45": [
+        "land"
+      ],
+      "l90|p68": [
+        "land"
+      ],
+      "l88|p36": [
+        "land"
+      ],
+      "p66|p69": [
+        "land"
+      ],
+      "p38|p66": [
+        "land"
+      ],
+      "l91|p68": [
+        "land"
+      ],
+      "p10|p31": [
+        "land"
+      ],
+      "p10|p26": [
+        "land"
+      ],
+      "p45|p68": [
+        "land"
+      ],
+      "p27|p9": [
+        "land"
+      ],
+      "p25|p9": [
+        "land"
+      ],
+      "p10|p27": [
+        "land"
+      ],
+      "B1|l74": [
+        "land"
+      ],
+      "B1|p33": [
+        "land"
+      ],
+      "C1|l75": [
+        "land"
+      ],
+      "F1|l81": [
+        "land"
+      ],
+      "F1|p24": [
+        "land"
+      ],
+      "H1|l83": [
+        "land"
+      ],
+      "H1|p20": [
+        "land"
+      ],
+      "J1|l87": [
+        "land"
+      ],
+      "J1|p17": [
+        "land"
+      ],
+      "K1|l88": [
+        "land"
+      ],
+      "L1|l89": [
+        "land"
+      ],
+      "M1|l91": [
+        "land"
+      ],
+      "N1|l92": [
+        "land"
+      ],
+      "N1|p45": [
+        "land"
+      ],
+      "O1|l93": [
+        "land"
+      ],
+      "P1|l96": [
+        "land"
+      ],
+      "Q1|l98": [
+        "land"
+      ],
+      "R1|l99": [
+        "land"
+      ],
+      "R1|p72": [
+        "ferry"
+      ],
+      "S1|l101": [
+        "land"
+      ],
+      "T1|l102": [
+        "ferry"
+      ],
+      "T1|l103": [
+        "land"
+      ],
+      "U1|l73": [
+        "land"
+      ],
+      "V1|l74": [
+        "land"
+      ],
+      "X1|l78": [
+        "land"
+      ],
+      "A2|p10": [
+        "land"
+      ],
+      "B2|p5": [
+        "land"
+      ],
+      "B2|p7": [
+        "land"
+      ],
+      "C2|p24": [
+        "land"
+      ],
+      "D2|p15": [
+        "land"
+      ],
+      "F2|p44": [
+        "land"
+      ],
+      "G2|p55": [
+        "ferry"
+      ],
+      "H2|p70": [
+        "ferry"
+      ],
+      "H2|p71": [
+        "ferry"
+      ],
+      "I2|p9": [
+        "land"
+      ],
+      "J2|p5": [
+        "land"
+      ],
+      "J2|p26": [
+        "land"
+      ],
+      "L2|p15": [
+        "land"
+      ],
+      "L2|l85": [
+        "land"
+      ],
+      "M2|p39": [
+        "land"
+      ],
+      "N2|p44": [
+        "land"
+      ],
+      "O2|p55": [
+        "land"
+      ],
+      "P2|p70": [
+        "land"
+      ],
+      "P2|p71": [
+        "ferry"
+      ],
+      "Q2|p9": [
+        "land"
+      ],
+      "R2|p5": [
+        "land"
+      ],
+      "S2|p24": [
+        "land"
+      ],
+      "U2|p60": [
+        "land"
+      ],
+      "V2|p44": [
+        "land"
+      ],
+      "W2|p55": [
+        "land"
+      ],
+      "X2|p70": [
+        "ferry"
+      ],
+      "X2|l103": [
+        "ferry"
+      ],
+      "A3|p27": [
+        "land"
+      ],
+      "B3|l77": [
+        "land"
+      ],
+      "C3|l80": [
+        "land"
+      ],
+      "D3|l84": [
+        "land"
+      ],
+      "D3|p22": [
+        "land"
+      ],
+      "F3|l90": [
+        "land"
+      ],
+      "H3|l95": [
+        "land"
+      ],
+      "H3|p52": [
+        "land"
+      ],
+      "I3|l97": [
+        "land"
+      ],
+      "J3|l100": [
+        "land"
+      ],
+      "K3|l103": [
+        "land"
+      ],
+      "L3|l76": [
+        "land"
+      ],
+      "M3|l77": [
+        "land"
+      ],
+      "N3|l80": [
+        "land"
+      ],
+      "P3|l86": [
+        "land"
+      ],
+      "P3|p17": [
+        "land"
+      ],
+      "Q3|l90": [
+        "land"
+      ],
+      "R3|l94": [
+        "land"
+      ],
+      "R3|p46": [
+        "land"
+      ],
+      "S3|l95": [
+        "land"
+      ],
+      "T3|p58": [
+        "land"
+      ],
+      "V3|l103": [
+        "land"
+      ],
+      "V3|p70": [
+        "land"
+      ],
+      "W3|l76": [
+        "land"
+      ],
+      "l73|v01": [
+        "land"
+      ],
+      "l75|v03": [
+        "land"
+      ],
+      "l76|v04": [
+        "land"
+      ],
+      "l77|v05": [
+        "land"
+      ],
+      "p4|v06": [
+        "land"
+      ],
+      "l79|v07": [
+        "land"
+      ],
+      "l80|v08": [
+        "land"
+      ],
+      "l81|v09": [
+        "land"
+      ],
+      "l82|v10": [
+        "land"
+      ],
+      "l83|v11": [
+        "land"
+      ],
+      "l84|v12": [
+        "land"
+      ],
+      "l85|v13": [
+        "land"
+      ],
+      "l86|v14": [
+        "land"
+      ],
+      "l87|v15": [
+        "land"
+      ],
+      "l88|v16": [
+        "land"
+      ],
+      "l89|v17": [
+        "land"
+      ],
+      "l90|v18": [
+        "land"
+      ],
+      "l91|v19": [
+        "land"
+      ],
+      "l92|v20": [
+        "land"
+      ],
+      "l93|v21": [
+        "land"
+      ],
+      "l94|v22": [
+        "land"
+      ],
+      "l95|v23": [
+        "land"
+      ],
+      "p58|v25": [
+        "land"
+      ],
+      "l98|v26": [
+        "land"
+      ],
+      "l99|v27": [
+        "land"
+      ],
+      "l100|v28": [
+        "land"
+      ],
+      "l101|v29": [
+        "ferry"
+      ],
+      "l102|v30": [
+        "land"
+      ],
+      "l103|v31": [
+        "land"
+      ],
+      "l73|v32": [
+        "land"
+      ],
+      "l74|v33": [
+        "land"
+      ],
+      "l75|v34": [
+        "land"
+      ],
+      "l77|v35": [
+        "land"
+      ],
+      "l78|v37": [
+        "land"
+      ],
+      "l80|v39": [
+        "land"
+      ],
+      "l81|v40": [
+        "land"
+      ],
+      "l82|v41": [
+        "land"
+      ],
+      "l83|v42": [
+        "land"
+      ],
+      "l85|v44": [
+        "land"
+      ],
+      "l86|v45": [
+        "land"
+      ],
+      "l87|v46": [
+        "land"
+      ],
+      "l88|v47": [
+        "land"
+      ],
+      "l89|v48": [
+        "land"
+      ],
+      "l90|v49": [
+        "land"
+      ],
+      "l91|v50": [
+        "land"
+      ],
+      "l92|v51": [
+        "land"
+      ],
+      "l93|v52": [
+        "land"
+      ],
+      "l94|v53": [
+        "land"
+      ],
+      "l95|v54": [
+        "land"
+      ],
+      "l96|v55": [
+        "land"
+      ],
+      "p58|v56": [
+        "land"
+      ],
+      "l98|v57": [
+        "land"
+      ],
+      "l99|v58": [
+        "land"
+      ],
+      "l100|v59": [
+        "land"
+      ],
+      "l101|v60": [
+        "ferry"
+      ],
+      "l102|v61": [
+        "ferry"
+      ],
+      "l103|v62": [
+        "ferry"
+      ],
+      "l73|v63": [
+        "land"
+      ],
+      "l74|v64": [
+        "land"
+      ],
+      "F3|p60": [
+        "land"
+      ],
+      "F3|p67": [
+        "land"
+      ],
+      "l96|l97": [
+        "land"
+      ],
+      "l79|v38": [
+        "land"
+      ],
+      "L3|p5": [
+        "land"
+      ],
+      "L3|p7": [
+        "land"
+      ],
+      "J3|p57": [
+        "land"
+      ],
+      "J3|p56": [
+        "land"
+      ],
+      "E1|l79": [
+        "land"
+      ],
+      "p28|v36": [
+        "land"
+      ],
+      "p6|v36": [
+        "land"
+      ],
+      "l77|v36": [
+        "land"
+      ],
+      "G1|l82": [
+        "land"
+      ],
+      "l84|v43": [
+        "land"
+      ],
+      "p31|p33": [
+        "land"
+      ],
+      "l95|l96": [
+        "land"
+      ],
+      "R2|p29": [
+        "land"
+      ],
+      "R2|p7": [
+        "land"
+      ],
+      "l96|p58": [
+        "land"
+      ],
+      "V2|p51": [
+        "land"
+      ],
+      "C|E3": [
+        "land"
+      ],
+      "p44|v20": [
+        "land"
+      ],
+      "p45|v20": [
+        "land"
+      ],
+      "N2|v20": [
+        "land"
+      ],
+      "p28|p4": [
+        "land"
+      ],
+      "X3|p28": [
+        "land"
+      ],
+      "j001|l80": [
+        "land"
+      ],
+      "j001|l81": [
+        "land"
+      ],
+      "N3|j001": [
+        "land"
+      ],
+      "j001|p23": [
+        "land"
+      ],
+      "p54|v24": [
+        "land"
+      ],
+      "p58|v24": [
+        "land"
+      ],
+      "l96|v24": [
+        "land"
+      ],
+      "C|I1": [
+        "land"
+      ],
+      "I1|l85": [
+        "land"
+      ],
+      "F2|p43": [
+        "land"
+      ],
+      "O3|l84": [
+        "land"
+      ],
+      "L1|p66": [
+        "land"
+      ],
+      "L1|p38": [
+        "land"
+      ],
+      "X1|p4": [
+        "land"
+      ],
+      "T2|p15": [
+        "land"
+      ],
+      "I1|T2": [
+        "land"
+      ],
+      "I1|p15": [
+        "land"
+      ],
+      "X3|l77": [
+        "land"
+      ],
+      "l74|v02": [
+        "land"
+      ],
+      "V1|v02": [
+        "land"
+      ],
+      "p33|v02": [
+        "land"
+      ],
+      "F2|l92": [
+        "land"
+      ]
+    }
+  },
+  "provenance": {
+    "reference_region": "安第斯",
+    "reference_period": "c. 1500 CE landscape inspiration; modern geographic reference outline",
+    "sources": [
+      "https://wikicolombia.unocha.org/index.php?title=Cordillera_de_los_Andes",
+      "https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2"
+    ],
+    "reference_window": {
+      "crs": "EPSG:4326",
+      "bbox_west_south_east_north": [
+        -82.5,
+        -55.8,
+        -62.0,
+        11.5
+      ],
+      "approximate_area_km2": 14906813.109,
+      "basis": "Whole-region reference extent. Not a historical boundary, actual Andes polygon, or walkable-surface measurement."
+    },
+    "geography_source": "andes_lunatic_recall64.json",
+    "geography_source_sha256": "80e38adbd1ebed511e7c57a83820246067df607668d4f9c566cee00cde50856e",
+    "geography_review": "保留南北山地走廊、山口横桥及跨水连接。岩性、高程和侵蚀点沿高地与峡谷分布，农牧和聚落选用原调查地点。只收回相邻站附近的七条末端支路。",
+    "retired_station_spurs": [
+      "A1",
+      "W1",
+      "D1",
+      "K2",
+      "E2",
+      "G3",
+      "U3"
+    ],
+    "flexibility_review": "第三座同型站沿北中南三段原有山路和横桥接入陆路的岔口选择。保留山口、峡谷通路和全部跨水连接。岩性、高程和侵蚀沿原高地和峡谷测点及近邻重访，农牧、聚落与古道仍沿原谷地取样带安排。"
+  },
+  "private_station_capabilities": {
+    "F": {
+      "catalogue": [
+        "livestock_signs"
+      ],
+      "verify": [
+        "profile"
+      ]
+    },
+    "P": {
+      "catalogue": [
+        "livestock_signs"
+      ],
+      "verify": [
+        "profile"
+      ]
+    },
+    "T": {
+      "catalogue": [
+        "woodland_birds"
+      ],
+      "verify": [
+        "ungulate_tracks"
+      ]
+    },
+    "J": {
+      "catalogue": [
+        "woodland_birds"
+      ],
+      "verify": [
+        "ungulate_tracks"
+      ]
+    },
+    "AB": {
+      "catalogue": [
+        "settlement_layout"
+      ],
+      "verify": [
+        "drainage"
+      ]
+    },
+    "V": {
+      "catalogue": [
+        "settlement_layout"
+      ],
+      "verify": [
+        "drainage"
+      ]
+    },
+    "C": {
+      "catalogue": [
+        "small_mammal_signs"
+      ],
+      "verify": [
+        "erosion_form"
+      ]
+    },
+    "H": {
+      "catalogue": [
+        "small_mammal_signs"
+      ],
+      "verify": [
+        "erosion_form"
+      ]
+    },
+    "N": {
+      "catalogue": [
+        "erosion_form"
+      ],
+      "verify": [
+        "lithology"
+      ]
+    },
+    "O": {
+      "catalogue": [
+        "erosion_form"
+      ],
+      "verify": [
+        "lithology"
+      ]
+    },
+    "I": {
+      "catalogue": [
+        "land_cover"
+      ],
+      "verify": [
+        "livestock_signs"
+      ]
+    },
+    "E": {
+      "catalogue": [
+        "land_cover"
+      ],
+      "verify": [
+        "livestock_signs"
+      ]
+    },
+    "G": {
+      "catalogue": [
+        "waterworks"
+      ],
+      "verify": [
+        "elevation"
+      ]
+    },
+    "W": {
+      "catalogue": [
+        "waterworks"
+      ],
+      "verify": [
+        "elevation"
+      ]
+    },
+    "Y": {
+      "catalogue": [
+        "lithology"
+      ],
+      "verify": [
+        "small_mammal_signs"
+      ]
+    },
+    "AF": {
+      "catalogue": [
+        "lithology"
+      ],
+      "verify": [
+        "small_mammal_signs"
+      ]
+    },
+    "X": {
+      "catalogue": [
+        "drainage"
+      ],
+      "verify": [
+        "built_form"
+      ]
+    },
+    "AE": {
+      "catalogue": [
+        "drainage"
+      ],
+      "verify": [
+        "built_form"
+      ]
+    },
+    "AC": {
+      "catalogue": [
+        "elevation"
+      ],
+      "verify": [
+        "historic_road"
+      ]
+    },
+    "B": {
+      "catalogue": [
+        "elevation"
+      ],
+      "verify": [
+        "historic_road"
+      ]
+    },
+    "L": {
+      "catalogue": [
+        "soil"
+      ],
+      "verify": [
+        "slope"
+      ]
+    },
+    "K": {
+      "catalogue": [
+        "soil"
+      ],
+      "verify": [
+        "slope"
+      ]
+    },
+    "S": {
+      "catalogue": [
+        "ungulate_tracks"
+      ],
+      "verify": [
+        "land_cover"
+      ]
+    },
+    "Q": {
+      "catalogue": [
+        "ungulate_tracks"
+      ],
+      "verify": [
+        "land_cover"
+      ]
+    },
+    "AA": {
+      "catalogue": [
+        "slope"
+      ],
+      "verify": [
+        "settlement_layout"
+      ]
+    },
+    "Z": {
+      "catalogue": [
+        "slope"
+      ],
+      "verify": [
+        "settlement_layout"
+      ]
+    },
+    "U": {
+      "catalogue": [
+        "profile"
+      ],
+      "verify": [
+        "soil"
+      ]
+    },
+    "A": {
+      "catalogue": [
+        "profile"
+      ],
+      "verify": [
+        "soil"
+      ]
+    },
+    "R": {
+      "catalogue": [
+        "historic_road"
+      ],
+      "verify": [
+        "woodland_birds"
+      ]
+    },
+    "AD": {
+      "catalogue": [
+        "historic_road"
+      ],
+      "verify": [
+        "woodland_birds"
+      ]
+    },
+    "M": {
+      "catalogue": [
+        "built_form"
+      ],
+      "verify": [
+        "waterworks"
+      ]
+    },
+    "D": {
+      "catalogue": [
+        "built_form"
+      ],
+      "verify": [
+        "waterworks"
+      ]
+    }
+  },
+  "flexibility_protocol": "same-type-station-flexibility-1"
+}

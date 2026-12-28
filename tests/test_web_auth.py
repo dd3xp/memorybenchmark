@@ -142,7 +142,8 @@ class WebAuthTests(unittest.TestCase):
         status, _, body = self.request("/api/field/start", "POST", {}, cookie=self.cookie)
         self.assertEqual(status, 200)
         first = json.loads(body)
-        self.assertEqual(first["task_count"], 16)
+        self.assertEqual(first["task_count"], 12)
+        self.assertEqual(first["movement_mode"], "route")
         self.assertNotIn("private_worlds", body.decode())
         token = first["instance_id"]
         self.assertEqual(self.request(f"/api/field/design?instance_id={token}", cookie=self.cookie)[0], 200)

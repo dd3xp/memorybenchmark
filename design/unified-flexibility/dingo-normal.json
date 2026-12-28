@@ -1,0 +1,119 @@
+{
+  "geography_review": "把第三座站放在岛上原有的海岸、内湖和雨林干线岔口。岸线与滨鸟轮换北岸和南岸，沙脊及东西林缘承担野犬记录，内湖沉积与西湿地、溪畔活动点分开安排。",
+  "station_junctions": {
+    "A": "a4",
+    "B": "i1",
+    "C": "a3",
+    "D": "d2",
+    "E": "b1",
+    "F": "c0",
+    "G": "a1",
+    "H": "i3",
+    "I": "c1",
+    "J": "a0",
+    "K": "b2",
+    "L": "i0",
+    "M": "w1",
+    "N": "i2",
+    "O": "w2",
+    "P": "c3"
+  },
+  "survey_sites": {
+    "shore": {
+      "first": [
+        "Y",
+        "Y",
+        "Q"
+      ],
+      "repeat": [
+        "V",
+        "X",
+        "Y"
+      ]
+    },
+    "sediment": {
+      "first": [
+        "Y",
+        "Z",
+        "W"
+      ],
+      "repeat": [
+        "W",
+        "V",
+        "V"
+      ]
+    },
+    "vegetation": {
+      "first": [
+        "S",
+        "U",
+        "U"
+      ],
+      "repeat": [
+        "P",
+        "S",
+        "O"
+      ]
+    },
+    "elevation": {
+      "first": [
+        "P",
+        "T",
+        "O"
+      ],
+      "repeat": [
+        "T",
+        "P",
+        "S"
+      ]
+    },
+    "dingo_tracks": {
+      "first": [
+        "T",
+        "S",
+        "S"
+      ],
+      "repeat": [
+        "O",
+        "V",
+        "V"
+      ]
+    },
+    "dingo_calls": {
+      "first": [
+        "P",
+        "R",
+        "T"
+      ],
+      "repeat": [
+        "S",
+        "O",
+        "O"
+      ]
+    },
+    "shorebird_record": {
+      "first": [
+        "Z",
+        "X",
+        "Q"
+      ],
+      "repeat": [
+        "X",
+        "V",
+        "X"
+      ]
+    },
+    "reptile_signs": {
+      "first": [
+        "U",
+        "W",
+        "S"
+      ],
+      "repeat": [
+        "R",
+        "U",
+        "R"
+      ]
+    }
+  }
+}

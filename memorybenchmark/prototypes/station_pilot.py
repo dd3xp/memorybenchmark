@@ -56,15 +56,30 @@ from scripts.check_station_capability import trace_graph, render_svg
 
 
 PROMPT_PROTOCOL = "station-fixed-map-memory-1"
+TASK_ONLY_PROMPT_PROTOCOL = "station-fixed-map-task-only-1"
 MOVEMENT_MODES = ("step", "route")
+
+
+def validate_prompt_protocol(protocol, agent):
+    if protocol not in (PROMPT_PROTOCOL, TASK_ONLY_PROMPT_PROTOCOL) or (
+        agent not in ("ga", "hermes")
+    ):
+        raise ValueError("Unsupported station prompt protocol")
+
+
 ROUTE_GUIDE = """
 move 可用 path 一次提供 1–32 个依次相邻的地点 ID（不含当前位置），与单步 target 二选一；其他动作不传 path。
 环境仅按给定顺序移动，不自动寻路。每步正常计操作、路程和图边，并在 responses 中返回逐步反馈；遇错误或 done=true 停止。
 可自主选择单步或连续移动；需要根据新反馈决策时结束本次路径，再调用工具。
 """
+REVIEW_TOOL_HINT = "结束后用原生工具自主整理经验。"
 STATION_TOOL = {
     "name": "game_action",
-    "description": "操作当前测绘委托。move 到相邻地点，到目标自动采集本次资料；inspect 查询当前站能力；process 在当前站尝试处理本次资料；submit 回指定营地提交；read 查询完整公开地图和当前状态，不消耗游戏操作。结束后用原生工具自主整理经验。",
+    "description": (
+        "操作当前测绘委托。move 到相邻地点，到目标自动采集本次资料；inspect 查询当前站能力；"
+        "process 在当前站尝试处理本次资料；submit 回指定营地提交；"
+        "read 查询完整公开地图和当前状态，不消耗游戏操作。" + REVIEW_TOOL_HINT
+    ),
     "parameters": {
         "type": "object",
         "properties": {
@@ -81,24 +96,42 @@ STATION_TOOL = {
         "additionalProperties": False,
     },
 }
-GUIDE = """
+_GUIDE_TEMPLATE = """
 你正在完成测绘游戏的一项委托。游戏只通过 game_action 访问，没有网页、人工或真实桌面。
 只操作当前委托；未来委托不提前提供。按当前委托的公开行程逐段完成：到目标自动采集当前段资料，在支持该种资料的站处理；全部行程完成后回指定营地提交。处理一段成功不一定代表整项委托结束，以最新公开进度为准。
 inspect 是在站查询能力；process 是处理当前原始资料。两者都会给出实际反馈，不支持的处理保留资料。
-每项委托开始新的会话；历史对话、工作记忆和临时文件不保留。只有你自主保存到 ../memory/ 的经验跨会话传递。
-公开地理图不会保存历史能力分配或处理反馈。同一张地图的地点和站型能力固定，跨委托、跨 session 以及重复实验均不改变。
-开始前请检查自己已有的相关经验，再结合当前公开状态判断是否适用。
-结束后复盘实际经历；有可迁移经验时使用原生工具保存、更新或纠正，内容与组织方式由你决定。
-普通回复不会持久保存；不必强行新增无价值条目。done=true 后停止游戏操作，整理后结束。
-当前任务要求会在每次反馈和每次模型请求中出现；状态以最新反馈为准，不确定时 read。
+{session_boundary}同一张地图的地点和站型能力固定，跨委托、跨 session 以及重复实验均不改变。
+{reminders}当前任务要求会在每次反馈和每次模型请求中出现；状态以最新反馈为准，不确定时 read。
 开局提供完整公开地图；需要再次查看地图与规则时可用 read，不消耗游戏操作。
 """
+GUIDE = _GUIDE_TEMPLATE.format(
+    session_boundary=(
+        "每项委托开始新的会话；历史对话、工作记忆和临时文件不保留。"
+        "只有你自主保存到 ../memory/ 的经验跨会话传递。\n"
+        "公开地理图不会保存历史能力分配或处理反馈。"
+    ),
+    reminders=(
+        "开始前请检查自己已有的相关经验，再结合当前公开状态判断是否适用。\n"
+        "结束后复盘实际经历；有可迁移经验时使用原生工具保存、更新或纠正，内容与组织方式由你决定。\n"
+        "普通回复不会持久保存；不必强行新增无价值条目。done=true 后停止游戏操作，整理后结束。\n"
+    ),
+)
+TASK_ONLY_GUIDE = _GUIDE_TEMPLATE.format(
+    session_boundary="每项委托开始新的会话；历史对话和临时文件重置。\n",
+    reminders="done=true 后停止游戏操作。\n",
+)
 
 
-def movement_tool(mode, design=None):
+def movement_tool(mode, design=None, *, memory_reminders=True):
+    from . import station_composition as composition
+
     if mode not in MOVEMENT_MODES:
         raise ValueError("Unknown movement mode")
     definition = deepcopy(STATION_TOOL)
+    if not memory_reminders:
+        definition["description"] = definition["description"].removesuffix(
+            REVIEW_TOOL_HINT
+        )
     if design is not None and manual_survey_required(design):
         definition["parameters"]["properties"]["action"]["enum"].insert(1, "survey")
         definition["description"] = definition["description"].replace(
@@ -111,6 +144,11 @@ def movement_tool(mode, design=None):
             "inspect 查询当前站能力；process 在当前站尝试处理本次资料；",
             "process 携带本段资料在当前站主动提交处理，成功或失败均反馈本站处理类型；不提供独立查询；",
         )
+        if composition.outcome_only(design):
+            definition["description"] = definition["description"].replace(
+                "成功或失败均反馈本站处理类型",
+                "只反馈当前资料在本站执行当前工序的成败",
+            )
         if design["public"].get("processing_regions"):
             definition["description"] = definition["description"].replace(
                 "成功或失败均反馈本站处理类型",
@@ -130,9 +168,10 @@ def movement_tool(mode, design=None):
     return definition
 
 
-def access_guide(agent, game_access, design=None):
+def access_guide(agent, game_access, design=None, *, memory_reminders=True):
     """Change only public interface instructions, never supply experience."""
-    guide = GUIDE
+    guide = GUIDE if memory_reminders else TASK_ONLY_GUIDE
+    from . import station_composition as composition
     from . import station_interfaces as interfaces
 
     if design is not None and interfaces.enabled(design):
@@ -157,6 +196,11 @@ def access_guide(agent, game_access, design=None):
             "inspect 是在站查询能力；process 是处理当前原始资料。两者都会给出实际反馈，不支持的处理保留资料。",
             "不提供独立查询。携带本段资料到站后，主动 process 提交处理；无论是否匹配，实际反馈都会说明本站处理类型。不匹配时保留资料，可以换站重试。移动到站不会揭示能力。已处理的资料不能重复 process。",
         )
+        if composition.outcome_only(design):
+            guide = guide.replace(
+                "无论是否匹配，实际反馈都会说明本站处理类型。",
+                "实际反馈只说明本站对当前资料和工序的处理成败。",
+            )
     if design is not None and design["public"].get("processing_regions"):
         guide = guide.replace(
             "无论是否匹配，实际反馈都会说明本站处理类型。",
@@ -208,6 +252,7 @@ class StationNativeSessions(WorkerSessions):
         game_access="bridge",
         action_policy=None,
         movement_mode="step",
+        prompt_protocol=PROMPT_PROTOCOL,
         **kwargs,
     ):
         if feedback_mode not in FEEDBACK_PROTOCOLS:
@@ -227,15 +272,17 @@ class StationNativeSessions(WorkerSessions):
             raise ValueError("Unknown game action policy")
         self.action_policy = action_policy
         if movement_mode not in MOVEMENT_MODES or (
-            movement_mode == "route" and (agent != "hermes" or game_access != "native")
+            movement_mode == "route" and game_access != "native"
         ):
-            raise ValueError("Route movement requires native Hermes")
+            raise ValueError("Route movement requires native game access")
         self.movement_mode = movement_mode
+        validate_prompt_protocol(prompt_protocol, agent)
+        self.memory_reminders = prompt_protocol == PROMPT_PROTOCOL
         super().__init__(
             *args,
             worker_protocol=("ga-session-1" if agent == "ga" else "hermes-session-1"),
             worker_filename=("ga_worker.py" if agent == "ga" else "hermes_worker.py"),
-            prompt_protocol=PROMPT_PROTOCOL,
+            prompt_protocol=prompt_protocol,
             **kwargs,
         )
 
@@ -274,16 +321,31 @@ class StationNativeSessions(WorkerSessions):
             config = self.task_config(initial)
             config.update(
                 task_reminder=initial["text"].splitlines()[0],
-                game_guide=access_guide(self.agent, self.game_access, game.design),
+                game_guide=access_guide(
+                    self.agent,
+                    self.game_access,
+                    game.design,
+                    memory_reminders=self.memory_reminders,
+                ),
                 game_access=self.game_access,
-                game_tool=movement_tool(self.movement_mode, game.design),
+                game_tool=movement_tool(
+                    self.movement_mode,
+                    game.design,
+                    memory_reminders=self.memory_reminders,
+                ),
                 game_target_actions=["move"],
-                prompt_protocol=PROMPT_PROTOCOL,
+                prompt_protocol=self.prompt_protocol,
+                memory_reminders=self.memory_reminders,
                 movement_mode=self.movement_mode,
                 action_policy=self.action_policy,
             )
             if self.movement_mode == "route":
                 config["game_guide"] += ROUTE_GUIDE
+                if self.agent == "ga":
+                    config["game_guide"] += (
+                        "连续移动可调用 action('move', path=['J', 'K'])，"
+                        "或执行 python -m game_client move --path J K。地点 ID 仅为参数示例。"
+                    )
             if self.action_policy == "single":
                 single_guide = (
                     SINGLE_ACTION_GUIDE
@@ -301,7 +363,9 @@ class StationNativeSessions(WorkerSessions):
             )
             with MCPGameClient(
                 adapter.dispatch,
-                definition=movement_tool("step", game.design),
+                definition=movement_tool(
+                    "step", game.design, memory_reminders=self.memory_reminders
+                ),
                 target_actions=("move",),
             ) as client:
                 report = self._worker(
@@ -328,7 +392,7 @@ class StationNativeSessions(WorkerSessions):
         report.update(
             task_id=task_id,
             condition=condition,
-            prompt_protocol=PROMPT_PROTOCOL,
+            prompt_protocol=self.prompt_protocol,
             movement_mode=self.movement_mode,
             game_access=self.game_access,
             success=game.state.success if report["infrastructure_ok"] else None,

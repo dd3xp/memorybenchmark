@@ -23,6 +23,7 @@ DESIGN_PATH = (
 
 from . import station_composition as composition
 from . import station_interfaces as interfaces
+from . import unified_curriculum
 
 
 def conditional_capabilities(design):
@@ -411,7 +412,12 @@ def _load_conditional_capabilities(design):
             "Frozen runtime fixture differs from authored conditional capabilities"
         )
     design["private_worlds"] = expected
-    return _validate_geography_tasks(design)
+    validated = _validate_geography_tasks(design)
+    if "curriculum" in design:
+        if design["curriculum"] != unified_curriculum.PROTOCOL:
+            raise ValueError("Unknown processing curriculum")
+        unified_curriculum.validate(validated)
+    return validated
 
 
 def _validate_geography_tasks(design):
@@ -622,11 +628,13 @@ def transition(design, task, world_id, state, action):
                 else stage["requirement"]
             )
             capability = capability[requirement]
-        feedback = {
-            "kind": "station_information",
-            "station": state.position,
-            "capability": capability,
-        }
+        feedback = {"station": state.position}
+        if composition.outcome_only(design):
+            feedback.update(
+                kind="processing_outcome", required_kind=stage["required_kind"]
+            )
+        else:
+            feedback.update(kind="station_information", capability=capability)
         if conditional_capabilities(design):
             feedback["requirement"] = requirement
         if "required_region" in stage:
@@ -743,8 +751,20 @@ class StationGame:
         task = {"id": self.task_id, **deepcopy(self.task), **current_stage}
         if "delivery_condition" not in current_stage:
             task.pop("delivery_condition", None)
+        environment = deepcopy(self.design["public"])
+        if self.design.get("curriculum") == unified_curriculum.PROTOCOL:
+            # The experiment owns the named version. The game exposes the shared
+            # protocol version so the catalog's geographic name stays out of play.
+            if (
+                self.design.get("flexibility_protocol")
+                == unified_curriculum.FLEXIBILITY_PROTOCOL
+            ):
+                version = unified_curriculum.FLEXIBILITY_VERSION
+            else:
+                version = "1.1" if composition.outcome_only(self.design) else "1.0"
+            environment["version"] = f"unified-processing-{version}"
         result = {
-            "environment": deepcopy(self.design["public"]),
+            "environment": environment,
             "task": task,
             "location": self.state.position,
             "raw": self.state.raw,

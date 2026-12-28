@@ -11,6 +11,7 @@ import zipfile
 
 from ..ga_runtime import filesystem_path
 from ..watch import atomic_json
+from .config import runtime_directory
 from .repository import utc
 
 
@@ -32,7 +33,7 @@ def seal(root, run, job):
     ).get("contents_verified"):
         finish_retention(root)
         return
-    source = root / "runtime-hermes"
+    source = runtime_directory(root, job["agent"])
     pilot = json.loads((run / "pilot.json").read_text(encoding="utf-8"))
     from .freezer import package_source
 

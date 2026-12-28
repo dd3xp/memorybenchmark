@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from memorybenchmark.experiments.config import RuntimeConfig
+from memorybenchmark.experiments.config import RuntimeConfig, runtime_directory
 from memorybenchmark.experiments.repository import exclusive
 from memorybenchmark.experiments.scheduler import WindowsScheduler
 from memorybenchmark.experiments.service import ExperimentService
@@ -54,7 +54,7 @@ def probe(job, config, expected_baseline):
                 "--preflight-job",
                 str(root / "job.json"),
             ],
-            cwd=root / "runtime-hermes",
+            cwd=runtime_directory(root, job["agent"]),
             capture_output=True,
             timeout=3600,
         )
@@ -70,6 +70,11 @@ def probe(job, config, expected_baseline):
         receipt["passed"] is not True
         or receipt["model_calls"] != 0
         or receipt["source_digest"] != job["source_digest"]
+        or receipt.get("agent", "hermes") != job["agent"]
+        or (
+            job.get("native_archive_sha256")
+            and receipt.get("native_archive_sha256") != job["native_archive_sha256"]
+        )
         or baseline != expected_baseline
     ):
         raise ValueError("Lunatic preflight did not match its frozen job and baseline")

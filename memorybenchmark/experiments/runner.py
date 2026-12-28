@@ -13,6 +13,7 @@ from ..ga_runtime import filesystem_path
 from ..request_recovery import durable_json
 from ..watch import atomic_json
 from .archive import seal
+from .config import pilot_directory, runtime_directory
 from .repository import exclusive, utc
 
 
@@ -61,7 +62,7 @@ def run_job(job_file):
     with exclusive(root / "runner.owner.lock"):
         from .freezer import verify
 
-        verify(root / "runtime-hermes", job["source_digest"])
+        verify(runtime_directory(root, job["agent"]), job["source_digest"])
         _execute(root, job)
 
 
@@ -69,21 +70,12 @@ def _execute(root, job):
     from ..recovery_runtime import RecoveryJail, install
     from ..request_recovery import RecoveringGatewayModel
     from ..prototypes.station_independent import initialize, experiment, ownership
+    from ..prototypes.station_pilot import PROMPT_PROTOCOL
     from .boundary import install as install_boundary
 
-    runtime = root / "runtime-hermes"
-    run = (
-        runtime
-        / ".runs"
-        / (
-            "pilot-hermes-"
-            + job["condition"]
-            + "-"
-            + job["map"]
-            + "-"
-            + job["pair_id"][:12]
-        )
-    )
+    runtime = runtime_directory(root, job["agent"])
+    prompt_protocol = job.get("prompt_protocol", PROMPT_PROTOCOL)
+    run = pilot_directory(root, job)
     previous = read(root / "status.json") if (root / "status.json").exists() else None
     started_epoch = time.time()
     state = {
@@ -147,22 +139,40 @@ def _execute(root, job):
                     },
                 )
             with ownership(run):
-                initialize(
+                prepared = initialize(
                     run,
                     Path(job["native_archive"]),
-                    agent="hermes",
+                    agent=job["agent"],
                     condition=job["condition"],
                     design_path=runtime / "memorybenchmark/data" / job["design_file"],
+                    tasks=job.get("pilot_tasks"),
                     model_alias=job["model"],
                     reasoning_effort="high",
                     movement_mode=job["movement_mode"],
+                    prompt_protocol=prompt_protocol,
                     transport_retries=0,
                     transport_failure_limit=0,
                     wall_seconds=604800,
                 )
+                if job.get("native_archive_sha256") and (
+                    prepared["archive_sha256"] != job["native_archive_sha256"]
+                ):
+                    raise ValueError("Unexpected native source archive")
         else:
             from .recovery import recover_after_reboot
 
+            prepared = read(run / "pilot.json")
+            if "pilot_tasks" in job and prepared["tasks"] != job["pilot_tasks"]:
+                raise ValueError("Prepared task list differs from the frozen pilot")
+            if prepared["agent"] != job["agent"] or (
+                job.get("native_archive_sha256")
+                and prepared["archive_sha256"] != job["native_archive_sha256"]
+            ):
+                raise ValueError("Prepared native agent differs from the job")
+            if prepared.get("prompt_protocol", PROMPT_PROTOCOL) != prompt_protocol:
+                raise ValueError(
+                    "Prepared prompt protocol differs from the job specification"
+                )
             recover_after_reboot(root, run, previous)
         install()
         screen = None

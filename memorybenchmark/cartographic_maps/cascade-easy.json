@@ -3,6 +3,7 @@
   "map_id": "cascade-easy",
   "terrain": "cascade-lakes",
   "source_geometry_sha256": "72c1e32dc03d10de17b98ccafd665d67c94a146fd60a64569cd4934562b241b8",
+  "road_geometry_sha256": "6517cf92b0565778a0e6629e3af165e6f9372c18e9142e30523f0e90883a893f",
   "view_box": [
     0,
     0,

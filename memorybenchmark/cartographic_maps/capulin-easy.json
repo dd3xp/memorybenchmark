@@ -3,6 +3,7 @@
   "map_id": "capulin-easy",
   "terrain": "volcanic-cone",
   "source_geometry_sha256": "28c46c1462431ec9eaccf64687b70120e09905f916762d1a7d8574e9abbb93ff",
+  "road_geometry_sha256": "bac3156d03ef14082a8339ffabb4f5d79048aafaef76f169518088c257fc1933",
   "view_box": [
     0,
     0,

@@ -3,6 +3,7 @@
 Only JSON messages use stdout. The host owns game rules and authenticated model
 transport. No gateway secret, hidden world configuration or previous conversation enters here.
 """
+
 import io
 from importlib.metadata import version
 import json
@@ -13,6 +14,7 @@ import random
 import sys
 import threading
 import time
+
 if __package__:
     from .response_stream import receive_rpc_stream
 else:
@@ -48,19 +50,42 @@ FINAL_OPPORTUNITY = """当前委托已经结束，不要继续游戏操作。
 
 def build_task_reminder(observation):
     """Short public requirements, with no task file or historical experience."""
-    return (f"当前委托：{observation['task_id']} · {observation['task_name']}\n"
-            f"要求：{observation['instruction']}")
+    return (
+        f"当前委托：{observation['task_id']} · {observation['task_name']}\n"
+        f"要求：{observation['instruction']}"
+    )
 
 
-def pin_task_reminder(payload, reminder, *, finalizing=False):
+def pin_task_reminder(payload, reminder, *, finalizing=False, memory_reminders=True):
     """Add the current task after native history trimming, without editing it."""
     if not isinstance(payload, dict) or not isinstance(payload.get("input"), list):
         raise RuntimeError("expected native Responses input list")
-    phase = ("委托已结束，只能复盘并整理经验；禁止继续游戏操作。" if finalizing else
-             "请按最新反馈中的进度和状态行动。")
-    anchor = {"role": "developer", "content": [{"type": "input_text", "text":
-        f"{reminder}\n当前阶段：{phase}"}]}
+    phase = "请按最新反馈中的进度和状态行动。"
+    if finalizing:
+        phase = (
+            "委托已结束，只能复盘并整理经验；禁止继续游戏操作。"
+            if memory_reminders
+            else "委托已结束，禁止继续游戏操作。"
+        )
+    anchor = {
+        "role": "developer",
+        "content": [{"type": "input_text", "text": f"{reminder}\n当前阶段：{phase}"}],
+    }
     return {**payload, "input": [anchor, *payload["input"]]}
+
+
+def native_request(kwargs, reminder, *, finalizing, memory_reminders):
+    """Decode both upstream requests interfaces before applying the public anchor."""
+    if "json" in kwargs:
+        request = kwargs["json"]
+    else:
+        request = json.loads(kwargs["data"])
+    return pin_task_reminder(
+        request,
+        reminder,
+        finalizing=finalizing,
+        memory_reminders=memory_reminders,
+    )
 
 
 class ModelBudgetExhausted(BaseException):
@@ -75,13 +100,22 @@ def drain_background_reviews(reviews, lock, deadline, emit, *, clock=time.monoto
             pending = [event for event in reviews if not event.is_set()]
         if not pending:
             if waiting:
-                emit("background_reviews_drained", elapsed_seconds=round(clock() - started, 3))
+                emit(
+                    "background_reviews_drained",
+                    elapsed_seconds=round(clock() - started, 3),
+                )
             return
         remaining = deadline - clock()
         if remaining <= 0:
-            raise RuntimeError("worker wall budget expired while waiting for native background review")
+            raise RuntimeError(
+                "worker wall budget expired while waiting for native background review"
+            )
         if not waiting:
-            emit("background_review_wait", pending=len(pending), remaining_wall_seconds=round(remaining, 3))
+            emit(
+                "background_review_wait",
+                pending=len(pending),
+                remaining_wall_seconds=round(remaining, 3),
+            )
             waiting = True
         pending[0].wait(timeout=min(0.2, remaining))
 
@@ -96,7 +130,9 @@ def exhaust_native_loop(loop, emit):
         return {"result": "MAX_TURNS_EXCEEDED"}
 
 
-def run_environment_task(run_loop, read_current, calls_used, emit, *, initial_text, max_turns):
+def run_environment_task(
+    run_loop, read_current, calls_used, emit, *, initial_text, max_turns
+):
     """Resume native responses in the same context until the environment ends.
 
     Public read calls do not move the agent or add graph actions. A continuation
@@ -114,10 +150,17 @@ def run_environment_task(run_loop, read_current, calls_used, emit, *, initial_te
             return {"result": "MAX_TURNS_EXCEEDED"}
         if calls_used() <= before:
             raise RuntimeError("native loop returned without a model request")
-        emit("continuation", execution_protocol=EXECUTION_PROTOCOL,
-             main_calls=calls_used(), remaining_calls=max_turns - calls_used(),
-             native_result=(result or {}).get("result"))
-        prompt = current["text"] + "\n当前委托尚未结束，请根据当前公开状态继续操作；普通文字回复不算提交。"
+        emit(
+            "continuation",
+            execution_protocol=EXECUTION_PROTOCOL,
+            main_calls=calls_used(),
+            remaining_calls=max_turns - calls_used(),
+            native_result=(result or {}).get("result"),
+        )
+        prompt = (
+            current["text"]
+            + "\n当前委托尚未结束，请根据当前公开状态继续操作；普通文字回复不算提交。"
+        )
     return {"result": "MAX_TURNS_EXCEEDED"}
 
 
@@ -133,10 +176,25 @@ class Wire:
             if kind == "session":
                 support = Path(__file__).parent
                 fields["transport_protocol"] = "rpc-sse-chunks-1"
-                fields["executed_support_sha256"] = {name: sha256((support / name).read_bytes()).hexdigest()
-                    for name in ("ga_worker.py", "hermes_worker.py", "response_stream.py")
-                    if (support / name).is_file()}
-            self.output.write(json.dumps({"kind": kind, **fields}, ensure_ascii=False, default=str) + "\n")
+                fields["executed_support_sha256"] = {
+                    name: sha256((support / name).read_bytes()).hexdigest()
+                    for name in (
+                        "ga_worker.py",
+                        "hermes_worker.py",
+                        "response_stream.py",
+                        "agent_bridge.py",
+                        "game_client.py",
+                        "native_game_io.py",
+                        "game_mcp_stdio.py",
+                        "model_context.py",
+                        "model-gateways.json",
+                    )
+                    if (support / name).is_file()
+                }
+            self.output.write(
+                json.dumps({"kind": kind, **fields}, ensure_ascii=False, default=str)
+                + "\n"
+            )
             self.output.flush()
 
     def call(self, method, params):
@@ -159,7 +217,9 @@ class Wire:
             if "result_stream" in result:
                 # Receiver owns and releases the lock on success or failure.
                 streaming = True
-                reply = receive_rpc_stream(self.input, request_id, result["result_stream"], self.lock.release)
+                reply = receive_rpc_stream(
+                    self.input, request_id, result["result_stream"], self.lock.release
+                )
                 self.pending_stream = reply
                 return {"lines": reply}
             return result["result"]
@@ -171,20 +231,27 @@ class Wire:
 class LogSink(io.TextIOBase):
     def __init__(self, wire):
         self.wire = wire
+
     def write(self, value):
         if value:
             self.wire.emit("log", text=value)
         return len(value)
+
     def flush(self):
         pass
 
 
 def probe():
     import socket
-    results = {"pid": os.getpid(), "host_mount_hidden": not Path("/mnt/c").exists(),
-               "evaluator_hidden": not Path("/agent/memorybenchmark").exists(),
-               "secret_absent": not any("KEY" in k or "TOKEN" in k for k in os.environ),
-               "network_blocked": False, "source_readonly": False}
+
+    results = {
+        "pid": os.getpid(),
+        "host_mount_hidden": not Path("/mnt/c").exists(),
+        "evaluator_hidden": not Path("/agent/memorybenchmark").exists(),
+        "secret_absent": not any("KEY" in k or "TOKEN" in k for k in os.environ),
+        "network_blocked": False,
+        "source_readonly": False,
+    }
     sock = socket.socket()
     sock.settimeout(1)
     try:
@@ -195,9 +262,28 @@ def probe():
         Path("/agent/.probe-write").write_text("x")
     except OSError:
         results["source_readonly"] = True
-    if not all(v for k,v in results.items() if k != "pid"):
+    if not all(v for k, v in results.items() if k != "pid"):
         raise RuntimeError("isolation preflight failed: " + str(results))
     return results
+
+
+def task_end_message(handler, terminal_text, memory_reminders, emit):
+    """Give an opted-in GA fork the real host boundary, never a guessed turn."""
+    if memory_reminders:
+        terminal_text += "\n" + FINAL_OPPORTUNITY
+    policy = getattr(handler, "task_review_policy", None)
+    if policy is not None:
+        review = handler.begin_task_review()
+        emit(
+            "ga_task_review",
+            policy=policy,
+            initiated=review is not None,
+            turn=handler.current_turn,
+            minimum=getattr(handler, "review_min_turns", None),
+        )
+        if review is not None:
+            terminal_text += "\n" + review
+    return terminal_text
 
 
 def main():
@@ -213,7 +299,9 @@ def main():
     if config.get("probe_only"):
         wire.emit("finished", isolation=isolation)
         return
-    reminder = config.get("task_reminder") or build_task_reminder(config["task_observation"])
+    reminder = config.get("task_reminder") or build_task_reminder(
+        config["task_observation"]
+    )
     # Native GA's long-term-update tool reads ./memory, while its file tools
     # and system prompt also support ../memory from the temporary working dir.
     # Both names must reach the same native persistent directory.
@@ -221,14 +309,31 @@ def main():
     finalizing = False
     in_final_opportunity = False
     phase_calls = {"main": 0, "final": 0}
+    from model_context import context_configuration
+
+    context_config = context_configuration(config["model"])
+    if context_config["api_mode"] not in ("responses", "codex_responses"):
+        raise ValueError("GenericAgent worker requires a Responses route")
+    memory_reminders = config.get("memory_reminders", True)
     # Virtual configuration contains only a dummy credential. Native serialization
     # and SSE parsing remain unchanged; authenticated HTTPS runs in the parent.
-    native_config = {"apikey": "runner-managed", "apibase": "https://model.invalid",
-        "model": config["model"], "api_mode": "responses", "reasoning_effort": config.get("reasoning_effort", "low"),
-        "max_retries": 0, "connect_timeout": 5, "read_timeout": 45, "context_win": 50000, "proxy": None}
+    native_config = {
+        "apikey": "runner-managed",
+        "apibase": "https://model.invalid",
+        "model": config["model"],
+        "api_mode": "responses",
+        "reasoning_effort": config.get("reasoning_effort", "low"),
+        "max_retries": 0,
+        "connect_timeout": 5,
+        "read_timeout": 45,
+        "context_win": context_config["model_context_length"],
+        "proxy": None,
+    }
     # Current GA reloads mykey using find_spec and an on-disk timestamp. A
     # per-session dummy file supports that native loader without any real key.
-    Path("/agent/temp/mykey.py").write_text("proxy = None\nnative_oai_config = " + repr(native_config), encoding="utf-8")
+    Path("/agent/temp/mykey.py").write_text(
+        "proxy = None\nnative_oai_config = " + repr(native_config), encoding="utf-8"
+    )
     sys.path.insert(0, "/agent/temp")
     import requests
 
@@ -237,12 +342,17 @@ def main():
             self.status_code = 200
             self.headers = {"content-type": "text/event-stream"}
             self.lines = result["lines"]
-        def __enter__(self): return self
+
+        def __enter__(self):
+            return self
+
         def __exit__(self, *args):
             if hasattr(self.lines, "close"):
                 self.lines.close()
             return False
-        def iter_lines(self): return (line.encode("utf-8") for line in self.lines)
+
+        def iter_lines(self):
+            return (line.encode("utf-8") for line in self.lines)
 
     def post(url, **kwargs):
         if url != "https://model.invalid/v1/responses":
@@ -252,83 +362,184 @@ def main():
         if phase_calls[phase] >= budget:
             raise ModelBudgetExhausted()
         phase_calls[phase] += 1
-        payload = pin_task_reminder(kwargs["json"], reminder, finalizing=finalizing)
+        payload = native_request(
+            kwargs, reminder, finalizing=finalizing, memory_reminders=memory_reminders
+        )
         return ProxiedResponse(wire.call("model", payload))
+
     requests.post = post
     import agentmain
     from agent_loop import StepOutcome
     from agent_bridge import GameTool, register_genericagent
+
     agent_class = getattr(agentmain, "GenericAgent", None) or agentmain.GeneraticAgent
     agent = agent_class()
     agent.next_llm(0)
+    backend = agent.llmclient.backend
+    if (
+        backend.context_win != context_config["model_context_length"]
+        or backend.model != config["model"]
+        or backend.reasoning_effort != native_config["reasoning_effort"]
+        or backend.api_mode != native_config["api_mode"]
+    ):
+        raise RuntimeError("Native GenericAgent settings differ from the frozen route")
     native_tools_before_game = [t["function"]["name"] for t in agentmain.TOOLS_SCHEMA]
     agent.task_dir = "/agent/temp"
     agent.verbose = False
     initial_history_size = len(agent.history)
-    initial_backend_size = len(getattr(agent.llmclient.backend,"history",[]))
+    initial_backend_size = len(getattr(agent.llmclient.backend, "history", []))
     # Match GeneraticAgent.run()'s native task preparation and anchor history.
-    agent.history.append("[USER]: " + agentmain.smart_format(config["initial_text"].replace("\n"," "),max_str_len=200))
+    agent.history.append(
+        "[USER]: "
+        + agentmain.smart_format(
+            config["initial_text"].replace("\n", " "), max_str_len=200
+        )
+    )
     handler = agentmain.GenericAgentHandler(agent, agent.history, "/agent/temp")
     agent.handler = handler
+
     def game_request(request):
         nonlocal finalizing
         result = wire.call("game", request)
         if result.get("observation", {}).get("done"):
             finalizing = True
         return result
+
     broker = None
     game_access = config.get("game_access", "bridge")
     if game_access == "native":
         from native_game_io import GameBroker
-        broker = GameBroker(GameTool(game_request, definition=config.get("game_tool"),
-                                    target_actions=config.get("game_target_actions", ("move", "take")))).start()
+
+        broker = GameBroker(
+            GameTool(
+                game_request,
+                definition=config.get("game_tool"),
+                target_actions=config.get("game_target_actions", ("move", "take")),
+            )
+        ).start()
         os.environ["MEMORYBENCH_GAME_ENDPOINT"] = broker.endpoint
     elif game_access == "bridge":
-        register_genericagent(agentmain, agent, StepOutcome, GameTool(game_request,
-            definition=config.get("game_tool"), target_actions=config.get("game_target_actions", ("move", "take"))))
+        register_genericagent(
+            agentmain,
+            agent,
+            StepOutcome,
+            GameTool(
+                game_request,
+                definition=config.get("game_tool"),
+                target_actions=config.get("game_target_actions", ("move", "take")),
+            ),
+        )
     else:
         raise RuntimeError("unsupported game access mode")
     # Current GA replaced tool_before_callback with plugin hooks. Observe the
     # shared dispatch boundary without replacing native tool or memory logic.
     original_dispatch = handler.dispatch
+
     def dispatch(name, args, response, *args_, **kwargs):
-        wire.emit("tool", name=name, args={k:v for k,v in args.items() if not k.startswith("_")},
-                  response_text=response.content)
+        wire.emit(
+            "tool",
+            name=name,
+            args={k: v for k, v in args.items() if not k.startswith("_")},
+            response_text=response.content,
+        )
         return original_dispatch(name, args, response, *args_, **kwargs)
+
     handler.dispatch = dispatch
     system = agentmain.get_system_prompt() + config.get("game_guide", GUIDE)
-    wire.emit("session", protocol=PROTOCOL, isolation=isolation, execution_protocol=EXECUTION_PROTOCOL,
-              prompt_protocol=config.get("prompt_protocol", PROMPT_PROTOCOL), task_reminder=reminder,
-              system_prompt=system, initial_history_size=initial_history_size,
-              game_access=game_access, agent_game_interface=("ga-code-run-client-1" if broker else "native-tool-bridge-1"),
-              native_tool_registry_unchanged=native_tools_before_game == [t["function"]["name"] for t in agentmain.TOOLS_SCHEMA],
-              initial_backend_history_size=initial_backend_size,
-              current_task_history_size=len(handler.history_info),
-              runtime={"python":sys.version,"packages":{name:version(name) for name in
-                       ("requests","beautifulsoup4","bottle","simple-websocket-server")}},
-              working=handler.working, native_tools=[t["function"]["name"] for t in agentmain.TOOLS_SCHEMA])
+    wire.emit(
+        "session",
+        protocol=PROTOCOL,
+        isolation=isolation,
+        execution_protocol=EXECUTION_PROTOCOL,
+        native_context_configuration=context_config,
+        native_context_win=backend.context_win,
+        action_policy=config.get("action_policy", "batch"),
+        memory_reminders=memory_reminders,
+        task_review_policy=getattr(handler, "task_review_policy", None),
+        prompt_protocol=config.get("prompt_protocol", PROMPT_PROTOCOL),
+        task_reminder=reminder,
+        system_prompt=system,
+        initial_history_size=initial_history_size,
+        game_access=game_access,
+        agent_game_interface=(
+            "ga-code-run-client-1" if broker else "native-tool-bridge-1"
+        ),
+        native_tool_registry_unchanged=native_tools_before_game
+        == [t["function"]["name"] for t in agentmain.TOOLS_SCHEMA],
+        initial_backend_history_size=initial_backend_size,
+        current_task_history_size=len(handler.history_info),
+        runtime={
+            "python": sys.version,
+            "packages": {
+                name: version(name)
+                for name in (
+                    "requests",
+                    "beautifulsoup4",
+                    "bottle",
+                    "simple-websocket-server",
+                )
+            },
+        },
+        working=handler.working,
+        native_tools=[t["function"]["name"] for t in agentmain.TOOLS_SCHEMA],
+    )
+
     def run_loop(prompt, remaining):
-        return agentmain.agent_runner_loop(agent.llmclient, system, prompt, handler,
-                                          agentmain.TOOLS_SCHEMA, max_turns=remaining, verbose=False)
-    result = run_environment_task(run_loop, lambda: game_request({"command": "read"}),
-        lambda: phase_calls["main"], wire.emit, initial_text=config["initial_text"], max_turns=config["max_turns"])
-    # Preserve the old runner's final opportunity, with identical wording and
-    # budgets for both conditions. Retain this task's native backend history.
-    terminal = wire.call("task_end", {"native_result":result})
+        return agentmain.agent_runner_loop(
+            agent.llmclient,
+            system,
+            prompt,
+            handler,
+            agentmain.TOOLS_SCHEMA,
+            max_turns=remaining,
+            verbose=False,
+        )
+
+    result = run_environment_task(
+        run_loop,
+        lambda: game_request({"command": "read"}),
+        lambda: phase_calls["main"],
+        wire.emit,
+        initial_text=config["initial_text"],
+        max_turns=config["max_turns"],
+    )
+    # Only the host can settle a task. A GA review shares the existing final
+    # opportunity's history and budget, after the last possible game action.
+    terminal = wire.call("task_end", {"native_result": result})
     finalizing = True
     in_final_opportunity = True
-    final_loop = agentmain.agent_runner_loop(agent.llmclient, system,
-        terminal["text"] + "\n" + FINAL_OPPORTUNITY, handler, agentmain.TOOLS_SCHEMA,
-        max_turns=config["final_turns"], verbose=False)
+    final_text = task_end_message(
+        handler,
+        terminal["text"],
+        memory_reminders,
+        wire.emit,
+    )
+    final_loop = agentmain.agent_runner_loop(
+        agent.llmclient,
+        system + getattr(handler, "review_system_suffix", ""),
+        final_text,
+        handler,
+        agentmain.TOOLS_SCHEMA,
+        max_turns=config["final_turns"],
+        verbose=False,
+    )
     final_result = exhaust_native_loop(final_loop, wire.emit)
     if broker is not None:
         broker.close()
     # Exiting the PID namespace also terminates tool subprocesses. No writable
     # directory except memory survives, and the host snapshots only after exit.
-    wire.emit("finished", native_result=result, finalization_result=final_result, isolation=isolation,
-              execution_protocol=EXECUTION_PROTOCOL, phase_calls=phase_calls,
-              agent_game_interface=("ga-code-run-client-1" if broker else "native-tool-bridge-1"),
-              native_game_client_calls=broker.calls if broker else None)
+    wire.emit(
+        "finished",
+        native_result=result,
+        finalization_result=final_result,
+        isolation=isolation,
+        execution_protocol=EXECUTION_PROTOCOL,
+        phase_calls=phase_calls,
+        agent_game_interface=(
+            "ga-code-run-client-1" if broker else "native-tool-bridge-1"
+        ),
+        native_game_client_calls=broker.calls if broker else None,
+    )
 
 
 if __name__ == "__main__":
@@ -336,7 +547,15 @@ if __name__ == "__main__":
         main()
     except Exception as error:
         # The parent treats worker failure separately from game failure.
-        sys.__stdout__.write(json.dumps({"kind":"worker_error", "error_type":type(error).__name__,
-                                       "message":str(error)[:300]}) + "\n")
+        sys.__stdout__.write(
+            json.dumps(
+                {
+                    "kind": "worker_error",
+                    "error_type": type(error).__name__,
+                    "message": str(error)[:300],
+                }
+            )
+            + "\n"
+        )
         sys.__stdout__.flush()
         raise SystemExit(2)

@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 
 from ..watch import atomic_json
+from ..prototypes.unified_curriculum import FLEXIBILITY_DIRECTORY
 
 
 def freeze(project, destination, design_name):
@@ -19,6 +20,7 @@ def freeze(project, destination, design_name):
     # Legacy fixture readers remain executable; their tiny configs are code fixtures,
     # rather than raw experimental histories or generated outputs.
     sources += list((project / "design").glob("*.json"))
+    sources += list((project / "design" / FLEXIBILITY_DIRECTORY).glob("*.json"))
     manifest = {}
     for source in sorted(sources):
         relative = source.relative_to(project)

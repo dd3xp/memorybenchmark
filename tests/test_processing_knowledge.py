@@ -14,17 +14,17 @@ from operations.processing_knowledge import observed_processing, processing_tabl
 
 
 class ProcessingKnowledgeTests(unittest.TestCase):
-    def test_four_tiers_share_columns_while_preserving_native_rule_shapes(self):
-        for map_id, outputs, count in (
-            ("capulin-easy", {"processed"}, 8),
-            ("nessie-normal", {"processed"}, 24),
-            ("orcia-hard", {"catalogued", "verified"}, 48),
-            ("scandinavia-lunatic", {"F-1", "F-2", "standard-1", "standard-2"}, 128),
+    def test_four_current_tiers_share_processing_shapes(self):
+        for map_id, count in (
+            ("capulin-easy", 16),
+            ("nessie-normal", 32),
+            ("orcia-hard", 48),
+            ("scandinavia-lunatic", 64),
         ):
             with self.subTest(map_id=map_id):
                 design = load_design(station_design(map_id))
                 table = processing_table(design)
-                self.assertEqual({r["output_spec"] for r in table["rules"]}, outputs)
+                self.assertEqual({r["output_spec"] for r in table["rules"]}, {"catalogued", "verified"})
                 self.assertEqual(len(table["rules"]), count)
                 self.assertEqual(
                     table["processing_table_sha256"],
@@ -37,7 +37,7 @@ class ProcessingKnowledgeTests(unittest.TestCase):
                 )
 
     def test_full_capability_disclosure_and_later_first_reuse_are_distinct(self):
-        design = load_design(station_design("capulin-easy"))
+        design = load_design(station_design("capulin-easy", historical=True))
         table = processing_table(design)
         game = StationGame(map_world(design), design)
         stage = design["tasks"]["T1"]["stages"][0]
@@ -78,7 +78,7 @@ class ProcessingKnowledgeTests(unittest.TestCase):
         )
 
     def test_wrong_but_supported_intermediate_discloses_only_actual_rule(self):
-        design = load_design(station_design("scandinavia-lunatic"))
+        design = load_design(station_design("scandinavia-lunatic", historical=True))
         table = processing_table(design)
         game = StationGame(map_world(design), design)
         stage = design["tasks"]["T1"]["stages"][0]

@@ -38,7 +38,7 @@ class WorldAtlasTests(unittest.TestCase):
             world["projection"] == "EPSG:3857"
             and world["scientific_state_changed"] is False
         )
-        assert sum(len(r["map"]["locations"]) for r in world["regions"]) == 1473
+        assert sum(len(r["map"]["locations"]) for r in world["regions"]) == 1452
         for region in world["regions"]:
             design = json.loads(
                 station_design(region["id"]).read_text(encoding="utf-8")
@@ -52,7 +52,9 @@ class WorldAtlasTests(unittest.TestCase):
             assert region["map"]["edges"] == design["public"]["edges"]
             assert set(region["map"]["locations"]) == set(design["public"]["locations"])
             assert region["task_count"] == len(design["tasks"])
+            assert "processing_regions" not in region["map"]
             for n in region["map"]["locations"].values():
+                assert "region_category" not in n
                 x, y = project(n["longitude"], n["latitude"])
                 assert abs(x - n["x"]) < 0.0002 and abs(y - n["y"]) < 0.0005
             for a, b, _ in region["map"]["edges"]:

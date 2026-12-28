@@ -48,12 +48,16 @@
   }
 
   function applyMovementRule() {
-    const hard = options.maps.find(row => row.id === mapPicker.value)?.difficulty === 'Hard';
-    $('create-route').disabled = hard;
-    if (hard) dialog.querySelector('[name=movement_mode][value=step]').checked = true;
+    const map = options.maps.find(row => row.id === mapPicker.value);
+    const routeOnly = map?.movement_mode === 'route';
+    const legacyHard = !routeOnly && map?.difficulty === 'Hard';
+    dialog.querySelector('.create-movement').hidden = routeOnly;
+    $('create-route').disabled = legacyHard;
+    if (routeOnly) $('create-route').checked = true;
+    if (legacyHard) dialog.querySelector('[name=movement_mode][value=step]').checked = true;
     const multi = selection().movement_mode === 'route';
-    $('create-movement-note').hidden = !hard && !multi;
-    $('create-movement-note').textContent = hard ? 'Hard使用单步移动。' : '每次最多32个相邻地点。';
+    $('create-movement-note').hidden = routeOnly || (!legacyHard && !multi);
+    $('create-movement-note').textContent = legacyHard ? '此历史版本使用单步移动。' : '每次最多32个相邻地点。';
   }
 
   async function preview() {
@@ -67,8 +71,10 @@
       const next = await api('/api/experiments/preview', selection());
       if (current !== generation) return;
       review = next;
-      $('create-summary').textContent = `保留记忆和清除记忆各${next.tasks_per_condition}项任务`;
+      const memory = next.conditions.map(condition => condition === 'retain' ? '保留记忆' : '清除记忆');
+      $('create-summary').textContent = `${memory.join('、')} · ${memory.length > 1 ? '各 ' : ''}${next.tasks_per_condition} 项任务`;
       $('create-budget').replaceChildren(
+        budgetLine('移动', next.movement_mode === 'route' ? '多步 · 每次最多 32 步' : '单步'),
         budgetLine('上下文', `${next.context_tokens.toLocaleString()} tokens`),
         budgetLine('推理', next.reasoning_effort === 'high' ? '高' : next.reasoning_effort),
         budgetLine('每任务调用', `${next.main_model_calls} + ${next.final_model_calls}次收尾`),

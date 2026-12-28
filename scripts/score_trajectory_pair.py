@@ -1,4 +1,4 @@
-"""Score D1–D3 from the canonical graphs in a sealed retain/clear pair."""
+"""Score D1 and D2 from the canonical graphs in a sealed retain/clear pair."""
 
 import argparse
 from hashlib import sha256
@@ -141,10 +141,8 @@ def score_archives(retain_path, clear_path):
         project_stream(design, world, clear_graphs),
     )
     return {
-        "protocol": "paired-trajectory-d1-d3-v2",
         "model": retain["model_alias"],
         "map": retain_source["map"],
-        "design": design["design_id"],
         "world": world,
         "sources": {"retain": retain_source, "clear": clear_source},
         **result,
@@ -171,7 +169,6 @@ def main():
                 "normalized_scores": result["normalized_scores"],
                 "d1_excess_distance": result["d1"]["excess_distance"],
                 "d2_direct_reuse": result["d2"]["direct_reuse"],
-                "d3_correction": result["d3"]["correction"],
             },
             ensure_ascii=False,
         )

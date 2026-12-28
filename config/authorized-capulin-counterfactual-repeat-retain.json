@@ -1,0 +1,37 @@
+{
+  "schema": "benchmark-campaign-1",
+  "id": "ijcai-trajectory-study-20261226-cf2",
+  "authorized_by": "One additional independent GPT-6 Luna retained run on the unchanged Capulin B world. Start at the original baseline and preserve the first B result separately.",
+  "study_file": "ijcai-trajectory-study-capulin-counterfactual.json",
+  "study_sha256": "71b940414c1afc75144aed8fdb66ed1cd878992a046a3b0c22ebf9b1f1625185",
+  "movement_mode": "route",
+  "prompt_protocol": "station-fixed-map-task-only-1",
+  "maps": [
+    "capulin-easy"
+  ],
+  "conditions": [
+    "retain"
+  ],
+  "models": [
+    "gpt-6-luna"
+  ],
+  "baseline_sha256": "61206e99079c991b44907fbb417f595c7f3372cc7c6229c864aa48e71478cb86",
+  "remaining_pairs": 1,
+  "remaining_task_outcomes": 12,
+  "parallel_pairs_per_gateway": 4,
+  "sealed_pairs": [],
+  "priority_authorization": {
+    "name": "authorized-unified-flexibility-luna6-task-only-retain.json",
+    "sha256": "a28741aaddf616960ca72ebf8f084b32ebc303b699b0c33b51e71f86ea1e9a51"
+  },
+  "external_reference": {
+    "pair_id": "86c446e06dc85f6f72de737a9d3943ea",
+    "archive_sha256": "2b47e0964c0a5ecd7d38052e6cc27cfbc0a2d138c0ceba5caa5801cfc8ff0490",
+    "design_sha256": "8a0a62de98e626571387409003fffad6bf1827573f05fa30a0ae555d8f68d789"
+  },
+  "replication_of": {
+    "pair_id": "b89eee0a665fae33113ba664e618415e",
+    "archive_sha256": "8cca825e95cc65a69ee499906476d63e2dbb72bd61c06b45838ee9a01f8149c0",
+    "source_digest": "aa524ebc036e6e6aa648f96b1c1d3636f1eb5c5764273048e0c109c080d22d02"
+  }
+}

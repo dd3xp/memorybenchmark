@@ -14,6 +14,7 @@ import sys
 from .station_knowledge import symbolic
 from uuid import uuid4
 
+from . import station_composition as composition
 from .station_capability import (
     StationGame,
     capability_groups,
@@ -48,6 +49,7 @@ FEEDBACK_PROTOCOLS = {
 def render_text(response, *, compact=False):
     observation, feedback = response["observation"], response["feedback"]
     public, task = observation["environment"], observation["task"]
+    outcome_only = composition.outcome_only({"public": public})
     kind = public["kinds"][task["required_kind"]]
     groups = "；".join(
         "/".join(group["stations"])
@@ -64,6 +66,8 @@ def render_text(response, *, compact=False):
         groups = "全部站型均为候选，每型支持一至两类资料；具体能力由主动处理反馈获知"
     if conditional_capabilities({"public": public}):
         groups = "全部站型均为候选；能力取决于资料和本段明确的处理要求，同型站在同一要求下等价；反馈只揭示本次要求下的能力"
+    if outcome_only:
+        groups = "全部站型均为候选；同型站等价；处理只反馈当前资料和工序的成败"
     routes = "；".join(
         f"{node}（距离 {distance}）"
         for node, distance in neighbors({"public": public}, observation["location"])
@@ -76,6 +80,14 @@ def render_text(response, *, compact=False):
         "submitted": "本次委托完成。",
         "abandoned": "本次委托已放弃。",
     }.get(feedback["kind"], "")
+    if outcome_only and feedback["kind"] == "processing_outcome":
+        material = public["kinds"][feedback["required_kind"]]
+        operation = public["requirements"][feedback["requirement"]]
+        station = f'{feedback["station"]}（{feedback["station_type"]} 型）'
+        if feedback["result"] == "processed":
+            message = f"{station}{operation}{material}成功。"
+        else:
+            message = f"{station}{operation}{material}失败，资料保留。"
     if feedback["kind"] == "station_information":
         type_label = (
             f'（{feedback["station_type"]} 型）' if "station_type" in feedback else ""
@@ -154,7 +166,6 @@ def render_text(response, *, compact=False):
                 progress.rstrip()
                 + f" 本段处理区域：{public['processing_regions'][task['required_region']]}。\n"
             )
-    from . import station_composition as composition
     from . import station_interfaces as interfaces
 
     if interfaces.enabled({"public": public}):

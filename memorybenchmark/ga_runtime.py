@@ -168,8 +168,9 @@ class WSLJail:
 def make_support(destination):
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=False)
-    for name in ("ga_worker.py", "agent_bridge.py", "game_client.py", "native_game_io.py", "game_mcp_stdio.py", "response_stream.py"):
+    for name in ("ga_worker.py", "agent_bridge.py", "game_client.py", "native_game_io.py", "game_mcp_stdio.py", "response_stream.py", "model_context.py"):
         shutil.copyfile(Path(__file__).with_name(name), destination / name)
+    shutil.copyfile(Path(__file__).parents[1] / "config/model-gateways.json", destination / "model-gateways.json")
     return destination
 
 

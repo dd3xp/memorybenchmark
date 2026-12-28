@@ -3,6 +3,7 @@
   "map_id": "hampi-hard",
   "terrain": "rock-river",
   "source_geometry_sha256": "0aa9d81b9aa47ee597e9c79ef4ba23861ff9729b6320ee376057325750eedd9f",
+  "road_geometry_sha256": "e82446c656fdfb45dc2bd8b1a1610884514ebd4cb77cff845da30b3853924d89",
   "view_box": [
     0,
     0,

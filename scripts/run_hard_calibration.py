@@ -12,7 +12,11 @@ from pathlib import Path
 import subprocess
 import sys
 
-from memorybenchmark.experiments.config import RuntimeConfig
+from memorybenchmark.experiments.config import (
+    RuntimeConfig,
+    pilot_directory,
+    runtime_directory,
+)
 from memorybenchmark.experiments.repository import exclusive
 from memorybenchmark.experiments.scheduler import WindowsScheduler
 from memorybenchmark.experiments.service import ExperimentService
@@ -37,56 +41,59 @@ def read(path):
 def preflight_job(path):
     from memorybenchmark.experiments.freezer import verify
     from memorybenchmark.ga_runtime import WSLJail, memory_manifest
-    from memorybenchmark.prototypes.station_independent import initialize, ownership
-    from memorybenchmark.prototypes.station_pilot import StationNativeSessions
+    from memorybenchmark.prototypes.station_independent import (
+        initialize,
+        native_sessions,
+        ownership,
+    )
+    from memorybenchmark.prototypes.station_pilot import PROMPT_PROTOCOL
 
     job = read(path)
+    prompt_protocol = job.get("prompt_protocol", PROMPT_PROTOCOL)
     root = Path(path).resolve().parent
     if Path(job["root"]).resolve() != root or job["schema"] != "benchmark-job-1":
         raise ValueError("Preflight job does not own its directory")
-    runtime = root / "runtime-hermes"
+    runtime = runtime_directory(root, job["agent"])
     if PROJECT.resolve() != runtime.resolve():
         raise ValueError("Preflight must execute inside this job's frozen source")
     verify(runtime, job["source_digest"])
-    run = (
-        runtime
-        / ".runs"
-        / f"pilot-hermes-{job['condition']}-{job['map']}-{job['pair_id'][:12]}"
-    )
+    run = pilot_directory(root, job)
     with ownership(run):
         if not (run / "pilot.json").exists():
             initialize(
                 run,
                 Path(job["native_archive"]),
-                agent="hermes",
+                agent=job["agent"],
                 condition=job["condition"],
                 design_path=runtime / "memorybenchmark/data" / job["design_file"],
+                tasks=job.get("pilot_tasks"),
                 model_alias=job["model"],
-                reasoning_effort="high",
-                movement_mode="step",
+                reasoning_effort=job.get("reasoning_effort", "high"),
+                movement_mode=job.get("movement_mode", "step"),
+                prompt_protocol=prompt_protocol,
                 transport_retries=0,
                 transport_failure_limit=0,
-                wall_seconds=604800,
+                wall_seconds=job.get("effective_wall_seconds", 604800),
             )
         pilot = read(run / "pilot.json")
-        if pilot["sessions"] or pilot["status"] != "ready":
+        if (
+            pilot["sessions"]
+            or ("pilot_tasks" in job and pilot["tasks"] != job["pilot_tasks"])
+            or pilot["agent"] != job["agent"]
+            or pilot["archive_sha256"]
+            != job.get("native_archive_sha256", pilot["archive_sha256"])
+            or pilot["status"] != "ready"
+            or pilot.get("movement_mode", "step") != job.get("movement_mode", "step")
+            or pilot["action_policy"] != job.get("action_policy", "single")
+            or pilot.get("prompt_protocol", PROMPT_PROTOCOL) != prompt_protocol
+        ):
             raise ValueError(
                 "Preflight cannot inspect or relaunch a running scientific session"
             )
-        native = StationNativeSessions(
-            run / "source/hermes-agent",
-            run / "support",
+        native = native_sessions(
+            run,
             WSLJail(job["distro"], job["native_runtime"], job["runtime_dependencies"]),
-            agent="hermes",
-            feedback_mode="compact",
-            game_access="native",
-            action_policy="single",
-            movement_mode="step",
-            model_alias=job["model"],
-            reasoning_effort="high",
-            max_turns=400,
-            final_turns=6,
-            wall_seconds=604800,
+            pilot,
         )
         if (run / "probe/summary.json").exists():
             probe = read(run / "probe/summary.json")
@@ -113,6 +120,11 @@ def preflight_job(path):
             "run": str(run),
             "baseline": memory_manifest(run / "baseline"),
             "actual_native_probe": True,
+            "agent": job["agent"],
+            "native_archive_sha256": pilot["archive_sha256"],
+            "movement_mode": pilot.get("movement_mode", "step"),
+            "action_policy": pilot["action_policy"],
+            "prompt_protocol": prompt_protocol,
             "support_sha256": support,
             "source_digest": job["source_digest"],
         }

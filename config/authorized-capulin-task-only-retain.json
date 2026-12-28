@@ -1,0 +1,17 @@
+{
+  "schema": "benchmark-campaign-1",
+  "id": "ijcai-capulin-task-only-v2-20261212",
+  "authorized_by": "The user requested one Capulin run without experiment memory reminders on 2026-12-12.",
+  "study_file": "ijcai-trajectory-study-unified-flexibility.json",
+  "study_sha256": "fa941f3371c048d8f49cc5f0e204391b944dbb22b50e70fbf1c0df8f26f2b327",
+  "movement_mode": "route",
+  "prompt_protocol": "station-fixed-map-task-only-1",
+  "maps": ["capulin-easy"],
+  "conditions": ["retain"],
+  "models": ["gpt-5.6-luna"],
+  "baseline_sha256": "61206e99079c991b44907fbb417f595c7f3372cc7c6229c864aa48e71478cb86",
+  "remaining_pairs": 1,
+  "remaining_task_outcomes": 12,
+  "parallel_pairs_per_gateway": 1,
+  "sealed_pairs": []
+}

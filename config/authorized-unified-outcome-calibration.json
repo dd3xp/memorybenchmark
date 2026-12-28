@@ -1,0 +1,22 @@
+{
+  "schema": "benchmark-campaign-1",
+  "id": "ijcai-unified-route-calibration-20261208",
+  "authorized_by": "2026-12-08 user authorized adapting the outcome-only feedback and running one calibration per tier.",
+  "study_file": "ijcai-trajectory-study-unified-outcome.json",
+  "study_sha256": "8ee75c88c8d3a0b468e7cc560d0f45e236fda16730f93c86188bdc8546483d7a",
+  "movement_mode": "route",
+  "maps": [
+    "capulin-easy",
+    "nessie-normal",
+    "hampi-hard",
+    "mongolia-lunatic"
+  ],
+  "models": [
+    "gpt-5.6-luna"
+  ],
+  "baseline_sha256": "61206e99079c991b44907fbb417f595c7f3372cc7c6229c864aa48e71478cb86",
+  "remaining_pairs": 4,
+  "remaining_task_outcomes": 240,
+  "parallel_pairs_per_gateway": 2,
+  "sealed_pairs": []
+}

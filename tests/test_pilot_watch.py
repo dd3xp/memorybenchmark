@@ -58,6 +58,18 @@ class PilotWatchTests(unittest.TestCase):
         self.assertEqual(header["agent"], "GA · high")
         self.assertEqual(header["reasoning_effort"], "high")
 
+    def test_managed_ga_route_appears_as_one_current_retained_run(self):
+        path = self.private / "experiments/pair/retain/runtime-ga/.runs/pilot-ga-retain-map"
+        path.mkdir(parents=True)
+        pilot = dict(self.pilot, experiment_mode="independent", memory_condition="retain",
+                     movement_mode="route", action_policy="batch", reasoning_effort="high")
+        (path / "pilot.json").write_text(json.dumps(pilot), encoding="utf-8")
+        (path / "design.json").write_bytes((self.run / "design.json").read_bytes())
+        current = [row for row in self.store.listing() if row["experiment_mode"] == "independent"]
+        self.assertEqual([(row["condition"], row["agent"]) for row in current],
+                         [("retain", "GA · 连续移动 · high")])
+        self.assertNotIn("private-", json.dumps(current))
+
     def test_map_identity_is_public_cached_and_refreshes_when_design_changes(self):
         from memorybenchmark import pilot_watch
         actual_read = pilot_watch.read_json

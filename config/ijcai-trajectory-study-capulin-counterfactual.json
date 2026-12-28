@@ -1,0 +1,23 @@
+{
+  "schema": "ijcai-trajectory-study-1",
+  "design_protocol": "unified-processing-curriculum-1",
+  "scoring_protocol": "processing-attempt-accuracy-1",
+  "agent": "hermes",
+  "movement_mode": "route",
+  "conditions": [
+    "retain"
+  ],
+  "context_tokens": {
+    "gpt-6-luna": 272000
+  },
+  "maps": {
+    "capulin-easy": {
+      "design_file": "counterfactual/capulin-easy-b.json",
+      "design_id": "capulin-easy-cf1-unified-1.2",
+      "design_sha256": "45e78affa0afaf023e42e4ce2edbfb96bd69bf4c3468d564877093735bd801c6",
+      "tasks_per_condition": 12
+    }
+  },
+  "feedback_protocol": "outcome-only-1",
+  "flexibility_protocol": "same-type-station-flexibility-1"
+}

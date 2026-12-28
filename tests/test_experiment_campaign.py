@@ -23,6 +23,7 @@ from memorybenchmark.watch import atomic_json
 class ExperimentCampaignTests(unittest.TestCase):
     def test_matched_existing_pair_leaves_the_dispatch_queue(self):
         study = {
+            "agent": "hermes",
             "conditions": ["retain", "clear"],
             "movement_mode": "step",
             "context_tokens": {"gemini-a": 250000, "gpt-5.6-luna": 272000},
@@ -63,6 +64,19 @@ class ExperimentCampaignTests(unittest.TestCase):
             authorization["remaining_task_outcomes"] = 48
             with self.assertRaisesRegex(ValueError, "task count"):
                 plan_study(project, authorization)
+            scope, retained, reused = plan_study(project, {
+                **authorization,
+                "models": ["gpt-5.6-luna"],
+                "conditions": ["retain"],
+                "remaining_task_outcomes": 16,
+                "sealed_pairs": [],
+            })
+            self.assertEqual(scope["conditions"], ["retain"])
+            self.assertEqual(
+                retained[("gpt-5.6-luna", "capulin-easy")],
+                requests[("gpt-5.6-luna", "capulin-easy")],
+            )
+            self.assertEqual(reused, {})
 
     def test_each_gateway_fills_its_own_slots_and_resumes_prepared_pairs(self):
         rows = [
@@ -158,7 +172,77 @@ class ExperimentCampaignTests(unittest.TestCase):
             job = {"tasks_per_condition": 16}
             self.assertEqual(job_status(job, root)["phase"], "needs_attention")
             (root / "evidence.zip").write_bytes(b"12345678")
-            self.assertEqual(job_status(job, root)["successes"], 15)
+            status = job_status(job, root)
+            self.assertEqual(status["completed"], 16)
+            self.assertNotIn("successes", status)
+
+    def test_sealed_report_counts_each_task_once_after_its_full_goal_recurs(self):
+        def operation(material, name, attempts, correct, *, combined=False):
+            return {
+                "material": material,
+                "operation": name,
+                "composition": combined,
+                "process_attempts": attempts,
+                "successful_processes": correct,
+                "first_processing_correct": attempts == correct == 1,
+            }
+
+        tasks = [
+            [operation("rock", "catalogue", 3, 1), operation("soil", "verify", 0, 0)],
+            [operation("rock", "verify", 2, 1)],
+            [
+                operation("rock", "catalogue", 3, 1, combined=True),
+                operation("rock", "verify", 1, 1, combined=True),
+                operation("soil", "verify", 2, 1),
+            ],
+            [
+                operation("rock", "catalogue", 4, 1, combined=True),
+                operation("rock", "verify", 2, 1, combined=True),
+                operation("soil", "verify", 0, 0),
+            ],
+            [operation("rock", "catalogue", 2, 1)],
+        ]
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            documents = {
+                "result.json": {
+                    "tasks": len(tasks),
+                    "successes": len(tasks) - 1,
+                    "archive": {
+                        "contents_verified": True,
+                        "name": "evidence.zip",
+                        "bytes": 8,
+                        "sha256": "digest",
+                    },
+                },
+                "retention.json": {"phase": "complete"},
+                "driver-exit.json": {"exit_code": 0},
+                "audit-result.json": {
+                    "rows": [
+                        {
+                            "processing_operations": task,
+                            "necessary_operation_denominator": len(task),
+                        }
+                        for task in tasks
+                    ]
+                },
+            }
+            for name, value in documents.items():
+                atomic_json(root / name, value)
+            (root / "evidence.zip").write_bytes(b"12345678")
+            status = job_status(
+                {"design_id": "capulin-easy-unified-1.0", "tasks_per_condition": 5},
+                root,
+            )
+        self.assertEqual(status["phase"], "sealed")
+        self.assertEqual(
+            status["repeat_first_choice_success"],
+            {"correct": 1, "denominator": 7, "rate": 1 / 7},
+        )
+        self.assertEqual(
+            status["processing_task_error_rate"],
+            {"tasks_with_errors": 2, "total_tasks": 5, "rate": 0.4},
+        )
 
     def test_runner_status_accepts_its_extended_path_and_rejects_its_sibling(self):
         with TemporaryDirectory() as directory:
@@ -194,6 +278,7 @@ class ExperimentCampaignTests(unittest.TestCase):
             config.mkdir()
             body = json.dumps(
                 {
+                    "agent": "hermes",
                     "conditions": ["retain", "clear"],
                     "movement_mode": "step",
                     "context_tokens": {"gpt-5.6-luna": 272000},

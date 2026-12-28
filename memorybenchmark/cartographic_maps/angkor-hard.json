@@ -3,6 +3,7 @@
   "map_id": "angkor-hard",
   "terrain": "reservoir-plain",
   "source_geometry_sha256": "13aead74bdc3cf83d8e0b9c16099073af35b7bab0f3294dbef8b272560956aef",
+  "road_geometry_sha256": "17cc6ad4a3595ff1825bd2fe7a41de9d9705add00af9d898b0b51748393d7ebc",
   "view_box": [
     0,
     0,

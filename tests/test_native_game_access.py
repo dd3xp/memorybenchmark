@@ -68,6 +68,21 @@ class NativeAccessTests(unittest.TestCase):
         self.assertIn("客户端发现后的工具名称", access_guide("hermes", "native"))
         self.assertEqual(access_guide("ga", "bridge"), GUIDE)
 
+    def test_task_only_prompts_keep_the_same_public_game_interface(self):
+        design = load_design(EASY20_REUSE_DESIGN)
+        guide = access_guide("hermes", "native", design, memory_reminders=False)
+        original = movement_tool("route", design)
+        tool = movement_tool("route", design, memory_reminders=False)
+
+        self.assertIn("公开地图", guide)
+        self.assertIn("站型能力固定", guide)
+        self.assertIn("done=true 后停止游戏操作", guide)
+        for hint in ("../memory/", "已有的相关经验", "复盘", "保存、更新或纠正"):
+            self.assertNotIn(hint, guide)
+        self.assertEqual(tool["parameters"], original["parameters"])
+        self.assertIn("连续移动", tool["description"])
+        self.assertNotIn("整理经验", tool["description"])
+
     def test_transport_failure_cannot_be_silently_scored_as_a_game_outcome(self):
         class Broken:
             definition = STATION_TOOL

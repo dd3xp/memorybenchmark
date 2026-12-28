@@ -1,5 +1,6 @@
 """Exercise the actual per-submove gate, not only the public route schema."""
 
+from contextlib import nullcontext
 import json
 from pathlib import Path
 import tempfile
@@ -7,8 +8,13 @@ import unittest
 
 from memorybenchmark.agent_bridge import GameTool
 from memorybenchmark.decision_gate import DecisionGate, movement_action_policy
+from memorybenchmark.experiments import boundary
+from memorybenchmark.ga_runtime import memory_manifest
+from memorybenchmark.prototypes.station_capability import load_design
+from memorybenchmark.prototypes.station_independent import map_world
 from memorybenchmark.prototypes.station_pilot import (
     StationNativeSessions,
+    TASK_ONLY_PROMPT_PROTOCOL,
     movement_tool,
 )
 from scripts.check_ga_single_action import check_boundaries
@@ -17,6 +23,72 @@ from unittest.mock import patch
 
 
 class RouteHostPolicyTests(unittest.TestCase):
+
+    def test_managed_worker_receives_the_frozen_task_only_profile(self):
+        design_path = (
+            Path(__file__).resolve().parents[1]
+            / "memorybenchmark/data/unified-flexibility/capulin-easy.json"
+        )
+        design = load_design(design_path)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            baseline = root / "baseline"
+            baseline.mkdir()
+            (root / "probe").mkdir()
+            (root / "design.json").write_text(json.dumps(design), encoding="utf-8")
+            (root / "probe/summary.json").write_text(
+                json.dumps(
+                    {"infrastructure_ok": True, "model_requests": 0, "llm_calls": 0}
+                ),
+                encoding="utf-8",
+            )
+            (root / "pilot.json").write_text(
+                json.dumps(
+                    {
+                        "protocol": "station-independent-experiment-1",
+                        "agent": "hermes",
+                        "status": "ready",
+                        "memory_condition": "retain",
+                        "tasks": ["T1"],
+                        "world": map_world(design),
+                        "sessions": [],
+                        "implementation_sha256": {},
+                        "baseline_memory": memory_manifest(baseline),
+                        "feedback_mode": "compact",
+                        "action_policy": "batch",
+                        "movement_mode": "route",
+                        "prompt_protocol": TASK_ONLY_PROMPT_PROTOCOL,
+                        "model_alias": "gpt-5.6-luna",
+                        "reasoning_effort": "high",
+                        "seed": 20261029,
+                        "max_turns": 400,
+                        "final_turns": 6,
+                        "wall_seconds": 604800,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with (
+                patch("memorybenchmark.agent_sessions.require_mcp"),
+                patch(
+                    "memorybenchmark.prototypes.station_pilot.MCPGameClient",
+                    return_value=nullcontext(),
+                ),
+                patch.object(
+                    StationNativeSessions,
+                    "_worker",
+                    side_effect=RuntimeError("fixture stop"),
+                ) as worker,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "fixture stop"):
+                    boundary.execute(root, None, None)
+            config = worker.call_args.args[2]
+            self.assertEqual(config["prompt_protocol"], TASK_ONLY_PROMPT_PROTOCOL)
+            self.assertFalse(config["memory_reminders"])
+            self.assertEqual(config["final_turns"], 6)
+            self.assertNotIn("检查自己已有的相关经验", config["game_guide"])
+            self.assertNotIn("整理经验", config["game_tool"]["description"])
+
     def test_equal_windows_clock_ticks_preserve_status_publication_order(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "transport-status.json"

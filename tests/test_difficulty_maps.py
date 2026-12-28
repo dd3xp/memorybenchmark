@@ -36,7 +36,7 @@ class DifficultyMapTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.designs={key:load_design(station_design(key)) for key in ('nessie-normal','dingo-normal','boar-normal')}
+        cls.designs={key:load_design(station_design(key, historical=True)) for key in ('nessie-normal','dingo-normal','boar-normal')}
 
     def test_new_map_counts_and_no_dead_replicas_or_geographic_guess_shortcut(self):
         for key,design in self.designs.items():
@@ -136,7 +136,7 @@ class DifficultyMapTests(unittest.TestCase):
             root=Path(directory);archive=root/'native.tar';archive.write_bytes(b'test fixture')
             adapter=Mock();adapter.prepare.side_effect=lambda archive,output:(output/'baseline').mkdir()
             with patch('memorybenchmark.prototypes.station_independent.load_adapter',return_value=adapter):
-                report=initialize(root/'run',archive,agent='hermes',condition='clear',design_path=station_design('boar-normal'))
+                report=initialize(root/'run',archive,agent='hermes',condition='clear',design_path=station_design('boar-normal', historical=True))
             self.assertEqual(report['max_turns'],180)
             self.assertEqual(len(report['tasks']),24)
             self.assertEqual(report['movement_mode'],'step')
@@ -155,8 +155,14 @@ class DifficultyMapTests(unittest.TestCase):
                     self.assertNotIn('capabilities',data)
                     with urlopen(base+'/api/field/design?map='+key+'&instance_id='+data['instance_id']) as response:
                         detail=json.load(response)
-                    expected=32 if key.endswith('normal') else 16
-                    self.assertEqual(len(detail['triggers']),expected)
+                    groups = data["observation"]["environment"]["station_types"]
+                    self.assertEqual(len(groups), 16 if key.endswith("normal") else 8)
+                    for group in groups.values():
+                        self.assertEqual(len(set(group["stations"])), 3)
+                    self.assertCountEqual(
+                        (entry["station"] for entry in detail["triggers"]),
+                        (s for group in groups.values() for s in group["stations"]),
+                    )
                     self.assertTrue(detail['tasks'][0]['matching_stations'])
                     terrain=data['observation']['environment']['terrain']
                     with urlopen(base+'/'+terrain+'-terrain.svg') as response:self.assertIn('<',response.read().decode())

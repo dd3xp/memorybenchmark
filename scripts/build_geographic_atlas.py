@@ -12,6 +12,7 @@ from shapely.ops import unary_union, polygonize, nearest_points
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from memorybenchmark.map_catalog import MAPS
+from memorybenchmark.cartography import road_geometry_sha256
 from scripts.field_geography import geography as field_geo
 from scripts.hard_geography import geography as hard_geo
 
@@ -236,6 +237,7 @@ def make(theme):
     (ROOT/'memorybenchmark/static'/asset).write_text(svg,encoding='utf-8')
     record={'schema':'human-geographic-presentation-1','map_id':mid,'terrain':public['terrain'],
       'source_geometry_sha256':digest({'locations':public['locations'],'edges':public['edges']}),
+      'road_geometry_sha256':road_geometry_sha256(public),
       'view_box':[0,0,width,round(height,3)],'positions':positions,'edge_paths':paths,'terrain_asset':'/'+asset,
       'reference':{'crs':'EPSG:4326','bbox':spec['bbox'],'source':'OpenStreetMap contributors','license':'ODbL 1.0',
         'url':'https://www.openstreetmap.org/copyright','retrieved_utc':source['utc'],'source_sha256':source['sha256'],

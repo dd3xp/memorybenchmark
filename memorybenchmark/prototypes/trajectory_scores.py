@@ -1,7 +1,7 @@
 """Offline paired trajectory measures for the cartography benchmarks."""
 
 from collections import defaultdict
-from itertools import groupby, pairwise, product
+from itertools import pairwise, product
 
 from . import station_composition as composition
 from . import station_interfaces as interfaces
@@ -11,6 +11,7 @@ from .station_knowledge import supports
 from .station_routes import shortest_route
 
 
+SCORING_PROTOCOL = "paired-trajectory-d1-d2-v1"
 CONDITIONS = ("retain", "clear")
 DISTANCE_COMPONENTS = {
     "chosen_stations": "extra_from_successful_station_choice",
@@ -85,7 +86,10 @@ def _available_routes(design, world, stage):
 def _delivered_rules(design, event):
     feedback = event["feedback"]
     if feedback["kind"] == "processing_outcome" and feedback["result"] == "processed":
-        yield _interface_rule(interfaces.outcome_from_feedback(feedback))
+        if composition.outcome_only(design):
+            yield composition.outcome_key(feedback)
+        else:
+            yield _interface_rule(interfaces.outcome_from_feedback(feedback))
     elif feedback["kind"] == "station_information":
         capability = feedback["capability"]
         materials = [capability] if isinstance(capability, str) else capability
@@ -150,18 +154,6 @@ def _processing_attempt(design, event, allowed):
         "station_type": operator,
         "result": feedback["result"],
         "rule": rule,
-        "error": (
-            (
-                operator,
-                feedback.get("requirement", "process"),
-                feedback.get("input_format"),
-                feedback.get("station_region"),
-                feedback["result"],
-            )
-            if rule is None
-            else None
-        ),
-        "state_preserved": event["state_before"] == event["state_after"],
     }
 
 
@@ -473,64 +465,6 @@ def _retention(pairs):
     }
 
 
-def _correction(design, pairs):
-    eligible, unmatched, next_phase = [], [], {}
-    for _, task in groupby(
-        reversed(pairs), key=lambda pair: pair["retain"]["task_number"]
-    ):
-        phases = list(task)
-        for pair in phases:
-            row = pair["retain"]
-            errors = [
-                {"task": row["task"], "stage": row["stage"], **attempt}
-                for attempt in row["attempts"]
-                if attempt["error"] is not None
-            ]
-            later = next_phase.get(row["scope"])
-            if later is None:
-                unmatched.extend(errors)
-            elif errors:
-                later.setdefault("earlier_errors", []).extend(errors)
-        for pair in phases:
-            next_phase[pair["retain"]["scope"]] = pair
-
-    for pair in pairs:
-        if "earlier_errors" not in pair:
-            continue
-        eligible.append(pair)
-        old_errors = {event["error"] for event in pair["earlier_errors"]}
-        for side in CONDITIONS:
-            row = pair[side]
-            repeats = [
-                attempt for attempt in row["attempts"] if attempt["error"] in old_errors
-            ]
-            row["repeated_old_errors"] = repeats
-            row["corrected"] = row["product_complete"] and not repeats
-            row["removable_repeat_stop_distance"] = None
-            if row["route_complete"]:
-                remove = {
-                    event["event"] for event in repeats if event["state_preserved"]
-                }
-                kept = [
-                    location for event, location in row["stops"] if event not in remove
-                ]
-                row["removable_repeat_stop_distance"] = row[
-                    "distance_via_processing_and_survey_stops"
-                ] - _distance(design, [row["origin"], *kept, row["destination"]])
-    return {
-        "correction": _paired_rates(eligible, "corrected"),
-        "product_completion": _paired_rates(eligible, "product_complete"),
-        "repeated_actions": {
-            side: sum(len(pair[side]["repeated_old_errors"]) for pair in eligible)
-            for side in CONDITIONS
-        },
-        "removable_repeat_stop_distance": _paired_distance(
-            eligible, "removable_repeat_stop_distance"
-        ),
-        "errors_without_later_opportunity": unmatched,
-    }
-
-
 def score_pair(design, retain, clear):
     pairs = []
     for left, right in zip(retain, clear, strict=True):
@@ -541,15 +475,16 @@ def score_pair(design, retain, clear):
             raise ValueError("Trajectory phases differ from the matched plan")
         pairs.append({"retain": dict(left), "clear": dict(right)})
     known = [pair for pair in pairs if pair["retain"]["earlier_matching_feedback"]]
-    d1, d2, d3 = _learning(known), _retention(pairs), _correction(design, pairs)
+    d1, d2 = _learning(known), _retention(pairs)
     distance = d1["excess_distance"]
     return {
+        "protocol": SCORING_PROTOCOL,
+        "design": design["design_id"],
         "planned_phases": len(pairs),
         "all_phase_products": _paired_rates(pairs, "product_complete"),
         "normalized_scores": {
             "d1": _headroom_score(distance["saved"], distance["clear"]),
             "d2": _rate_score(d2["direct_reuse"]),
-            "d3": _rate_score(d3["correction"]),
         },
         "d1": {
             **d1,
@@ -565,6 +500,5 @@ def score_pair(design, retain, clear):
             ),
         },
         "d2": d2,
-        "d3": d3,
         "paired_phases": pairs,
     }

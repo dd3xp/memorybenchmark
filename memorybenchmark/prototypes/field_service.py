@@ -4,6 +4,7 @@ The native MCP bridge binds StationSession directly, not this human service.
 Only the explicit design view exposes capabilities and future commissions.
 """
 from copy import deepcopy
+from hashlib import sha256
 import json
 from pathlib import Path
 from threading import RLock
@@ -15,8 +16,9 @@ from ..watch import atomic_json
 from ..cartography import geographic_presentation
 from .station_capability import StationGame, capability_groups, load_design, map_world, task_stages, region_matches
 from .station_experience import experience_opportunities, experience_schedule
-from .station_routes import known_world_route, schedule, station_options
+from .station_routes import known_world_route, schedule, shortest_route, station_options
 from .station_session import EASY20_REUSE_DESIGN, StationSession
+from .unified_curriculum import PROTOCOL as UNIFIED_CURRICULUM
 
 
 from .station_knowledge import supports
@@ -26,6 +28,7 @@ class FieldService:
     def __init__(self, log_root, design=None, *, display_name=None):
         self.design = deepcopy(design) if design is not None else load_design(EASY20_REUSE_DESIGN)
         self.display_name = display_name or self.design['public']['name']
+        self.route_enabled = self.design.get("curriculum") == UNIFIED_CURRICULUM
         self.geographic_presentation = geographic_presentation(self.design['public'])
         self.log_root = Path(log_root) / "station-human"
         self.instances = {}
@@ -54,12 +57,21 @@ class FieldService:
         presentation = deepcopy(game.design.get("presentation", {}))
         if self.geographic_presentation:
             presentation['geographic_map'] = deepcopy(self.geographic_presentation)
-        return {**response, "display_name": self.display_name, "instance_id": token, "task_run_id": game.task_run_id,
-                "task_index": item["index"] + 1, "task_count": len(game.design["tasks"]),
-                "completed": deepcopy(item["completed"]),
-                "presentation": presentation,
-                "trace": graph, "current_actions": deepcopy(current),
-                "stream_finished": game.done and item["index"] + 1 == len(game.design["tasks"])}
+        return {
+            **response,
+            "display_name": self.display_name,
+            "instance_id": token,
+            "task_run_id": game.task_run_id,
+            "task_index": item["index"] + 1,
+            "task_count": len(game.design["tasks"]),
+            "completed": deepcopy(item["completed"]),
+            "movement_mode": "route" if self.route_enabled else "step",
+            "presentation": presentation,
+            "trace": graph,
+            "current_actions": deepcopy(current),
+            "stream_finished": game.done
+            and item["index"] + 1 == len(game.design["tasks"]),
+        }
 
     def start(self, request):
         if request:
@@ -69,8 +81,15 @@ class FieldService:
             game = StationGame(map_world(self.design), self.design)
             first = next(iter(self.design["tasks"]))
             session = StationSession(game, first)
-            item = {"game": game, "session": session, "index": 0, "completed": [],
-                    "saved": 0, "advances": {}}
+            item = {
+                "game": game,
+                "session": session,
+                "index": 0,
+                "completed": [],
+                "saved": 0,
+                "advances": {},
+                "routes": {},
+            }
             self.instances[token] = item
             self._save(token, item)
             return self._response(token, item, session.initial)
@@ -88,7 +107,24 @@ class FieldService:
             item = self._instance(token)
             if request.get("task_run_id") != item["game"].task_run_id:
                 raise ProtocolError("委托已变化，请读取当前观察后再操作。")
-            result = item["session"].dispatch({"command": "action", **{k: v for k, v in request.items() if k not in {"instance_id", "task_run_id"}}})
+            action = request.get("action")
+            if (
+                self.route_enabled
+                and isinstance(action, dict)
+                and action.get("type") == "route"
+            ):
+                result = self._move_route(item, request)
+            else:
+                result = item["session"].dispatch(
+                    {
+                        "command": "action",
+                        **{
+                            k: v
+                            for k, v in request.items()
+                            if k not in {"instance_id", "task_run_id"}
+                        },
+                    }
+                )
             if "error" in result:
                 return result
             game = item["game"]
@@ -97,6 +133,54 @@ class FieldService:
                                            "success": game.state.success, "distance": game.distance, "operations": game.steps})
             self._save(token, item)
             return self._response(token, item, result)
+
+    def _move_route(self, item, request):
+        game, session = item["game"], item["session"]
+        action = request["action"]
+        target, key, revision = (
+            action.get("target"),
+            request.get("request_id"),
+            request.get("expected_revision"),
+        )
+        if (
+            set(action) != {"type", "target"}
+            or not isinstance(target, str)
+            or target not in self.design["public"]["locations"]
+            or not isinstance(key, str)
+            or not 1 <= len(key) <= 128
+            or type(revision) is not int
+        ):
+            raise ProtocolError("路线需要目的地、请求编号和当前版本。")
+        signature = (target, revision)
+        if key in item["routes"]:
+            prior, result = item["routes"][key]
+            if signature != prior:
+                raise ProtocolError("同一请求编号不能更改路线。")
+            return deepcopy(result)
+        if revision != session.revision or game.done or target == game.state.position:
+            raise ProtocolError("路线起点已变化，请刷新当前观察。")
+
+        path, _ = shortest_route(self.design, game.state.position, target)
+        for i, step in enumerate(path[1:33]):
+            result = session.dispatch(
+                {
+                    "command": "action",
+                    "action": {"type": "move", "target": step},
+                    "request_id": "route-" + sha256(f"{key}:{i}".encode()).hexdigest(),
+                    "expected_revision": revision + i,
+                }
+            )
+            if "error" in result or game.done:
+                break
+        result = {
+            **result,
+            "route": {
+                "steps": session.revision - revision,
+                "reached": game.state.position == target,
+            },
+        }
+        item["routes"][key] = (signature, deepcopy(result))
+        return result
 
     def advance(self, request):
         if set(request) != {"instance_id", "request_id", "task_run_id", "expected_revision"}:
@@ -124,6 +208,7 @@ class FieldService:
                 raise ProtocolError("全部委托已结束。")
             item["index"] += 1
             item["session"] = StationSession(game, tasks[item["index"]])
+            item["routes"].clear()
             response = self._response(token, item, item["session"].initial)
             item["advances"][rid] = signature, deepcopy(response)
             self._save(token, item)

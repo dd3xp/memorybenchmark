@@ -3,6 +3,7 @@
   "map_id": "boar-normal",
   "terrain": "boar-woodland",
   "source_geometry_sha256": "23cca3c04a71156e9246cee028d0ba5cd6e6b112b4225072a8d1d3a5fcc56bbc",
+  "road_geometry_sha256": "23aad2856ad065e23920e2e076de623fec9ef84bd40e236678abad31e73d6102",
   "view_box": [
     0,
     0,

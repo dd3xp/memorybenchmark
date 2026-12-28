@@ -1,0 +1,1015 @@
+{
+  "design_id": "cascade-easy-unified-1.2",
+  "curriculum": "unified-processing-curriculum-1",
+  "status": "current-unified-map",
+  "world_generator": "fixed_conditional_station_sets",
+  "fixed_world": "cascade-easy-unified-world-1",
+  "native_session_budget": {
+    "main_model_calls": 400,
+    "final_model_calls": 6,
+    "effective_wall_seconds": 604800,
+    "reasoning_effort": "high",
+    "whole_session_transport_retries": 0,
+    "whole_session_failure_limit": 0
+  },
+  "public": {
+    "version": "cascade-easy-unified-1.2",
+    "name": "石阶湖群",
+    "difficulty": "Easy",
+    "terrain": "cascade-lakes",
+    "station_query_enabled": false,
+    "manual_survey_required": true,
+    "view_box": [
+      0,
+      0,
+      2200,
+      1800
+    ],
+    "rules": [
+      "每个委托有两个独立测绘段。到本段目标 survey 取得指定资料，两段完成后回营地 submit。",
+      "原始资料经编目成为已编目资料，已编目资料经核验成为已核验资料。每段公开采集状态和交付状态。",
+      "process 对当前资料执行下一道工序。组合段编目后继续核验；下一段需要重新采集。",
+      "每项原子工序由两种站型支持。每种站型有三座能力相同的处理站。所有站点可前往。",
+      "每次处理只反馈当前站型对当前资料和工序的成败。失败保留当前资料，经过站点不会揭示能力。",
+      "移动沿公开道路，提交连续路径时按实际经过的路段计数。读图不消耗游戏动作。",
+      "每项任务预算为352个游戏动作。目标是完成委托，优先缩短总路程。"
+    ],
+    "kinds": {
+      "tufa_deposit": "钙华沉积资料",
+      "shore": "岸线资料",
+      "waterfall_section": "瀑布断面资料",
+      "water_quality": "水质资料"
+    },
+    "vocabulary": {
+      "survey": "测绘点",
+      "station": "基站",
+      "collect": "采集",
+      "process": "处理",
+      "item": "资料",
+      "submit": "交付"
+    },
+    "station_types": {
+      "A": {
+        "name": "A 型",
+        "stations": [
+          "A1",
+          "A2",
+          "R3"
+        ]
+      },
+      "B": {
+        "name": "B 型",
+        "stations": [
+          "B1",
+          "B2",
+          "N1"
+        ]
+      },
+      "C": {
+        "name": "C 型",
+        "stations": [
+          "C1",
+          "C2",
+          "L1"
+        ]
+      },
+      "D": {
+        "name": "D 型",
+        "stations": [
+          "D1",
+          "D2",
+          "N2"
+        ]
+      },
+      "E": {
+        "name": "E 型",
+        "stations": [
+          "E1",
+          "E2",
+          "L3"
+        ]
+      },
+      "F": {
+        "name": "F 型",
+        "stations": [
+          "F1",
+          "F2",
+          "N3"
+        ]
+      },
+      "G": {
+        "name": "G 型",
+        "stations": [
+          "G1",
+          "G2",
+          "R2"
+        ]
+      },
+      "H": {
+        "name": "H 型",
+        "stations": [
+          "H1",
+          "H2",
+          "N4"
+        ]
+      }
+    },
+    "locations": {
+      "C": {
+        "name": "高岸营地",
+        "kind": "camp",
+        "x": 1850,
+        "y": 160
+      },
+      "N0": {
+        "name": "湖阶通口1",
+        "kind": "junction",
+        "x": 1590,
+        "y": 300
+      },
+      "N1": {
+        "name": "B 型处理站 · 湖阶通口2",
+        "kind": "station",
+        "x": 1320,
+        "y": 610,
+        "station_type": "B"
+      },
+      "N2": {
+        "name": "D 型处理站 · 湖阶通口3",
+        "kind": "station",
+        "x": 1030,
+        "y": 910,
+        "station_type": "D"
+      },
+      "N3": {
+        "name": "F 型处理站 · 湖阶通口4",
+        "kind": "station",
+        "x": 740,
+        "y": 1210,
+        "station_type": "F"
+      },
+      "N4": {
+        "name": "H 型处理站 · 湖阶通口5",
+        "kind": "station",
+        "x": 460,
+        "y": 1480,
+        "station_type": "H"
+      },
+      "L0": {
+        "name": "第1湖西岸",
+        "kind": "junction",
+        "x": 1260,
+        "y": 300
+      },
+      "R0": {
+        "name": "第1湖东岸",
+        "kind": "junction",
+        "x": 1560,
+        "y": 600
+      },
+      "L1": {
+        "name": "C 型处理站 · 第2湖西岸",
+        "kind": "station",
+        "x": 970,
+        "y": 610,
+        "station_type": "C"
+      },
+      "R1": {
+        "name": "第2湖东岸",
+        "kind": "junction",
+        "x": 1300,
+        "y": 920
+      },
+      "L2": {
+        "name": "第3湖西岸",
+        "kind": "junction",
+        "x": 680,
+        "y": 910
+      },
+      "R2": {
+        "name": "G 型处理站 · 第3湖东岸",
+        "kind": "station",
+        "x": 1010,
+        "y": 1230,
+        "station_type": "G"
+      },
+      "L3": {
+        "name": "E 型处理站 · 第4湖西岸",
+        "kind": "station",
+        "x": 390,
+        "y": 1200,
+        "station_type": "E"
+      },
+      "R3": {
+        "name": "A 型处理站 · 第4湖东岸",
+        "kind": "station",
+        "x": 730,
+        "y": 1500,
+        "station_type": "A"
+      },
+      "B1": {
+        "name": "B型处理站·B1",
+        "kind": "station",
+        "x": 1410,
+        "y": 300,
+        "station_type": "B"
+      },
+      "G1": {
+        "name": "G型处理站·G1",
+        "kind": "station",
+        "x": 1270,
+        "y": 460,
+        "station_type": "G"
+      },
+      "B2": {
+        "name": "B型处理站·B2",
+        "kind": "station",
+        "x": 1580,
+        "y": 450,
+        "station_type": "B"
+      },
+      "G2": {
+        "name": "G型处理站·G2",
+        "kind": "station",
+        "x": 1450,
+        "y": 605,
+        "station_type": "G"
+      },
+      "H2": {
+        "name": "H型处理站·H2",
+        "kind": "station",
+        "x": 1130,
+        "y": 610,
+        "station_type": "H"
+      },
+      "D2": {
+        "name": "D型处理站·D2",
+        "kind": "station",
+        "x": 995,
+        "y": 755,
+        "station_type": "D"
+      },
+      "H1": {
+        "name": "H型处理站·H1",
+        "kind": "station",
+        "x": 1310,
+        "y": 775,
+        "station_type": "H"
+      },
+      "D1": {
+        "name": "D型处理站·D1",
+        "kind": "station",
+        "x": 1165,
+        "y": 915,
+        "station_type": "D"
+      },
+      "E2": {
+        "name": "E型处理站·E2",
+        "kind": "station",
+        "x": 850,
+        "y": 910,
+        "station_type": "E"
+      },
+      "C1": {
+        "name": "C型处理站·C1",
+        "kind": "station",
+        "x": 700,
+        "y": 1075,
+        "station_type": "C"
+      },
+      "E1": {
+        "name": "E型处理站·E1",
+        "kind": "station",
+        "x": 1020,
+        "y": 1065,
+        "station_type": "E"
+      },
+      "C2": {
+        "name": "C型处理站·C2",
+        "kind": "station",
+        "x": 865,
+        "y": 1220,
+        "station_type": "C"
+      },
+      "A2": {
+        "name": "A型处理站·A2",
+        "kind": "station",
+        "x": 1120,
+        "y": 180,
+        "station_type": "A"
+      },
+      "A1": {
+        "name": "A型处理站·A1",
+        "kind": "station",
+        "x": 1790,
+        "y": 620,
+        "station_type": "A"
+      },
+      "F2": {
+        "name": "F型处理站·F2",
+        "kind": "station",
+        "x": 320,
+        "y": 1030,
+        "station_type": "F"
+      },
+      "F1": {
+        "name": "F型处理站·F1",
+        "kind": "station",
+        "x": 980,
+        "y": 1570,
+        "station_type": "F"
+      },
+      "P": {
+        "name": "上湖崖边测点",
+        "kind": "survey",
+        "x": 1210,
+        "y": 160
+      },
+      "Q": {
+        "name": "上湖东岸测点",
+        "kind": "survey",
+        "x": 1710,
+        "y": 500
+      },
+      "R": {
+        "name": "青潭西岸测点",
+        "kind": "survey",
+        "x": 870,
+        "y": 590
+      },
+      "S": {
+        "name": "青潭跌水测点",
+        "kind": "survey",
+        "x": 1400,
+        "y": 990
+      },
+      "U": {
+        "name": "白阶西崖测点",
+        "kind": "survey",
+        "x": 560,
+        "y": 840
+      },
+      "V": {
+        "name": "白阶石滩测点",
+        "kind": "survey",
+        "x": 1120,
+        "y": 1320
+      },
+      "X": {
+        "name": "下湖苔岸测点",
+        "kind": "survey",
+        "x": 270,
+        "y": 1170
+      },
+      "Y": {
+        "name": "末端跌水测点",
+        "kind": "survey",
+        "x": 800,
+        "y": 1640
+      }
+    },
+    "edges": [
+      [
+        "C",
+        "N0",
+        2
+      ],
+      [
+        "N0",
+        "B1",
+        1
+      ],
+      [
+        "L0",
+        "B1",
+        1
+      ],
+      [
+        "L0",
+        "G1",
+        1
+      ],
+      [
+        "N1",
+        "G1",
+        1
+      ],
+      [
+        "N0",
+        "B2",
+        1
+      ],
+      [
+        "R0",
+        "B2",
+        1
+      ],
+      [
+        "R0",
+        "G2",
+        1
+      ],
+      [
+        "N1",
+        "G2",
+        1
+      ],
+      [
+        "N1",
+        "H2",
+        1
+      ],
+      [
+        "L1",
+        "H2",
+        1
+      ],
+      [
+        "L1",
+        "D2",
+        1
+      ],
+      [
+        "N2",
+        "D2",
+        1
+      ],
+      [
+        "N1",
+        "H1",
+        1
+      ],
+      [
+        "R1",
+        "H1",
+        1
+      ],
+      [
+        "R1",
+        "D1",
+        1
+      ],
+      [
+        "N2",
+        "D1",
+        1
+      ],
+      [
+        "N2",
+        "E2",
+        1
+      ],
+      [
+        "L2",
+        "E2",
+        1
+      ],
+      [
+        "L2",
+        "C1",
+        1
+      ],
+      [
+        "N3",
+        "C1",
+        1
+      ],
+      [
+        "N2",
+        "E1",
+        1
+      ],
+      [
+        "R2",
+        "E1",
+        1
+      ],
+      [
+        "R2",
+        "C2",
+        1
+      ],
+      [
+        "N3",
+        "C2",
+        1
+      ],
+      [
+        "L3",
+        "N3",
+        3
+      ],
+      [
+        "L3",
+        "N4",
+        2
+      ],
+      [
+        "N3",
+        "R3",
+        2
+      ],
+      [
+        "N4",
+        "R3",
+        2
+      ],
+      [
+        "L0",
+        "A2",
+        1
+      ],
+      [
+        "R0",
+        "A1",
+        2
+      ],
+      [
+        "L3",
+        "F2",
+        1
+      ],
+      [
+        "R3",
+        "F1",
+        2
+      ],
+      [
+        "A2",
+        "P",
+        1
+      ],
+      [
+        "R0",
+        "Q",
+        1
+      ],
+      [
+        "L1",
+        "R",
+        1
+      ],
+      [
+        "R1",
+        "S",
+        1
+      ],
+      [
+        "L2",
+        "U",
+        1
+      ],
+      [
+        "R2",
+        "V",
+        1
+      ],
+      [
+        "F2",
+        "X",
+        1
+      ],
+      [
+        "F1",
+        "Y",
+        1
+      ]
+    ],
+    "capability_model": "conditional-overlapping-sets-v1",
+    "processing_model": "typed-processing-composition-1",
+    "requirements": {
+      "catalogue": "编目",
+      "verify": "核验"
+    },
+    "processing_feedback": "outcome-only-1"
+  },
+  "tasks": {
+    "T1": {
+      "name": "测绘委托 01",
+      "start": "C",
+      "submit_at": "C",
+      "target": "V",
+      "required_kind": "tufa_deposit",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "V",
+          "required_kind": "tufa_deposit",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "R",
+          "required_kind": "shore",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T2": {
+      "name": "测绘委托 02",
+      "start": "C",
+      "submit_at": "C",
+      "target": "Y",
+      "required_kind": "waterfall_section",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "Y",
+          "required_kind": "waterfall_section",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "Q",
+          "required_kind": "shore",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T3": {
+      "name": "测绘委托 03",
+      "start": "C",
+      "submit_at": "C",
+      "target": "S",
+      "required_kind": "waterfall_section",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "S",
+          "required_kind": "waterfall_section",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "V",
+          "required_kind": "water_quality",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T4": {
+      "name": "测绘委托 04",
+      "start": "C",
+      "submit_at": "C",
+      "target": "V",
+      "required_kind": "tufa_deposit",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "V",
+          "required_kind": "tufa_deposit",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "X",
+          "required_kind": "water_quality",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T5": {
+      "name": "测绘委托 05",
+      "start": "C",
+      "submit_at": "C",
+      "target": "X",
+      "required_kind": "water_quality",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "X",
+          "required_kind": "water_quality",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "U",
+          "required_kind": "tufa_deposit",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T6": {
+      "name": "测绘委托 06",
+      "start": "C",
+      "submit_at": "C",
+      "target": "R",
+      "required_kind": "shore",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "R",
+          "required_kind": "shore",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "U",
+          "required_kind": "tufa_deposit",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T7": {
+      "name": "测绘委托 07",
+      "start": "C",
+      "submit_at": "C",
+      "target": "Q",
+      "required_kind": "shore",
+      "requirement": "verify",
+      "input_state": "catalogued",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "Q",
+          "required_kind": "shore",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        },
+        {
+          "target": "U",
+          "required_kind": "waterfall_section",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T8": {
+      "name": "测绘委托 08",
+      "start": "C",
+      "submit_at": "C",
+      "target": "R",
+      "required_kind": "water_quality",
+      "requirement": "catalogue",
+      "input_state": "raw",
+      "output_state": "catalogued",
+      "stages": [
+        {
+          "target": "R",
+          "required_kind": "water_quality",
+          "requirement": "catalogue",
+          "input_state": "raw",
+          "output_state": "catalogued"
+        },
+        {
+          "target": "U",
+          "required_kind": "waterfall_section",
+          "requirement": "verify",
+          "input_state": "catalogued",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T9": {
+      "name": "测绘委托 09",
+      "start": "C",
+      "submit_at": "C",
+      "target": "S",
+      "required_kind": "tufa_deposit",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "S",
+          "required_kind": "tufa_deposit",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "R",
+          "required_kind": "shore",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T10": {
+      "name": "测绘委托 10",
+      "start": "C",
+      "submit_at": "C",
+      "target": "Y",
+      "required_kind": "waterfall_section",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "Y",
+          "required_kind": "waterfall_section",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "V",
+          "required_kind": "water_quality",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T11": {
+      "name": "测绘委托 11",
+      "start": "C",
+      "submit_at": "C",
+      "target": "X",
+      "required_kind": "shore",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "X",
+          "required_kind": "shore",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "U",
+          "required_kind": "waterfall_section",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    },
+    "T12": {
+      "name": "测绘委托 12",
+      "start": "C",
+      "submit_at": "C",
+      "target": "R",
+      "required_kind": "water_quality",
+      "requirement": "verify",
+      "input_state": "raw",
+      "output_state": "verified",
+      "stages": [
+        {
+          "target": "R",
+          "required_kind": "water_quality",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        },
+        {
+          "target": "U",
+          "required_kind": "tufa_deposit",
+          "requirement": "verify",
+          "input_state": "raw",
+          "output_state": "verified"
+        }
+      ],
+      "max_steps": 352
+    }
+  },
+  "presentation": {
+    "terrain": "cascade-lakes",
+    "regions": [
+      {
+        "name": "上湖峡谷",
+        "x": 1700,
+        "y": 370
+      },
+      {
+        "name": "青潭",
+        "x": 1150,
+        "y": 760
+      },
+      {
+        "name": "白阶",
+        "x": 855,
+        "y": 1060
+      },
+      {
+        "name": "下湖",
+        "x": 565,
+        "y": 1360
+      }
+    ]
+  },
+  "provenance": {
+    "sources": [
+      "https://np-plitvicka-jezera.hr/en/plan-your-visit/istrazite-jezera/activities/lake-tour-programmes/",
+      "https://np-plitvicka-jezera.hr/en/natural-and-cultural-heritage/natural-heritage/tufa/"
+    ],
+    "geography_source": "cascade_easy16.json",
+    "geography_source_sha256": "24fa2abde1e9c43c8273854945d4b1c787cdbe15058996ead3e7409531207ec9",
+    "geography_review": "沿阶梯湖由上至下保留栈道和崖边支路。跌水断面使用青潭与末端瀑段，湖岸及水质分布于多级湖盆，石灰华覆盖崖壁和石滩。",
+    "retired_station_spurs": [],
+    "flexibility_review": "第三座站沿上湖崖边、青潭栈道与白阶段现有岔路布置。钙华在崖脚或石滩重遇，瀑布断面留在青潭、白阶与末端跌水附近，岸线和水样在不同湖盆的水边点切换。"
+  },
+  "private_station_capabilities": {
+    "D": {
+      "catalogue": [
+        "tufa_deposit"
+      ],
+      "verify": [
+        "water_quality"
+      ]
+    },
+    "G": {
+      "catalogue": [
+        "tufa_deposit"
+      ],
+      "verify": [
+        "water_quality"
+      ]
+    },
+    "H": {
+      "catalogue": [
+        "shore"
+      ],
+      "verify": [
+        "waterfall_section"
+      ]
+    },
+    "F": {
+      "catalogue": [
+        "shore"
+      ],
+      "verify": [
+        "waterfall_section"
+      ]
+    },
+    "C": {
+      "catalogue": [
+        "water_quality"
+      ],
+      "verify": [
+        "tufa_deposit"
+      ]
+    },
+    "A": {
+      "catalogue": [
+        "water_quality"
+      ],
+      "verify": [
+        "tufa_deposit"
+      ]
+    },
+    "E": {
+      "catalogue": [
+        "waterfall_section"
+      ],
+      "verify": [
+        "shore"
+      ]
+    },
+    "B": {
+      "catalogue": [
+        "waterfall_section"
+      ],
+      "verify": [
+        "shore"
+      ]
+    }
+  },
+  "flexibility_protocol": "same-type-station-flexibility-1"
+}

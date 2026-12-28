@@ -1,0 +1,87 @@
+{
+  "schema": "ijcai-trajectory-study-1",
+  "scoring_protocol": "paired-trajectory-d1-d2-v1",
+  "agent": "hermes",
+  "movement_mode": "step",
+  "conditions": ["retain", "clear"],
+  "context_tokens": {
+    "gpt-5.6-luna": 272000,
+    "gpt-6-luna": 272000,
+    "gemini-3.1-flash-lite": 250000,
+    "gemini-3.5-flash-lite": 250000
+  },
+  "maps": {
+    "capulin-easy": {
+      "design_file": "capulin_easy16.json",
+      "design_id": "easy-01-v4.0",
+      "design_sha256": "39aa3b1d7160b7d3e423e34523dc73bea24c810826bfddaabfa1c1c40d1a965f",
+      "tasks_per_condition": 16
+    },
+    "forest-easy": {
+      "design_file": "forest_geo_easy16.json",
+      "design_id": "easy-02-v3.0",
+      "design_sha256": "f629a158b1d40714409e23b8936a8897d8d41555d720ece1885ceccf604aebca",
+      "tasks_per_condition": 16
+    },
+    "cascade-easy": {
+      "design_file": "cascade_easy16.json",
+      "design_id": "easy-03-v3.0",
+      "design_sha256": "24fa2abde1e9c43c8273854945d4b1c787cdbe15058996ead3e7409531207ec9",
+      "tasks_per_condition": 16
+    },
+    "nessie-normal": {
+      "design_file": "nessie_normal24.json",
+      "design_id": "normal-01-v3.0",
+      "design_sha256": "e7105d5f92f47693172fd724eaafc66688425522913a15dffdef9be50debd450",
+      "tasks_per_condition": 24
+    },
+    "dingo-normal": {
+      "design_file": "dingo_normal24.json",
+      "design_id": "normal-02-v3.0",
+      "design_sha256": "7ae62275181b92458e4390b92ae4a57a8287d71385d629a31bd3e450c4a1e9ce",
+      "tasks_per_condition": 24
+    },
+    "boar-normal": {
+      "design_file": "boar_normal24.json",
+      "design_id": "normal-03-v3.0",
+      "design_sha256": "1b01716d71247b7b6e1fdf7882c91cb26c2a2175d477b1bb9e50dda24a23430b",
+      "tasks_per_condition": 24
+    },
+    "orcia-hard": {
+      "design_file": "orcia_hard36.json",
+      "design_id": "hard-01-v5.0-composition36",
+      "design_sha256": "ea5e6fec6677f3bd0a0c7a66c27e5737388424f304a4318c980f6bd50402d4a3",
+      "tasks_per_condition": 36
+    },
+    "hampi-hard": {
+      "design_file": "hampi_hard36.json",
+      "design_id": "hard-02-v5.0-composition36",
+      "design_sha256": "e886ed67e04be679e4d0c2bfc8cb263d21631eca160d723861b599f5e2cdf9f8",
+      "tasks_per_condition": 36
+    },
+    "angkor-hard": {
+      "design_file": "angkor_hard36.json",
+      "design_id": "hard-03-v5.0-composition36",
+      "design_sha256": "8c0734ec4c6ee43d4b5c55d3da81d9f50e7077c3ec16649ea2d503800162e69c",
+      "tasks_per_condition": 36
+    },
+    "scandinavia-lunatic": {
+      "design_file": "scandinavia_lunatic_recall64.json",
+      "design_id": "lunatic-01-v4.0",
+      "design_sha256": "c2a38fce7b7c7625d1c1679f84eacb305da4f558e41a54b889294c372cd573a0",
+      "tasks_per_condition": 64
+    },
+    "mongolia-lunatic": {
+      "design_file": "mongolia_lunatic_recall64.json",
+      "design_id": "lunatic-02-v4.0",
+      "design_sha256": "c6d137fcda72adb23da4cbf7bbb61b3faf88df292a05646e1a9edb006504f5eb",
+      "tasks_per_condition": 64
+    },
+    "andes-lunatic": {
+      "design_file": "andes_lunatic_recall64.json",
+      "design_id": "lunatic-03-v4.0",
+      "design_sha256": "80e38adbd1ebed511e7c57a83820246067df607668d4f9c566cee00cde50856e",
+      "tasks_per_condition": 64
+    }
+  }
+}

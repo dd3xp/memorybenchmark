@@ -1,0 +1,23 @@
+{
+  "schema": "benchmark-campaign-1",
+  "id": "ijcai-capulin-luna6-task-only-20261212",
+  "authorized_by": "The user requested a GPT-6 Luna repetition of the task-only retained Capulin trial on 2026-12-12.",
+  "study_file": "ijcai-trajectory-study-capulin-luna6-task-only.json",
+  "study_sha256": "82a4de197b0bdb6287fb50b6b70603aa169871dc5f738f9995df5e413a2dc5eb",
+  "movement_mode": "route",
+  "prompt_protocol": "station-fixed-map-task-only-1",
+  "maps": [
+    "capulin-easy"
+  ],
+  "conditions": [
+    "retain"
+  ],
+  "models": [
+    "gpt-6-luna"
+  ],
+  "baseline_sha256": "61206e99079c991b44907fbb417f595c7f3372cc7c6229c864aa48e71478cb86",
+  "remaining_pairs": 1,
+  "remaining_task_outcomes": 12,
+  "parallel_pairs_per_gateway": 1,
+  "sealed_pairs": []
+}

@@ -15,8 +15,13 @@ from memorybenchmark.prototypes.station_capability import (
     map_world,
 )
 from memorybenchmark.prototypes.station_routes import walk
-from memorybenchmark.prototypes.trajectory_scores import project_stream, score_pair
+from memorybenchmark.prototypes.trajectory_scores import (
+    SCORING_PROTOCOL,
+    project_stream,
+    score_pair,
+)
 from scripts.check_station_capability import trace_graph
+from scripts.score_retained_trajectories import archive_stream, score
 from scripts.score_trajectory_pair import MANIFEST, score_archives
 
 
@@ -97,6 +102,39 @@ class TrajectoryScoreTests(unittest.TestCase):
             project_stream(self.design, self.world, retain),
             project_stream(self.design, self.world, clear),
         )
+
+    def test_retained_archive_scores_three_dimensions_with_only_game_evidence(self):
+        game = self.game()
+        earlier = commission(
+            game,
+            "T3",
+            ("Q", "survey"),
+            ("H2", "process"),
+            ("R", "survey"),
+            ("D2", "process"),
+            ("E1", "process"),
+            ("C", "submit"),
+        )
+        later = commission(
+            game,
+            "T9",
+            ("S", "survey"),
+            ("E2", "process"),
+            ("U", "survey"),
+            ("F2", "process"),
+            ("C", "submit"),
+        )
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / "retain.zip"
+            seal_fixture(path, self.design, self.world, "retain", [earlier, later])
+            report = score(archive_stream(path))
+
+        self.assertNotIn("successes", report)
+        self.assertNotIn("successes", report["provenance"])
+        self.assertEqual(report["d1"]["completed_phases"], 1)
+        self.assertEqual(report["d2"]["reused_operations"], 1)
+        self.assertEqual(report["d3"]["both_reached_legal_progress"], 1)
+        self.assertNotIn("d4", report)
 
     def test_d1_uses_the_best_legal_route_and_counts_extra_stops(self):
         streams = {}
@@ -223,11 +261,12 @@ class TrajectoryScoreTests(unittest.TestCase):
             seal_fixture(retain_path, self.design, self.world, "retain", retain)
             seal_fixture(clear_path, self.design, self.world, "clear", clear)
             result = score_archives(retain_path, clear_path)
+        self.assertEqual(result["protocol"], SCORING_PROTOCOL)
+        self.assertEqual(result["design"], self.design["design_id"])
         self.assertEqual(result["planned_phases"], 4)
         for outcome in (
             result["d1"]["product_completion"],
             result["d2"]["direct_reuse"],
-            result["d3"]["correction"],
         ):
             self.assertEqual(outcome["pairs"], 1)
             self.assertEqual(outcome["retain"]["count"], 0)
@@ -235,9 +274,8 @@ class TrajectoryScoreTests(unittest.TestCase):
         self.assertEqual(result["d1"]["excess_distance"]["pairs_with_distance"], 0)
         self.assertIsNone(result["d1"]["excess_distance"]["saved"])
         self.assertIsNone(result["paired_phases"][2]["retain"]["start_event"])
-        self.assertEqual(
-            result["normalized_scores"], {"d1": None, "d2": None, "d3": None}
-        )
+        self.assertEqual(result["normalized_scores"], {"d1": None, "d2": None})
+        self.assertNotIn("d3", result)
         self.assertEqual(result["d2"]["direct_reuse"]["retain_minus_clear_pp"], -100.0)
 
     def test_feedback_received_again_in_the_commission_blocks_direct_reuse(self):
@@ -267,7 +305,7 @@ class TrajectoryScoreTests(unittest.TestCase):
         self.assertTrue(row["product_complete"])
         self.assertTrue(row["matching_feedback_before_successful_operations"])
 
-    def test_rejected_operation_along_shortest_route_still_counts_as_repeat(self):
+    def test_extra_processing_blocks_direct_reuse_at_the_same_distance(self):
         streams = {}
         for side in ("retain", "clear"):
             game = self.game()
@@ -296,10 +334,12 @@ class TrajectoryScoreTests(unittest.TestCase):
                 ),
             ]
         result = self.score(**streams)
-        self.assertEqual(result["d3"]["repeated_actions"], {"retain": 0, "clear": 1})
-        self.assertEqual(result["d3"]["removable_repeat_stop_distance"]["clear"], 0)
-        self.assertEqual(result["d3"]["correction"]["retain"]["count"], 1)
-        self.assertEqual(result["d3"]["correction"]["clear"]["count"], 0)
+        phase = result["paired_phases"][-1]
+        self.assertEqual(phase["retain"]["extra_distance"], 1)
+        self.assertEqual(phase["clear"]["extra_distance"], 1)
+        self.assertTrue(phase["retain"]["direct_reuse"])
+        self.assertFalse(phase["clear"]["direct_reuse"])
+        self.assertTrue(phase["clear"]["product_complete"])
 
     def test_typed_goal_rejects_product_with_wrong_seal(self):
         design = load_design(
@@ -328,7 +368,7 @@ class TrajectoryScoreTests(unittest.TestCase):
         retain = project_stream(design, world_id, [wrong])
         clear = project_stream(design, world_id, [valid])
         self.assertEqual(retain[0]["attempts"][-1]["result"], "processed")
-        self.assertIsNotNone(retain[0]["attempts"][-1]["error"])
+        self.assertIsNone(retain[0]["attempts"][-1]["rule"])
         self.assertFalse(retain[0]["product_complete"])
         self.assertIsNone(retain[1]["start_event"])
         self.assertTrue(all(row["route_complete"] for row in clear))

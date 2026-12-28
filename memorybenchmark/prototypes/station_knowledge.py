@@ -45,8 +45,22 @@ class DeliveredSupport:
 
 
 def evidence_support(design, events):
+    from . import station_composition as composition
     from . import station_interfaces as interfaces
 
+    if composition.outcome_only(design):
+        facts = {}
+        for event in events:
+            feedback = event.get("delivered", {}).get("feedback", {})
+            if feedback.get("kind") == "processing_outcome":
+                key = composition.outcome_key(feedback)
+                value = feedback["result"] == "processed"
+                if key in facts and facts[key] != value:
+                    raise ValueError(
+                        "Delivered fixed processing outcomes contradict each other"
+                    )
+                facts[key] = value
+        return DeliveredSupport(tuple(sorted(facts.items())))
     if interfaces.enabled(design):
         facts = {}
         for event in events:
@@ -121,7 +135,14 @@ def capability_options(design, support, station, requirement=None):
 
 def historical_status(design, support, station, kind, requirement=None):
     if isinstance(support, DeliveredSupport):
+        from . import station_composition as composition
+
         key = design["public"]["locations"][station]["station_type"]
+        if composition.outcome_only(design):
+            result = dict(support.facts).get((kind, key, requirement))
+            return {True: "known_match", False: "known_nonmatch", None: "unresolved"}[
+                result
+            ]
         if conditional_capabilities(design):
             if requirement not in design["public"]["requirements"]:
                 raise ValueError(

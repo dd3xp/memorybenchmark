@@ -57,6 +57,20 @@ class TaskContextTests(unittest.TestCase):
         self.assertIn("委托已结束", result["input"][0]["content"][0]["text"])
         self.assertIn("禁止继续游戏操作", result["input"][0]["content"][0]["text"])
 
+    def test_task_only_closeout_keeps_native_content_and_game_stop(self):
+        native = {"role": "system", "content": "native memory tool instructions"}
+        result = pin_task_reminder(
+            {"input": [native]},
+            build_task_reminder(self.observation),
+            finalizing=True,
+            memory_reminders=False,
+        )
+        self.assertEqual(result["input"][1:], [native])
+        anchor = result["input"][0]["content"][0]["text"]
+        self.assertIn("禁止继续游戏操作", anchor)
+        self.assertNotIn("复盘", anchor)
+        self.assertNotIn("整理经验", anchor)
+
 
 if __name__ == "__main__":
     unittest.main()

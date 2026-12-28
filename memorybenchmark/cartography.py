@@ -10,9 +10,21 @@ DATA = Path(__file__).with_name('cartographic_maps')
 
 
 def _signature(public):
-    value = {'locations': public['locations'], 'edges': public['edges']}
+    return _digest({'locations': public['locations'], 'edges': public['edges']})
+
+
+def _digest(value):
     return sha256(json.dumps(value, sort_keys=True, separators=(',', ':'),
                              ensure_ascii=True).encode()).hexdigest()
+
+
+def road_geometry_sha256(public):
+    """Bind projection to node IDs, coordinates, and roads across role changes."""
+    return _digest({
+        "locations": {key: [node["x"], node["y"]] for key, node in public["locations"].items()},
+        "edges": public["edges"],
+        "view_box": public.get("view_box"),
+    })
 
 
 @lru_cache(maxsize=16)
@@ -27,7 +39,10 @@ def _load(terrain):
 def geographic_presentation(public):
     """Return a matched display layer without mutating the scientific map."""
     record = _load(public.get('terrain'))
-    if record is None or record['source_geometry_sha256'] != _signature(public):
+    if record is None:
+        return None
+    matches_road = record.get("road_geometry_sha256") == road_geometry_sha256(public)
+    if not matches_road and record['source_geometry_sha256'] != _signature(public):
         return None
     assert set(record['positions']) == set(public['locations'])
     return {

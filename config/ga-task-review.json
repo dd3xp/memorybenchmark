@@ -1,0 +1,22 @@
+{
+  "schema": "ga-task-review-build-1",
+  "policy": "ga-task-review-11",
+  "minimum_turns": 1,
+  "automatic_recall": false,
+  "extra_instructions": true,
+  "upstream": "lsdefine/GenericAgent",
+  "native_commit": "8d7118da2740fe1d4946b9ec8ede392adeffe489",
+  "base_archive_sha256": "641a728650ddaf720220acef18a1ec579a5e42d4a9afb95608acceec0bbb7c9a",
+  "native_archive_sha256": "2ec9b35dd3e284cb158deec447b39a7824fec5bf0992b334a626422386516ccd",
+  "opening_catalog": "unbundled_filenames_only",
+  "first_tool_return_decision": "optional_once_unless_already_read",
+  "conditional_read_guidance": true,
+  "required_read": false,
+  "baseline_sha256": "f78d256025ec6f490ae9c360ba16e3f53fe17e3f193130b2b3a1e31b25b47fcd",
+  "storage_contract_in_review": true,
+  "review_handoff": "workspace_maintenance",
+  "native_patch_limits_visible": true,
+  "automatic_tool_retries": false,
+  "native_voluntary_minimum": 10,
+  "skip_reason": "optional"
+}

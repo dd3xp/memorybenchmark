@@ -1,0 +1,119 @@
+{
+  "geography_review": "保留长湖两岸和西谷回路，第三座同型站使用北湾、两岸坡地和南端回接道路。采水、回波、目击与尾迹在沿岸和流入湖的湿地之间切换，植被留在林坡，沉积留在湖岸与下谷湿地。",
+  "station_junctions": {
+    "A": "e0",
+    "B": "h2",
+    "C": "h3",
+    "D": "e4",
+    "E": "w5",
+    "F": "w4",
+    "G": "e5",
+    "H": "S0",
+    "I": "w2",
+    "J": "n0",
+    "K": "e1",
+    "L": "v2",
+    "M": "e2",
+    "N": "v4",
+    "O": "v3",
+    "P": "v1"
+  },
+  "survey_sites": {
+    "shore": {
+      "first": [
+        "P",
+        "Y",
+        "Y"
+      ],
+      "repeat": [
+        "V",
+        "P",
+        "T"
+      ]
+    },
+    "bathymetry": {
+      "first": [
+        "P",
+        "R",
+        "Q"
+      ],
+      "repeat": [
+        "Y",
+        "Y",
+        "T"
+      ]
+    },
+    "vegetation": {
+      "first": [
+        "Y",
+        "X",
+        "S"
+      ],
+      "repeat": [
+        "O",
+        "Y",
+        "X"
+      ]
+    },
+    "sediment": {
+      "first": [
+        "P",
+        "V",
+        "W"
+      ],
+      "repeat": [
+        "T",
+        "W",
+        "T"
+      ]
+    },
+    "lake_sighting": {
+      "first": [
+        "Y",
+        "R",
+        "R"
+      ],
+      "repeat": [
+        "R",
+        "Q",
+        "Y"
+      ]
+    },
+    "animal_echo": {
+      "first": [
+        "W",
+        "S",
+        "W"
+      ],
+      "repeat": [
+        "S",
+        "W",
+        "R"
+      ]
+    },
+    "surface_wake": {
+      "first": [
+        "P",
+        "V",
+        "Y"
+      ],
+      "repeat": [
+        "V",
+        "P",
+        "Q"
+      ]
+    },
+    "water_edna": {
+      "first": [
+        "U",
+        "U",
+        "Z"
+      ],
+      "repeat": [
+        "T",
+        "T",
+        "Q"
+      ]
+    }
+  }
+}

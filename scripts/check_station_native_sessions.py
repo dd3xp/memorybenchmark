@@ -136,7 +136,7 @@ def run(args):
     jail = WSLJail(args.distro, args.runtime, args.runtime_dependency)
     sessions = StationNativeSessions(prepared.source, prepared.support, jail, agent=args.agent,
                                     feedback_mode=args.feedback_mode, game_access=args.game_access,
-                                    model_alias="fixture", max_turns=10, final_turns=3, seed=1)
+                                    model_alias="gpt-6-luna", max_turns=10, final_turns=3, seed=1)
     sessions.probe(prepared.baseline, output / "probe")
     game = StationGame("omega_5511", load_design(EASY20_CHOICE_DESIGN))
     if args.agent == "ga":
@@ -191,7 +191,7 @@ def run(args):
     itinerary_tools.append(("game_action",{"action":"submit"}))
     linked_sessions = StationNativeSessions(prepared.source, prepared.support, jail, agent=args.agent,
                                             feedback_mode=args.feedback_mode, game_access=args.game_access,
-                                            model_alias="fixture", max_turns=80, final_turns=3, seed=1)
+                                            model_alias="gpt-6-luna", max_turns=80, final_turns=3, seed=1)
     linked_model = ScriptedResponses(itinerary_tools,args.agent,args.game_access)
     result = linked_sessions.run(linked,"T1",prepared.baseline,output / "linked",linked_model,condition="prefix")
     assert result["infrastructure_ok"],result.get("infrastructure_error")

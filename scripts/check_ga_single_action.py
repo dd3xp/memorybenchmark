@@ -65,7 +65,7 @@ def run(args):
         game_access="native",
         action_policy="single",
         feedback_mode="compact",
-        model_alias="fixture",
+        model_alias="gpt-6-luna",
         seed=20261029,
         max_turns=3,
         final_turns=1,

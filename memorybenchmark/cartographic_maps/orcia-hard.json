@@ -3,6 +3,7 @@
   "map_id": "orcia-hard",
   "terrain": "hill-country",
   "source_geometry_sha256": "e7b16dda20213c8cb4d7e0e95e0696c69469a05deba3cd1009b16b84618ee283",
+  "road_geometry_sha256": "39ae313531da0a7c4dec1d5002f4eb5bc473963910cc37f92955503e0b4e9e3b",
   "view_box": [
     0,
     0,

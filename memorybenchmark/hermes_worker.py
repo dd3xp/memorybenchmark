@@ -30,10 +30,15 @@ NATIVE_MODEL_ROUTES = {
 }
 
 
-def pin_chat_task_reminder(payload, reminder, *, finalizing):
+def pin_chat_task_reminder(payload, reminder, *, finalizing, memory_reminders=True):
     if not isinstance(payload.get("messages"), list):
         raise RuntimeError("expected native Chat messages list")
-    [anchor] = pin_task_reminder({"input": []}, reminder, finalizing=finalizing)["input"]
+    [anchor] = pin_task_reminder(
+        {"input": []},
+        reminder,
+        finalizing=finalizing,
+        memory_reminders=memory_reminders,
+    )["input"]
     system = {"role": "system", "content": anchor["content"][0]["text"]}
     return {**payload, "messages": [system, *payload["messages"]]}
 
@@ -76,7 +81,10 @@ def main():
     }
     # JSON is valid YAML; no config library or model-written configuration needed.
     (native_home / "config.yaml").write_text(json.dumps(native_config), encoding="utf-8")
-    reminder = config.get("task_reminder") or build_task_reminder(config["task_observation"])
+    reminder = config.get("task_reminder") or build_task_reminder(
+        config["task_observation"]
+    )
+    memory_reminders = config.get("memory_reminders", True)
     finalizing = False
     in_final_opportunity = False
     phase_calls = {"main": 0, "final": 0}
@@ -99,7 +107,12 @@ def main():
             if phase_calls[phase] >= limit:
                 raise ModelBudgetExhausted()
             phase_calls[phase] += 1
-            payload = pin_reminder(json.loads(request.content), reminder, finalizing=finalizing)
+            payload = pin_reminder(
+                json.loads(request.content),
+                reminder,
+                finalizing=finalizing,
+                memory_reminders=memory_reminders,
+            )
             result = wire.call("model", payload)
             if api_mode == "chat_completions" and "chat" in result:
                 return httpx.Response(200, json=result["chat"], request=request)
@@ -257,10 +270,17 @@ def main():
     result = run_environment_task(run_loop, lambda: game_request({"command": "read"}),
         lambda: phase_calls["main"], wire.emit, initial_text=config["initial_text"], max_turns=config["max_turns"])
     drain_reviews()
-    terminal = wire.call("task_end", {"native_result": result})
-    finalizing = in_final_opportunity = True
-    final_result = exhaust_native_loop(run_loop(terminal["text"] + "\n" + FINAL_OPPORTUNITY,
-                                               config["final_turns"]), wire.emit)
+    # The host switches phases at task_end. Exclude background model sends
+    # until the worker has switched its counter too.
+    with transport_lock:
+        terminal = wire.call("task_end", {"native_result": result})
+        finalizing = in_final_opportunity = True
+    final_text = terminal["text"]
+    if memory_reminders:
+        final_text += "\n" + FINAL_OPPORTUNITY
+    final_result = exhaust_native_loop(
+        run_loop(final_text, config["final_turns"]), wire.emit
+    )
     drain_reviews()
     agent.close()
     drain_reviews()

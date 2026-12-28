@@ -23,7 +23,7 @@ class LunaticRecallTests(unittest.TestCase):
     def test_all_candidate_maps_keep_geography_and_drop_processing_zones(self):
         for theme in ("scandinavia", "mongolia", "andes"):
             with self.subTest(theme=theme):
-                path = station_design(f"{theme}-lunatic")
+                path = station_design(f"{theme}-lunatic", historical=True)
                 current = load_design(path)
                 previous = load_design(DATA / f"{theme}_lunatic64.json")
                 public = current["public"]
@@ -45,7 +45,7 @@ class LunaticRecallTests(unittest.TestCase):
                 self.assertEqual(len(current["tasks"]), 64)
 
     def test_same_goal_wrong_material_path_succeeds_locally_but_cannot_advance(self):
-        design = load_design(station_design("scandinavia-lunatic"))
+        design = load_design(station_design("scandinavia-lunatic", historical=True))
         game = StationGame(map_world(design), design)
         session = StationSession(game, "T33", feedback_mode="compact")
         visible = json.dumps(session.initial, ensure_ascii=False)
@@ -79,7 +79,7 @@ class LunaticRecallTests(unittest.TestCase):
     def test_published_pilot_preserves_identical_full_map_rules_and_real_prerequisites(
         self,
     ):
-        full = json.loads(station_design("scandinavia-lunatic").read_bytes())
+        full = json.loads(station_design("scandinavia-lunatic", historical=True).read_bytes())
         selected = pilot(full)
         deployed = DATA / "calibration/scandinavia_lunatic_recall12.json"
         self.assertEqual(selected, json.loads(deployed.read_bytes()))
@@ -91,7 +91,7 @@ class LunaticRecallTests(unittest.TestCase):
         )
 
     def test_goal_switch_adds_both_standards_as_ordinary_then_combined_experience(self):
-        full = json.loads(station_design("scandinavia-lunatic").read_bytes())
+        full = json.loads(station_design("scandinavia-lunatic", historical=True).read_bytes())
         previous = pilot(full)
         candidate = pilot(full, goal_switch=True)
         deployed = DATA / "calibration/scandinavia_lunatic_goal_switch18.json"
@@ -118,7 +118,7 @@ class LunaticRecallTests(unittest.TestCase):
         self.assertLess(proof["maximum_reference_actions"], 352)
 
     def test_expanded_pilot_uses_the_older_of_two_available_goals(self):
-        full = json.loads(station_design("scandinavia-lunatic").read_bytes())
+        full = json.loads(station_design("scandinavia-lunatic", historical=True).read_bytes())
         previous = pilot(full, goal_switch=True)
         candidate = pilot(full, expanded_goal_switch=True)
         deployed = DATA / "calibration/scandinavia_lunatic_goal_switch24.json"
@@ -147,7 +147,7 @@ class LunaticRecallTests(unittest.TestCase):
             assess_recall(recent_goal_first, require_older_goal=True)
 
     def test_full_goal_switch_preserves_the_pilot_and_repeats_at_new_survey_points(self):
-        source = json.loads(station_design("scandinavia-lunatic").read_bytes())
+        source = json.loads(station_design("scandinavia-lunatic", historical=True).read_bytes())
         candidate = goal_switch_full(source)
         frozen = DATA / "calibration/scandinavia_lunatic_goal_switch64.json"
         earlier = DATA / "calibration/scandinavia_lunatic_goal_switch24.json"

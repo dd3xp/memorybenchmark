@@ -2,16 +2,17 @@ param([Parameter(Mandatory=$true)][string]$JobFile,[int]$IntervalMinutes=5)
 $ErrorActionPreference='Stop'
 $job=Get-Content -LiteralPath $JobFile -Raw -Encoding UTF8|ConvertFrom-Json
 if($job.schema -ne 'benchmark-job-1' -or $job.id -notmatch '^[0-9a-f]{32}$'){throw 'Invalid owned job specification'}
+if($job.agent -cnotin @('hermes','ga')){throw 'Unknown native agent'}
 $root=[IO.Path]::GetFullPath((Split-Path -Parent $JobFile))
 if($root -ne [IO.Path]::GetFullPath($job.root)){throw 'Job root mismatch'}
 $entry=@'
 from pathlib import Path
 import sys
-sys.path.insert(0,str(Path(__file__).parent/'runtime-hermes'))
+sys.path.insert(0,str(Path(__file__).parent/'runtime-__AGENT__'))
 from memorybenchmark.experiments.runner import main
 main()
 '@
-[IO.File]::WriteAllText(($root+'/entry.py'),$entry,[Text.UTF8Encoding]::new($false))
+[IO.File]::WriteAllText(($root+'/entry.py'),$entry.Replace('__AGENT__',$job.agent),[Text.UTF8Encoding]::new($false))
 $launch=@'
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
@@ -29,7 +30,8 @@ if(Test-Path -LiteralPath ($root+'/result.json')){
  }
 }
 if(Test-Path -LiteralPath ($root+'/paused.json')){exit 0}
-$registry=Get-Content -LiteralPath ($root+'/runtime-hermes/config/model-gateways.json') -Raw -Encoding UTF8|ConvertFrom-Json
+if($job.agent -cnotin @('hermes','ga')){throw 'Unknown native agent'}
+$registry=Get-Content -LiteralPath ($root+'/runtime-'+$job.agent+'/config/model-gateways.json') -Raw -Encoding UTF8|ConvertFrom-Json
 $model=$registry.models.($job.model)
 $gateway=$registry.gateways.($model.gateway)
 $pointer=[IntPtr]::Zero;$plain=$null
@@ -67,7 +69,7 @@ try{
  if($_.Exception.Message -like '*different root*'){throw}
 }
 $definition=$service.NewTask(0)
-$definition.RegistrationInfo.Description='Persistent paired Hermes experiment; only proven reboot boundaries resume automatically.'
+$definition.RegistrationInfo.Description='Managed '+$job.agent+' '+$job.condition+' experiment. Only proven reboot boundaries resume automatically.'
 $definition.Settings.ExecutionTimeLimit='PT0S';$definition.Settings.MultipleInstances=2
 $definition.Settings.Hidden=$true;$definition.Settings.StartWhenAvailable=$true
 $definition.Settings.DisallowStartIfOnBatteries=$false;$definition.Settings.StopIfGoingOnBatteries=$false

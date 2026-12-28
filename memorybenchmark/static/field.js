@@ -16,11 +16,19 @@ function save(){if(!instance)return;try{sessionStorage.setItem(storageKey,JSON.s
 function uuid(){return crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(16).slice(2)}`;}
 function vocabulary(p){return {survey:'测绘点',station:'处理站',collect:'采集',process:'处理',item:'资料',submit:'交件',...p.vocabulary};}
 function capabilityLabel(p,value){if(value&&typeof value==='object'&&!Array.isArray(value))return Object.entries(value).map(([r,k])=>`${p.requirements?.[r]||r}：${capabilityLabel(p,k)}`).join('；');return (Array.isArray(value)?value:[value]).map(k=>p.kinds[k]||k).join('、');}
+const materialStates={raw:'原始',catalogued:'已编目',verified:'已核验'};
 function requirementLabel(p,stage){
   if(stage.goal)return ` · ${stage.input_format||'原始'} → ${stage.goal}`;
+  if(stage.input_state)return ` · ${materialStates[stage.input_state]} → ${materialStates[stage.output_state]}`;
   return (stage.requirement?` · ${p.requirements[stage.requirement]}`:'')+(stage.required_region?` · 在${p.processing_regions[stage.required_region]}处理`:'');
 }
-function interfaceOutcome(feedback){
+function processingOutcome(feedback,p){
+  if(p.processing_feedback==='outcome-only-1'){
+    const operation=p.requirements[feedback.requirement], material=p.kinds[feedback.required_kind];
+    if(feedback.result!=='processed')return `${operation}${material}失败，资料保留。`;
+    const next=feedback.next_stage?`，进入第 ${feedback.next_stage} 段`:feedback.remaining_requirement?`，下一步${p.requirements[feedback.remaining_requirement]}`:'';
+    return `${operation}${material}成功${next}。`;
+  }
   if(feedback.result!=='processed')return '当前资料或规格不匹配，样本保留。';
   const progress=feedback.next_stage?`，进入第 ${feedback.next_stage} 段`:feedback.stage_completed?'，本段完成':'';
   return `生成 ${feedback.output_format}${progress}。`;
@@ -43,11 +51,12 @@ function feedbackText(data){
   if(f.kind==='submitted')return data.stream_finished?'全部委托已完成。':v.submit+'成功';
   if(f.termination==='budget_exhausted')return '操作次数已用尽';
   if(f.kind==='abandoned')return '已放弃委托';
-  if(f.kind==='processing_outcome')return interfaceOutcome(f);
+  if(f.kind==='processing_outcome')return processingOutcome(f,p);
   if(f.kind==='wrong_processing_region')return `该站位于${p.processing_regions[f.station_region]}，本段要求在${p.processing_regions[f.required_region]}处理。本次未处理，原始${v.item}保留，未揭示站型能力。`;
-  if(f.kind==='station_information')return `${f.station}${f.station_type?`（${f.station_type} 型）`:''}${requirementLabel(p,f)} 支持${capabilityLabel(p,f.capability)}。${f.next_stage?`第 ${f.stage_completed} 段完成，现在前往 ${o.task.target} 完成第 ${f.next_stage} 段。`:f.result==='processed'?`本段已${v.process}，回营地${v.submit}。`:f.result==='unsupported'?`本次不匹配，原始${v.item}保留。`:'查询已计入一次操作。'}`;
+  if(f.kind==='station_information')return `${f.station}${f.station_type?`（${f.station_type} 型）`:''}${requirementLabel(p,f)} 支持${capabilityLabel(p,f.capability)}。${f.remaining_requirement?`已${p.requirements[f.operation_completed]}，下一步${p.requirements[f.remaining_requirement]}。`:f.next_stage?`第 ${f.stage_completed} 段完成，现在前往 ${o.task.target} 完成第 ${f.next_stage} 段。`:f.result==='processed'?`本段已${v.process}，回营地${v.submit}。`:f.result==='unsupported'?`本次不匹配，当前${v.item}保留。`:'查询已计入一次操作。'}`;
   if(f.kind==='surveyed')return `勘探完成，已采集${p.kinds[f.required_kind]}。`;
   if(f.kind==='arrived'&&p.manual_survey_required&&o.location===o.task.target&&!o.raw)return '已到达目标，请勘探采集资料。';
+  if(data.route&&!data.route.reached)return `已沿路线前进 ${data.route.steps} 步。`;
   if(f.kind==='arrived')return f.raw_collected?`已记录本段${v.item}，请选择匹配的${v.station}。`:`已到达${p.locations[o.location].name}。`;
   return o.done?'本项委托已结束。':'当前观察已更新。';
 }
@@ -90,13 +99,14 @@ function eventText(e,p){
   const f=e.delivered.feedback,v=vocabulary(p);
   if(e.moved)return `${e.from} → ${e.to}　路程 ${e.movement_cost}${f.raw_collected?`，记录${v.item}`:''}`;
   if(f.kind==='surveyed')return `${e.from} 勘探：已采集${p.kinds[f.required_kind]}`;
-  if(f.kind==='processing_outcome')return `${e.from} ${interfaceOutcome(f)}`;
+  if(f.kind==='processing_outcome')return `${e.from} ${processingOutcome(f,p)}`;
   if(f.kind==='wrong_processing_region')return `${e.from} 处理失败：所在${p.processing_regions[f.station_region]}，本段要求${p.processing_regions[f.required_region]}`;
   if(f.kind==='station_information')return `${e.from} ${e.action.type==='inspect'?'查询':v.process}${requirementLabel(p,f)}：${capabilityLabel(p,f.capability)}${f.result==='processed'?`，${v.process}成功`:f.result==='unsupported'?'，不匹配':''}${f.next_stage?`，进入第 ${f.next_stage} 段`:''}`;
   return f.kind==='submitted'?`回营${v.submit}成功`:f.kind==='abandoned'?'放弃当前委托':`尝试${v.submit}，资料尚未完成`;
 }
 function currentCapability(id){
-  const type=visualEnvironment().locations[id]?.station_type,requirement=state.observation.task.requirement;
+  const o=state.observation,type=visualEnvironment().locations[id]?.station_type;
+  const requirement=o.task.input_state&&o.raw&&!o.processed?(o.material_state==='raw'?'catalogue':'verify'):o.task.requirement;
   return state.current_actions.filter(e=>e.delivered.feedback.kind==='station_information'&&e.delivered.feedback.requirement===requirement&&(e.delivered.feedback.station===id||(type&&e.delivered.feedback.station_type===type))).at(-1)?.delivered.feedback.capability;
 }
 function renderPlace(){
@@ -104,7 +114,9 @@ function renderPlace(){
   const names={camp:'营地',station:v.station,survey:v.survey,junction:'路口'};
   $('place-type').textContent=n.station_type?`${n.station_type} 型${v.station}${here?' · 当前位置':''}`:here?'当前位置':names[n.kind];$('place-id').textContent=id;$('place-name').textContent=n.name;
   const local=$('local-actions'),near=$('neighbors');local.replaceChildren();near.replaceChildren();
-  if(!here){$('place-description').textContent='未抵达';local.append(button('返回当前位置',()=>{selected=o.location;renderPlace();draw();}));return;}
+  if(!here){$('place-description').textContent='未抵达';
+    if(state.movement_mode==='route'&&!o.done)local.append(button('前往',()=>action('route',id),busy));
+    local.append(button('返回当前位置',()=>{selected=o.location;renderPlace();draw();}));return;}
   if(o.done){
     $('place-description').textContent=o.success?`本项记录已${v.submit}。`:'委托已结束';
     if(!state.stream_finished)local.append(button('领取下一项委托',()=>run(()=>api('/api/field/next',{instance_id:instance,request_id:uuid(),task_run_id:state.task_run_id,expected_revision:o.revision}))));

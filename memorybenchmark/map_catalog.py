@@ -5,10 +5,11 @@ from functools import lru_cache
 import json
 from pathlib import Path
 from .cartography import geographic_presentation
+from .prototypes.unified_curriculum import FLEXIBILITY_DIRECTORY
 
 DATA = Path(__file__).parent / "data"
 CURRENT_MAP = "capulin-easy"
-MAPS = {
+HISTORICAL_MAPS = {
     "capulin-easy": ("卡普林火山", "Easy 01", "capulin_easy16.json"),
     "forest-easy": ("缪尔森林", "Easy 02", "forest_geo_easy16.json"),
     "cascade-easy": ("普利维特采湖区", "Easy 03", "cascade_easy16.json"),
@@ -26,12 +27,17 @@ MAPS = {
     "mongolia-lunatic": ("蒙古", "Lunatic 02", "mongolia_lunatic_recall64.json"),
     "andes-lunatic": ("安第斯", "Lunatic 03", "andes_lunatic_recall64.json"),
 }
+MAPS = {
+    map_id: (label, variant, f"{FLEXIBILITY_DIRECTORY}/{map_id}.json")
+    for map_id, (label, variant, _) in HISTORICAL_MAPS.items()
+}
 
 
-def station_design(map_id):
-    if map_id not in MAPS:
+def station_design(map_id, *, historical=False):
+    catalog = HISTORICAL_MAPS if historical else MAPS
+    if map_id not in catalog:
         raise ValueError("地图不存在。")
-    path = DATA / MAPS[map_id][2]
+    path = DATA / catalog[map_id][2]
     if not path.is_file():
         raise ValueError("地图资源未安装。")
     return path
@@ -78,10 +84,11 @@ def _detail(map_id):
             "edges": edges,
             "view_box": bounds,
             "ferry_edges": public.get("ferry_edges", []),
-            "processing_regions": public.get("processing_regions", {}),
         },
         "trigger_nodes": sorted(set(triggers)),
     }
+    if "processing_regions" in public:
+        result["map"]["processing_regions"] = public["processing_regions"]
     if geographic:
         result["map"].update(geographic)
         result["terrain_asset"] = geographic["terrain_asset"]

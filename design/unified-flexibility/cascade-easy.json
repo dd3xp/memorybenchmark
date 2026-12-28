@@ -1,0 +1,63 @@
+{
+  "geography_review": "第三座站沿上湖崖边、青潭栈道与白阶段现有岔路布置。钙华在崖脚或石滩重遇，瀑布断面留在青潭、白阶与末端跌水附近，岸线和水样在不同湖盆的水边点切换。",
+  "station_junctions": {
+    "A": "R3",
+    "B": "N1",
+    "C": "L1",
+    "D": "N2",
+    "E": "L3",
+    "F": "N3",
+    "G": "R2",
+    "H": "N4"
+  },
+  "survey_sites": {
+    "tufa_deposit": {
+      "first": [
+        "V",
+        "V",
+        "S"
+      ],
+      "repeat": [
+        "U",
+        "U",
+        "U"
+      ]
+    },
+    "shore": {
+      "first": [
+        "Q",
+        "R",
+        "R"
+      ],
+      "repeat": [
+        "R",
+        "Q",
+        "X"
+      ]
+    },
+    "waterfall_section": {
+      "first": [
+        "S",
+        "Y",
+        "Y"
+      ],
+      "repeat": [
+        "U",
+        "U",
+        "U"
+      ]
+    },
+    "water_quality": {
+      "first": [
+        "X",
+        "V",
+        "V"
+      ],
+      "repeat": [
+        "R",
+        "X",
+        "R"
+      ]
+    }
+  }
+}

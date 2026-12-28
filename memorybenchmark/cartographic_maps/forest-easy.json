@@ -3,6 +3,7 @@
   "map_id": "forest-easy",
   "terrain": "forest-valley",
   "source_geometry_sha256": "cdd4a272d3b77d8dbe626fdbb956d882e7fe45d762db30d5a6708cc57ce771c4",
+  "road_geometry_sha256": "7e0b12ae66e982363933e2f58237037d65fc4054c499c4bf0da23688bc4859ca",
   "view_box": [
     0,
     0,

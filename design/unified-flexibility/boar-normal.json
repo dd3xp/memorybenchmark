@@ -1,0 +1,119 @@
+{
+  "geography_review": "同型站的第三个落点沿双溪合流至北岭和外岭的原有路口分布。溪床与水系取样顺上下游，足迹、翻拱和鹿迹轮换各自林缘，植被和林鸟留在有林地或坡面遮蔽的测点。",
+  "station_junctions": {
+    "A": "wn",
+    "B": "r3",
+    "C": "a3",
+    "D": "ws",
+    "E": "e5",
+    "F": "cop",
+    "G": "r1",
+    "H": "r4",
+    "I": "e0",
+    "J": "a4",
+    "K": "x0",
+    "L": "es",
+    "M": "sn",
+    "N": "a0",
+    "O": "r2",
+    "P": "en"
+  },
+  "survey_sites": {
+    "vegetation": {
+      "first": [
+        "P",
+        "R",
+        "X"
+      ],
+      "repeat": [
+        "R",
+        "V",
+        "W"
+      ]
+    },
+    "soil": {
+      "first": [
+        "V",
+        "V",
+        "O"
+      ],
+      "repeat": [
+        "R",
+        "U",
+        "V"
+      ]
+    },
+    "drainage": {
+      "first": [
+        "S",
+        "S",
+        "Y"
+      ],
+      "repeat": [
+        "W",
+        "U",
+        "U"
+      ]
+    },
+    "streambed_form": {
+      "first": [
+        "W",
+        "R",
+        "S"
+      ],
+      "repeat": [
+        "Y",
+        "S",
+        "W"
+      ]
+    },
+    "boar_tracks": {
+      "first": [
+        "R",
+        "T",
+        "T"
+      ],
+      "repeat": [
+        "T",
+        "R",
+        "X"
+      ]
+    },
+    "boar_rooting": {
+      "first": [
+        "R",
+        "P",
+        "X"
+      ],
+      "repeat": [
+        "X",
+        "X",
+        "Z"
+      ]
+    },
+    "deer_activity": {
+      "first": [
+        "T",
+        "V",
+        "T"
+      ],
+      "repeat": [
+        "W",
+        "Z",
+        "V"
+      ]
+    },
+    "woodland_birds": {
+      "first": [
+        "P",
+        "R",
+        "Q"
+      ],
+      "repeat": [
+        "W",
+        "P",
+        "V"
+      ]
+    }
+  }
+}

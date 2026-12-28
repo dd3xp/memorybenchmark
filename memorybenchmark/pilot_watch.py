@@ -133,6 +133,10 @@ class PilotStore:
                 self.private_root,
                 "experiments/*/*/runtime-hermes/.runs/pilot-*/pilot.json",
             ),
+            (
+                self.private_root,
+                "experiments/*/*/runtime-ga/.runs/pilot-ga-*/pilot.json",
+            ),
         ):
             if not root.is_dir():
                 continue
@@ -407,6 +411,7 @@ class PilotStore:
         if (
             pilot.get("agent") == "ga"
             and pilot.get("action_policy", "batch") == "batch"
+            and pilot.get("movement_mode") != "route"
         ):
             label += " · 批量（历史）"
         if pilot.get("movement_mode") == "route":

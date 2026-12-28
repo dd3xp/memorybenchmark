@@ -5,6 +5,21 @@ import json
 from pathlib import Path
 
 
+def runtime_directory(root, agent):
+    if agent not in ("hermes", "ga"):
+        raise ValueError("Unknown native agent")
+    return Path(root) / f"runtime-{agent}"
+
+
+def pilot_directory(root, job):
+    agent = job["agent"]
+    return (
+        runtime_directory(root, agent)
+        / ".runs"
+        / f"pilot-{agent}-{job['condition']}-{job['map']}-{job['pair_id'][:12]}"
+    )
+
+
 @dataclass(frozen=True)
 class RuntimeConfig:
     project: Path
@@ -16,6 +31,8 @@ class RuntimeConfig:
     distro: str = "Ubuntu"
     recovery_interval_minutes: int = 5
     minimum_free_gib: int = 8
+    agent: str = "hermes"
+    native_archive_sha256: str | None = None
 
     @classmethod
     def load(cls, path):
@@ -34,7 +51,13 @@ class RuntimeConfig:
             distro=values.get("distro", "Ubuntu"),
             recovery_interval_minutes=values.get("recovery_interval_minutes", 5),
             minimum_free_gib=values.get("minimum_free_gib", 8),
+            agent=values.get("agent", "hermes"),
+            native_archive_sha256=values.get("native_archive_sha256"),
         )
+        if result.agent not in ("hermes", "ga"):
+            raise ValueError("Unknown native agent")
+        if result.agent == "ga" and not result.native_archive_sha256:
+            raise ValueError("GenericAgent requires a pinned native archive")
         if not 1 <= result.recovery_interval_minutes <= 60:
             raise ValueError("Recovery interval must be 1–60 minutes")
         if result.minimum_free_gib < 2:

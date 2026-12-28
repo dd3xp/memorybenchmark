@@ -32,7 +32,12 @@ from .station_parallel import (
     read,
     transport_failure,
 )
-from .station_pilot import PROMPT_PROTOCOL, StationNativeSessions, replay_checkpoint
+from .station_pilot import (
+    PROMPT_PROTOCOL,
+    StationNativeSessions,
+    replay_checkpoint,
+    validate_prompt_protocol,
+)
 from .station_session import CURRENT_DESIGN, FEEDBACK_PROTOCOLS
 
 
@@ -93,12 +98,12 @@ def initialize(
     transport_failure_limit=None,
     reasoning_effort=None,
     movement_mode="step",
+    prompt_protocol=PROMPT_PROTOCOL,
 ):
     if agent not in ("ga", "hermes") or condition not in ("retain", "clear"):
         raise ValueError("Specify a native agent and one memory condition")
-    if movement_mode not in ("step", "route") or (
-        movement_mode == "route" and agent != "hermes"
-    ):
+    validate_prompt_protocol(prompt_protocol, agent)
+    if movement_mode not in ("step", "route"):
         raise ValueError("Unsupported native movement mode")
     design = load_design(design_path)
     if reasoning_effort is None:
@@ -173,7 +178,7 @@ def initialize(
         "clear_first_task": True,
         "feedback_mode": "compact",
         "feedback_protocol": FEEDBACK_PROTOCOLS["compact"],
-        "prompt_protocol": PROMPT_PROTOCOL,
+        "prompt_protocol": prompt_protocol,
         "agent_game_interface": (
             "ga-code-run-client-1" if agent == "ga" else "hermes-native-mcp-1"
         ),
@@ -203,6 +208,28 @@ def initialize(
     return report
 
 
+def native_sessions(output, jail, report):
+    """Build the worker from the frozen run specification for probe and execution."""
+    agent = report["agent"]
+    return StationNativeSessions(
+        output / "source" / ("GenericAgent" if agent == "ga" else "hermes-agent"),
+        output / "support",
+        jail,
+        agent=agent,
+        feedback_mode=report["feedback_mode"],
+        game_access="native",
+        action_policy=report["action_policy"],
+        movement_mode=report.get("movement_mode", "step"),
+        prompt_protocol=report.get("prompt_protocol", PROMPT_PROTOCOL),
+        model_alias=report["model_alias"],
+        reasoning_effort=report.get("reasoning_effort", "low"),
+        seed=report["seed"],
+        max_turns=report["max_turns"],
+        final_turns=report["final_turns"],
+        wall_seconds=report["wall_seconds"],
+    )
+
+
 def execute(output, jail, model, *, retry_delay=15):
     """Caller holds this output's ownership lock; no other run is consulted."""
     output = Path(output).resolve()
@@ -224,7 +251,7 @@ def execute(output, jail, model, *, retry_delay=15):
     baseline = output / "baseline"
     if memory_manifest(baseline) != report["baseline_memory"]:
         raise RuntimeError("Original native baseline was modified")
-    condition, agent = report["memory_condition"], report["agent"]
+    condition = report["memory_condition"]
     names = [f"{i+1:02d}-{task}-{condition}" for i, task in enumerate(report["tasks"])]
     if len({r["name"] for r in report["sessions"]}) != len(report["sessions"]) or any(
         r["name"] not in names or r["condition"] != condition
@@ -232,22 +259,7 @@ def execute(output, jail, model, *, retry_delay=15):
     ):
         raise RuntimeError("Experiment manifest contains foreign or duplicate sessions")
     design = read(output / "design.json")
-    sessions = StationNativeSessions(
-        output / "source" / ("GenericAgent" if agent == "ga" else "hermes-agent"),
-        output / "support",
-        jail,
-        agent=agent,
-        feedback_mode=report["feedback_mode"],
-        game_access="native",
-        action_policy=report["action_policy"],
-        movement_mode=report.get("movement_mode", "step"),
-        model_alias=report["model_alias"],
-        reasoning_effort=report.get("reasoning_effort", "low"),
-        seed=report["seed"],
-        max_turns=report["max_turns"],
-        final_turns=report["final_turns"],
-        wall_seconds=report["wall_seconds"],
-    )
+    sessions = native_sessions(output, jail, report)
     report["status"] = "running"
     report.setdefault("starts", []).append({"at_utc": now(), "pid": os.getpid()})
     save_json(output / "pilot.json", report)

@@ -1,0 +1,41 @@
+{
+  "schema": "ijcai-trajectory-study-1",
+  "design_protocol": "unified-processing-curriculum-1",
+  "scoring_protocol": "processing-attempt-accuracy-1",
+  "agent": "hermes",
+  "movement_mode": "route",
+  "conditions": [
+    "retain",
+    "clear"
+  ],
+  "context_tokens": {
+    "gpt-5.6-luna": 272000
+  },
+  "maps": {
+    "capulin-easy": {
+      "design_file": "unified-outcome/capulin-easy.json",
+      "design_id": "capulin-easy-unified-1.1",
+      "design_sha256": "17d9ee4d8d9df2a163a2178b4cae970ef7a402ffb9db9a1acbff0254b9990063",
+      "tasks_per_condition": 12
+    },
+    "nessie-normal": {
+      "design_file": "unified-outcome/nessie-normal.json",
+      "design_id": "nessie-normal-unified-1.1",
+      "design_sha256": "9558faf6100b386ee4a8a34c8d2faee4733c7b4179aab2427087adff6ada82b0",
+      "tasks_per_condition": 24
+    },
+    "hampi-hard": {
+      "design_file": "unified-outcome/hampi-hard.json",
+      "design_id": "hampi-hard-unified-1.1",
+      "design_sha256": "4ecba1134472a88f5e6e2a6d0191630ee236390afae5d96ba8884feef0d726b1",
+      "tasks_per_condition": 36
+    },
+    "mongolia-lunatic": {
+      "design_file": "unified-outcome/mongolia-lunatic.json",
+      "design_id": "mongolia-lunatic-unified-1.1",
+      "design_sha256": "57e80c175e5a1395c4b55d036e903f9f6a177ec72187d94573134ef694ebf662",
+      "tasks_per_condition": 48
+    }
+  },
+  "feedback_protocol": "outcome-only-1"
+}

@@ -76,6 +76,17 @@ def audit(root, *, allow_partial=False, source_commit=None, source_newlines="raw
         support_receipts.append(initial.get("executed_support_sha256", {}))
         assert initial["initial_history_size"]==initial["initial_backend_history_size"]==0
         assert initial["working"]=={} and all(v for k,v in initial["isolation"].items() if k!="pid")
+        if pilot.get("agent") == "ga" and pilot.get("movement_mode") == "route":
+            from memorybenchmark.model_context import context_configuration
+            from memorybenchmark.prototypes.station_pilot import TASK_ONLY_PROMPT_PROTOCOL
+            context = context_configuration(pilot["model_alias"])
+            assert initial["native_context_configuration"] == context
+            assert initial["native_context_win"] == context["model_context_length"]
+            assert initial["native_tool_registry_unchanged"]
+            assert initial["agent_game_interface"] == "ga-code-run-client-1"
+            assert initial["memory_reminders"] == (pilot["prompt_protocol"] != TASK_ONLY_PROMPT_PROTOCOL)
+            assert initial["action_policy"] == summary["action_policy"] == "batch"
+            assert initial["executed_support_sha256"]["model-gateways.json"] == context["registry_sha256"]
         if pilot.get("action_policy") == "single":
             from scripts.check_ga_single_action import check_boundaries
             boundary = check_boundaries(folder)
@@ -103,6 +114,8 @@ def audit(root, *, allow_partial=False, source_commit=None, source_newlines="raw
     support_names={"ga_worker.py", "agent_bridge.py", "game_client.py", "native_game_io.py", "game_mcp_stdio.py"}
     if pilot.get("agent", "ga")=="hermes":
         support_names.add("hermes_worker.py")
+    elif pilot.get("movement_mode") == "route":
+        support_names.update(("model_context.py", "response_stream.py"))
     frozen_root=root/"provenance"/"frozen-source"
     if source_commit or frozen_root.exists():
         for name,digest in pilot["implementation_sha256"].items():

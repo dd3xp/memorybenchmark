@@ -8,6 +8,7 @@ from hashlib import sha256
 from math import atan, degrees, exp, log, pi, radians, tan
 from pathlib import Path
 import argparse
+import gzip
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -21,6 +22,56 @@ WORLD=[0,0,360000,360000]
 def design_fingerprint(path):
     """Hash UTF-8/LF display metadata; frozen scientific byte hashes stay raw."""
     return sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def refresh_map_metadata(path=None):
+    """Publish reviewed changes on existing roads without rebuilding terrain layers."""
+    from memorybenchmark.map_catalog import MAPS, station_design
+
+    path = path or ROOT / "memorybenchmark/static/world-atlas.json"
+    atlas = json.loads(path.read_bytes())
+    for region in atlas["regions"]:
+        map_id = region["id"]
+        source = station_design(map_id)
+        design = json.loads(source.read_bytes())
+        public = design["public"]
+        base = json.loads(
+            (
+                source.parent.parent / design["provenance"]["geography_source"]
+            ).read_bytes()
+        )["public"]
+        atlas_map = region["map"]
+        for key, node in public["locations"].items():
+            if any(node[axis] != base["locations"][key][axis] for axis in ("x", "y")):
+                raise ValueError(f"{map_id}: moved location needs a geographic rebuild")
+        if any(road not in base["edges"] for road in public["edges"]):
+            raise ValueError(f"{map_id}: new road needs a geographic rebuild")
+        atlas_map["locations"] = {
+            key: {
+                **node,
+                **{
+                    field: atlas_map["locations"][key][field]
+                    for field in ("x", "y", "longitude", "latitude")
+                },
+            }
+            for key, node in public["locations"].items()
+        }
+        keys = ["|".join(sorted(road[:2])) for road in public["edges"]]
+        atlas_map["edge_paths"] = {key: atlas_map["edge_paths"][key] for key in keys}
+        atlas_map["edges"] = public["edges"]
+        atlas_map["ferry_edges"] = public.get("ferry_edges", [])
+        atlas_map.pop("processing_regions", None)
+        region.update(
+            name=MAPS[map_id][0],
+            task_count=len(design["tasks"]),
+            design_sha256=design_fingerprint(source),
+        )
+    body = json.dumps(atlas, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    path.write_bytes(body)
+    path.with_suffix(".json.gz").write_bytes(
+        gzip.compress(body, compresslevel=9, mtime=0)
+    )
+    return {"maps": len(atlas["regions"]), "world_metadata_bytes": len(body)}
 
 
 def project(lon,lat):
@@ -145,7 +196,6 @@ def build(reference):
     (static/'world-atlas.json').write_text(json.dumps(record,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     # Precompressed immutable geography avoids shipping tens of MB per view.
     # The browser has a plain-SVG fallback; the web server needs no new behavior.
-    import gzip
     assets=['world-atlas.json','world-overview.svg','world-coast.svg','world-physical.svg']
     assets += [e['terrain_asset'].lstrip('/') for e in entries]
     assets += [e['context']['asset'].lstrip('/') for e in entries if e.get('context')]
@@ -153,5 +203,13 @@ def build(reference):
     return {'maps':len(entries),'locations':sum(len(e['map']['locations']) for e in entries),'world_metadata_bytes':(static/'world-atlas.json').stat().st_size}
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--reference',type=Path,required=True)
-    print(json.dumps(build(parser.parse_args().reference)))
+    parser = argparse.ArgumentParser()
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--reference", type=Path)
+    modes.add_argument("--refresh-maps", action="store_true")
+    args = parser.parse_args()
+    print(
+        json.dumps(
+            refresh_map_metadata() if args.refresh_maps else build(args.reference)
+        )
+    )
