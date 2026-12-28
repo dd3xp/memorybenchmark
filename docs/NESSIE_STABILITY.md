@@ -1,6 +1,6 @@
 # 尼斯湖同配置复测
 
-2026-12-28 UTC，阶段结果。GA v11 已封存三次，Hermes 已封存两次。第三次 Hermes 保留为待测，缺失分数不填零。
+2026-12-28 07:11 UTC，阶段结果。GA v11 已封存三次，Hermes 已封存两次。Hermes 第三次已开始，基线、地图、题序、实际上下文和首个响应核对通过，待封存后计分。
 
 ## 设计
 
@@ -43,4 +43,4 @@ Hermes 两次均在全部 16 题的第 2 次主请求中收到此前保存的技
 
 当前数据支持继续检查调阅时机与文档内容的关联。单图少量复测不足以推断因果、显著性或跨图排名。
 
-配置见 [GA 复测一](../config/authorized-ga-review11-nessie-andes-repeat-1.json)、[GA 复测二](../config/authorized-ga-review11-nessie-andes-repeat-2.json)、[Hermes 第 2 次](../config/authorized-hermes-nessie-stability-r2.json) 和 [Hermes 第 3 次](../config/authorized-hermes-nessie-stability-r3.json)。安第斯结果单列。
+配置见 [GA 复测一](../config/authorized-ga-review11-nessie-andes-repeat-1.json)、[GA 复测二](../config/authorized-ga-review11-nessie-andes-repeat-2.json)、[Hermes 第 2 次](../config/authorized-hermes-nessie-stability-r2.json) 和 [Hermes 第 3 次](../config/authorized-hermes-nessie-stability-r3.json)。[安第斯结果](ANDES_REPLICATIONS.md)单列。
