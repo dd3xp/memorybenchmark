@@ -11,6 +11,7 @@ import time
 
 from ..ga_runtime import filesystem_path
 from ..request_recovery import durable_json
+from ..transport_status import read_status
 from ..watch import atomic_json
 from .archive import seal
 from .config import pilot_directory, runtime_directory
@@ -19,6 +20,21 @@ from .repository import exclusive, utc
 
 def read(path):
     return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+
+
+def transport_progress(root):
+    """Expose a small allowlist from the latest complete transport receipt."""
+    transport = read_status(root / "transport-status.json") or {}
+    keys = (
+        "kind",
+        "utc",
+        "reason",
+        "attempt",
+        "retry_at",
+        "retry_after",
+        "provider_blocked_stages",
+    )
+    return {key: transport[key] for key in keys if key in transport}
 
 
 def process_creation():
@@ -95,13 +111,9 @@ def _execute(root, job):
         current = dict(state, utc=utc())
         if (run / "pilot.json").exists():
             current["completed"] = len(read(run / "pilot.json")["sessions"])
-        versions = sorted((root / "transport-status.versions").glob("*.json"))
-        if versions:
-            transport = read(versions[-1])
-            current["transport"] = {
-                k: transport.get(k)
-                for k in ("kind", "utc", "reason", "attempt", "retry_at", "retry_after")
-            }
+        transport = transport_progress(root)
+        if transport:
+            current["transport"] = transport
             if state["phase"] == "running" and transport.get("kind") == "network_retry":
                 current["phase"] = "waiting_for_gateway"
         durable_json(root / "status.json", current)

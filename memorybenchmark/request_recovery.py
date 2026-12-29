@@ -26,6 +26,7 @@ from .watch import atomic_json
 from .ga_runtime import filesystem_path
 from .response_stream import SpoolLines
 from .transport_status import publish_status
+from .transports.moderation import ResponseModeration
 
 
 WEEK = 7 * 24 * 3600
@@ -159,6 +160,7 @@ class RecoveringGatewayModel(GatewayModel):
                                  timeout=15, context=ssl.create_default_context())
         total, line_count, spool, spool_path, owner = 0, 0, None, None, None
         stream_digest = sha256()
+        moderation = ResponseModeration()
         deadline = self.monotonic() + 900
         def evidence():
             if spool_path is None:
@@ -218,17 +220,38 @@ class RecoveringGatewayModel(GatewayModel):
                 line = raw.decode("utf-8").rstrip("\r\n")
                 if not line.startswith("data:") or line[5:].strip() == "[DONE]":
                     continue
-                try: event = json.loads(line[5:])
-                except ValueError: continue
-                if event.get("type") in ("error", "response.failed", "response.incomplete"):
-                    error = event.get("error") or event.get("response", {}).get("error") or {}
+                try:
+                    event = json.loads(line[5:])
+                except ValueError:
+                    continue
+                moderation.observe(event)
+                if event.get("type") in (
+                    "error",
+                    "response.failed",
+                    "response.incomplete",
+                ):
+                    error = (
+                        event.get("error")
+                        or event.get("response", {}).get("error")
+                        or {}
+                    )
                     code = str(error.get("code", ""))
                     # Output/context limits and invalid requests need attention,
                     # not a week of silently repeating the same bad request.
-                    transient = code in ("server_error", "rate_limit_exceeded", "overloaded", "server_is_overloaded", "temporarily_unavailable")
-                    raise RequestFailure("model_response_failed", retryable=transient,
+                    transient = code in (
+                        "server_error",
+                        "rate_limit_exceeded",
+                        "overloaded",
+                        "server_is_overloaded",
+                        "temporarily_unavailable",
+                    )
+                    raise RequestFailure(
+                        "model_response_failed",
+                        retryable=transient,
                         upstream_error=self._clean(json.dumps(event)),
-                        reported_usage=event.get("response", {}).get("usage"))
+                        reported_usage=event.get("response", {}).get("usage"),
+                        **moderation.failure_fields(event),
+                    )
                 if event.get("type") == "response.completed":
                     usage = event.get("response", {}).get("usage")
                     if isinstance(usage, dict):
@@ -288,9 +311,17 @@ class RecoveringGatewayModel(GatewayModel):
                         elapsed_seconds=round(self.monotonic()-start, 3), retryable=error.retryable,
                         provider_usage_unknown=not error.detail.get("reported_usage"), **error.detail)
                     if not error.retryable:
-                        self._record("needs_attention", call=call, request_sha256=request_id,
-                                     reason=error.detail["reason"])
-                        raise InfrastructureError("nonretryable_model_request: " + str(error)) from None
+                        stages = error.detail.get("provider_blocked_stages")
+                        self._record(
+                            "needs_attention",
+                            call=call,
+                            request_sha256=request_id,
+                            reason=error.detail["reason"],
+                            **({"provider_blocked_stages": stages} if stages else {}),
+                        )
+                        raise InfrastructureError(
+                            "nonretryable_model_request: " + str(error)
+                        ) from None
                     delay = min(max(error.retry_after, self.jitter(.8, 1.2) * min(300, 2 ** min(attempt, 9))),
                                 max(0, deadline-self.monotonic()))
                     self._record("network_retry", call=call, attempt=attempt, request_sha256=request_id,
