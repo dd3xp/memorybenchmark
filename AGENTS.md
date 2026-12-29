@@ -1,5 +1,7 @@
 # Benchmark experiment defaults
 
+- 2026-12-29 Nessie Normal extension. The user selected five runs per framework, counting the three existing GPT-6 Luna retain runs for GA v11 and Hermes. Add only runs 4 and 5 for each framework on Nessie, four fresh baselines and 96 commissions total. Keep all five observations and score the first run alone in the main matrix. See `docs/NESSIE_STABILITY.md`.
+
 - 2026-12-28 main study. See `docs/MAIN_MATRIX.md`. Match the original GPT-6 Luna Hermes and GA v11 runs with GPT-5.6 Luna on all twelve unified 1.2 maps. Use the sealed task-only Hermes 5.6 Capulin trial once, add the other eleven Hermes maps and all twelve GA v11 maps, retain only. The two managed queues each have four slots (eight total). Keep replications, guided trials and counterfactuals separate.
 
 - 2026-12-28 Nessie Normal stability study. Count the three existing GA v11 retain runs and the original Hermes retain run. Only two additional Hermes runs of 24 commissions each were authorized and registered. Use the same GPT-6 Luna high, 272000 context, route mode, task-only protocol and independent starting memories. See `docs/NESSIE_STABILITY.md`. The earlier two GA Andes repeats remain separate.

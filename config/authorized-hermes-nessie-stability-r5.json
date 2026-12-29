@@ -1,0 +1,26 @@
+{
+  "schema": "benchmark-campaign-1",
+  "id": "ijcai-trajectory-study-26122905",
+  "authorized_by": "Extend the three existing Nessie Normal runs to five per framework. One independent GPT-6 Luna retain run for this framework and ordinal only.",
+  "study_file": "ijcai-trajectory-study-unified-flexibility-luna6-task-only.json",
+  "study_sha256": "06412a23caf7f0f1936b4275ae0c87217ec070e22ae45e577f9ca39a63b08571",
+  "movement_mode": "route",
+  "prompt_protocol": "station-fixed-map-task-only-1",
+  "maps": [
+    "nessie-normal"
+  ],
+  "conditions": [
+    "retain"
+  ],
+  "models": [
+    "gpt-6-luna"
+  ],
+  "baseline_sha256": "61206e99079c991b44907fbb417f595c7f3372cc7c6229c864aa48e71478cb86",
+  "remaining_pairs": 1,
+  "remaining_task_outcomes": 24,
+  "parallel_pairs_per_gateway": 1,
+  "sealed_pairs": [],
+  "repeat_of": "ijcai-trajectory-study-20261226",
+  "original_pair_id": "a09c0ddac53d8e90a3666be7329777ca",
+  "replicate_index": 5
+}
