@@ -1,0 +1,42 @@
+{
+  "schema": "benchmark-campaign-1",
+  "id": "ijcai-trajectory-study-20261230-ga11",
+  "authorized_by": "User authorized a fresh single-type 2x2 main study on all 12 maps. Retain only with four slots for each framework.",
+  "agent": "ga",
+  "native_upstream": "lsdefine/GenericAgent",
+  "native_commit": "8d7118da2740fe1d4946b9ec8ede392adeffe489",
+  "native_archive_sha256": "2ec9b35dd3e284cb158deec447b39a7824fec5bf0992b334a626422386516ccd",
+  "study_file": "ijcai-trajectory-single-ga.json",
+  "study_sha256": "09ace89243289ed30975dd282ddabe6c19c7f02e6525799a8367682e189d8ea5",
+  "movement_mode": "route",
+  "prompt_protocol": "station-fixed-map-task-only-1",
+  "maps": [
+    "capulin-easy",
+    "forest-easy",
+    "cascade-easy",
+    "nessie-normal",
+    "dingo-normal",
+    "boar-normal",
+    "orcia-hard",
+    "hampi-hard",
+    "angkor-hard",
+    "scandinavia-lunatic",
+    "mongolia-lunatic",
+    "andes-lunatic"
+  ],
+  "conditions": [
+    "retain"
+  ],
+  "models": [
+    "gpt-6-luna",
+    "gpt-5.6-luna"
+  ],
+  "baseline_sha256": "f78d256025ec6f490ae9c360ba16e3f53fe17e3f193130b2b3a1e31b25b47fcd",
+  "remaining_pairs": 24,
+  "remaining_task_outcomes": 720,
+  "parallel_pairs_per_gateway": 4,
+  "sealed_pairs": [],
+  "native_base_archive_sha256": "641a728650ddaf720220acef18a1ec579a5e42d4a9afb95608acceec0bbb7c9a",
+  "task_review_policy": "ga-task-review-11",
+  "observe_memory_reads": true
+}

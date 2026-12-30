@@ -148,16 +148,25 @@ def flexibility_coverage(design, world_id, references):
                     replace(state, position=station),
                     {"type": "process"},
                 )
+    copies = len(next(iter(design["public"]["station_types"].values()))["stations"])
+    possible = {
+        key: sum(
+            key[0] in table[key[1]]
+            for table in design["private_station_capabilities"].values()
+        )
+        * copies
+        for key in visits
+    }
     return {
         **coverage,
-        "possible_first_station_choices": 6 * len(visits),
+        "possible_first_station_choices": sum(possible.values()),
         "atoms_missing_opportunities_for_some_first_stations": [
             {"material": k[0], "operation": k[1], "stations": sorted(s)}
             for k, s in origins.items()
             if s
         ],
         "atoms_with_closer_station": sum(
-            1 for choices in origins.values() if len(choices) < 6
+            1 for key, choices in origins.items() if len(choices) < possible[key]
         ),
     }
 
@@ -172,6 +181,10 @@ def check(map_id, authoring, *, outcome_only=False, layout=None):
     path = DATA / directory / f"{map_id}.json"
     if expected != json.loads(path.read_bytes()):
         raise ValueError("Frozen map differs from its authoring decisions")
+    return check_routes(path, map_id, flexibility=layout is not None)
+
+
+def check_routes(path, map_id, *, flexibility):
     design = load_design(path)
     world = design["private_worlds"][map_world(design)]
     counts = validate(design)
@@ -203,7 +216,7 @@ def check(map_id, authoring, *, outcome_only=False, layout=None):
         "step_tool_calls": sum(row[3] for row in rows),
         "model_calls": 0,
     }
-    if layout is not None:
+    if flexibility:
         result["flexibility"] = flexibility_coverage(
             design, map_world(design), references
         )

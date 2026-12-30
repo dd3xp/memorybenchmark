@@ -1,0 +1,35 @@
+{
+  "schema": "benchmark-campaign-1",
+  "id": "ijcai-trajectory-study-20261230",
+  "authorized_by": "User authorized a fresh single-type 2x2 main study on all 12 maps. Retain only with four slots for each framework.",
+  "study_file": "ijcai-trajectory-single-hermes.json",
+  "study_sha256": "dc415648da6a9954e5ea69799eced11aec00e2573ba3eab38267d2fcb581ba54",
+  "movement_mode": "route",
+  "prompt_protocol": "station-fixed-map-task-only-1",
+  "maps": [
+    "capulin-easy",
+    "forest-easy",
+    "cascade-easy",
+    "nessie-normal",
+    "dingo-normal",
+    "boar-normal",
+    "orcia-hard",
+    "hampi-hard",
+    "angkor-hard",
+    "scandinavia-lunatic",
+    "mongolia-lunatic",
+    "andes-lunatic"
+  ],
+  "conditions": [
+    "retain"
+  ],
+  "models": [
+    "gpt-6-luna",
+    "gpt-5.6-luna"
+  ],
+  "baseline_sha256": "61206e99079c991b44907fbb417f595c7f3372cc7c6229c864aa48e71478cb86",
+  "remaining_pairs": 24,
+  "remaining_task_outcomes": 720,
+  "parallel_pairs_per_gateway": 4,
+  "sealed_pairs": []
+}

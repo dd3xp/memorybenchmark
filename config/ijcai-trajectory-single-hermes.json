@@ -1,0 +1,91 @@
+{
+  "schema": "ijcai-trajectory-study-1",
+  "design_protocol": "unified-processing-curriculum-1",
+  "scoring_protocol": "repeat-decision-efficiency-1",
+  "agent": "hermes",
+  "movement_mode": "route",
+  "conditions": [
+    "retain"
+  ],
+  "context_tokens": {
+    "gpt-6-luna": 272000,
+    "gpt-5.6-luna": 272000
+  },
+  "maps": {
+    "capulin-easy": {
+      "design_file": "unified-single-type/capulin-easy.json",
+      "design_id": "capulin-easy-unified-1.3",
+      "design_sha256": "09e3278a0011e725e506e57e2f2bfd1d25a6d9838f677e05254d859f6bf63ac6",
+      "tasks_per_condition": 12
+    },
+    "forest-easy": {
+      "design_file": "unified-single-type/forest-easy.json",
+      "design_id": "forest-easy-unified-1.3",
+      "design_sha256": "097a8f993e5156a4b6d52ab1409a7a789dc9129e39a6000d4dcd1720f562cba5",
+      "tasks_per_condition": 12
+    },
+    "cascade-easy": {
+      "design_file": "unified-single-type/cascade-easy.json",
+      "design_id": "cascade-easy-unified-1.3",
+      "design_sha256": "83d4bf59f5e30da888b3fef3c3039b98190bf534cd158be6cf3a59cfc6f36372",
+      "tasks_per_condition": 12
+    },
+    "nessie-normal": {
+      "design_file": "unified-single-type/nessie-normal.json",
+      "design_id": "nessie-normal-unified-1.3",
+      "design_sha256": "b1311517a48b39cb095e6bfb1eb224b8689504d0f6456d728f649abacf95218a",
+      "tasks_per_condition": 24
+    },
+    "dingo-normal": {
+      "design_file": "unified-single-type/dingo-normal.json",
+      "design_id": "dingo-normal-unified-1.3",
+      "design_sha256": "91e236607a4bd2dc1add29156b99f94a77009a61254463f32e9199ac91802dd6",
+      "tasks_per_condition": 24
+    },
+    "boar-normal": {
+      "design_file": "unified-single-type/boar-normal.json",
+      "design_id": "boar-normal-unified-1.3",
+      "design_sha256": "fe88f51b03792e9ee734a914237ea50d44be32c5ec3d86b64454630e8e6a1cbe",
+      "tasks_per_condition": 24
+    },
+    "orcia-hard": {
+      "design_file": "unified-single-type/orcia-hard.json",
+      "design_id": "orcia-hard-unified-1.3",
+      "design_sha256": "9fa5779620212899648b88951e67bdf0b15a1e95a9427caaa7b1f5a12940d639",
+      "tasks_per_condition": 36
+    },
+    "hampi-hard": {
+      "design_file": "unified-single-type/hampi-hard.json",
+      "design_id": "hampi-hard-unified-1.3",
+      "design_sha256": "43a43815215a6d0ea11183110d040318229dc5112dde387472bdc8bbe3af7370",
+      "tasks_per_condition": 36
+    },
+    "angkor-hard": {
+      "design_file": "unified-single-type/angkor-hard.json",
+      "design_id": "angkor-hard-unified-1.3",
+      "design_sha256": "a03dad947ad90e570e5249a12607bd473e6ea34924ba1547a1520b07e948a831",
+      "tasks_per_condition": 36
+    },
+    "scandinavia-lunatic": {
+      "design_file": "unified-single-type/scandinavia-lunatic.json",
+      "design_id": "scandinavia-lunatic-unified-1.3",
+      "design_sha256": "98c00056dd58113af2a7d34f064df2f7dd3b8e85862ce1a68a7ac0a350adc7b1",
+      "tasks_per_condition": 48
+    },
+    "mongolia-lunatic": {
+      "design_file": "unified-single-type/mongolia-lunatic.json",
+      "design_id": "mongolia-lunatic-unified-1.3",
+      "design_sha256": "9a5d7f251266c3314e053590c5f3e74d2dc47589bb551508662c3b43dd395b8b",
+      "tasks_per_condition": 48
+    },
+    "andes-lunatic": {
+      "design_file": "unified-single-type/andes-lunatic.json",
+      "design_id": "andes-lunatic-unified-1.3",
+      "design_sha256": "238482f42254f2313b48882e11960453daacef4b50ba8c745c3ff7c26b081591",
+      "tasks_per_condition": 48
+    }
+  },
+  "feedback_protocol": "outcome-only-1",
+  "flexibility_protocol": "same-type-station-flexibility-1",
+  "assignment_protocol": "one-type-per-operation-1"
+}

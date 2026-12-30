@@ -370,6 +370,9 @@ def _load_conditional_capabilities(design):
     if set(fixture) != set(types):
         raise ValueError("Each type needs a fixed conditional capability table")
     coverage = {r: Counter() for r in requirements}
+    unique = unified_curriculum.single_type(design)
+    if unique and design.get("curriculum") != unified_curriculum.PROTOCOL:
+        raise ValueError("Single-type assignments require the unified curriculum")
     assignment = {}
     for type_id, data in types.items():
         table = fixture[type_id]
@@ -383,22 +386,21 @@ def _load_conditional_capabilities(design):
         for requirement, kinds in table.items():
             if (
                 not isinstance(kinds, list)
-                or not 1 <= len(kinds) <= 2
+                or len(kinds) not in ((0, 1) if unique else (1, 2))
                 or len(set(kinds)) != len(kinds)
                 or not set(kinds) <= set(public["kinds"])
             ):
                 raise ValueError(
-                    "Each conditional capability supports one or two distinct materials"
+                    "Invalid materials for the conditional station assignment"
                 )
             coverage[requirement].update(kinds)
         assignment.update({s: deepcopy(table) for s in data["stations"]})
     if any(
-        set(c) != set(public["kinds"]) or any(n < 2 for n in c.values())
+        set(c) != set(public["kinds"])
+        or any(n < (1 if unique else 2) for n in c.values())
         for c in coverage.values()
     ):
-        raise ValueError(
-            "Each material and requirement needs at least two alternative types"
-        )
+        raise ValueError("Insufficient station types for a material and requirement")
     for kind in public["kinds"]:
         alternatives = {
             tuple(t for t, table in fixture.items() if kind in table[r])
@@ -755,7 +757,9 @@ class StationGame:
         if self.design.get("curriculum") == unified_curriculum.PROTOCOL:
             # The experiment owns the named version. The game exposes the shared
             # protocol version so the catalog's geographic name stays out of play.
-            if (
+            if unified_curriculum.single_type(self.design):
+                version = unified_curriculum.SINGLE_TYPE_VERSION
+            elif (
                 self.design.get("flexibility_protocol")
                 == unified_curriculum.FLEXIBILITY_PROTOCOL
             ):

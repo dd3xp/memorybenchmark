@@ -9,7 +9,17 @@ PROTOCOL = "unified-processing-curriculum-1"
 FLEXIBILITY_VERSION = "1.2"
 FLEXIBILITY_DIRECTORY = "unified-flexibility"
 FLEXIBILITY_PROTOCOL = "same-type-station-flexibility-1"
+SINGLE_TYPE_PROTOCOL = "one-type-per-operation-1"
+SINGLE_TYPE_VERSION = "1.3"
+SINGLE_TYPE_DIRECTORY = "unified-single-type"
+SINGLE_TYPE_RULE = (
+    "每项原子工序只有一种正确站型。每种站型有三座能力相同的处理站。所有站点可前往。"
+)
 MATERIAL_COUNTS = {"Easy": 4, "Normal": 8, "Hard": 12, "Lunatic": 16}
+
+
+def single_type(design):
+    return design.get("assignment_protocol") == SINGLE_TYPE_PROTOCOL
 
 
 def validate(design):
@@ -18,6 +28,21 @@ def validate(design):
     types = public["station_types"]
     fixture = design["private_station_capabilities"]
     flexibility = design.get("flexibility_protocol") == FLEXIBILITY_PROTOCOL
+    unique = single_type(design)
+    if design.get("assignment_protocol") and not unique:
+        raise ValueError("Unknown station assignment protocol")
+    if unique and (
+        not flexibility
+        or not design["design_id"].endswith("-unified-" + SINGLE_TYPE_VERSION)
+        or public["version"] != design["design_id"]
+        or SINGLE_TYPE_RULE not in public["rules"]
+        or any(sum(map(len, table.values())) != 1 for table in fixture.values())
+    ):
+        raise ValueError(
+            "Single-type maps require one operation per type and three replicas"
+        )
+    if not unique and design["design_id"].endswith("-unified-" + SINGLE_TYPE_VERSION):
+        raise ValueError("A single-type map must declare its assignment protocol")
     copies = 3 if flexibility else 2
     if (
         not composition.enabled(design)
@@ -41,14 +66,16 @@ def validate(design):
     for operation in composition.OUTPUTS:
         supported = Counter()
         for table in fixture.values():
-            if len(table[operation]) != 1 or table["catalogue"] == table["verify"]:
+            if not unique and (
+                len(table[operation]) != 1 or table["catalogue"] == table["verify"]
+            ):
                 raise ValueError(
                     "A station type must support distinct atomic operations"
                 )
             supported.update(table[operation])
-        if supported != Counter(dict.fromkeys(public["kinds"], 2)):
+        if supported != Counter(dict.fromkeys(public["kinds"], 1 if unique else 2)):
             raise ValueError(
-                "Each atomic operation needs exactly two legal station types"
+                "Incorrect number of legal station types per atomic operation"
             )
 
     planned = Counter()
