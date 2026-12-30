@@ -1,0 +1,12 @@
+{
+  "executor_sha256": "63e988ca61d3fe31f96400dc408e7905ee660ff61e47e951b5cfd9310c66b851",
+  "registry_sha256": "87ce5122ca6c37be5f2805cd9cd1f44ca888c437a21f35ef1dd01d010e34d60f",
+  "native": {
+    "hermes": "d23ec65ea39b29fd946e829483659840b021f92be225534e7997f21eb8487c9a",
+    "ga": "2ec9b35dd3e284cb158deec447b39a7824fec5bf0992b334a626422386516ccd"
+  },
+  "authorizations": {
+    "hermes": "7a3859c1d3d60ef9d443d4b18fa4f9f8343ad8852a1f7ec97661a74de9f9ab7d",
+    "ga": "c16d7e58adc50243d6db88724014dc4da7fb674943dde9eb49736a76bc14b574"
+  }
+}

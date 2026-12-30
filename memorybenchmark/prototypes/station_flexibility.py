@@ -5,7 +5,7 @@ from dataclasses import replace
 
 from .station_capability import transition
 from .station_routes import shortest_route
-from .unified_curriculum import FLEXIBILITY_PROTOCOL
+from .unified_curriculum import FLEXIBILITY_PROTOCOL, single_type
 
 ROUTE_MEASURE = "same-type-remaining-route-2"
 
@@ -202,14 +202,13 @@ def route_choice(design, world, task, operation, trace, index, legal, prior):
     if "verified_next_stations" in operation:
         if not operation["verified_next_stations"]:
             return {**row, "status": "no_verified_continuation"}
-        verified = _verified_via(design, operation, direct)
-        row["verified_cost_to_milestone"] = verified
         row["next_milestone"] = operation["next_milestone"]
         row["verified_next_stations"] = operation["verified_next_stations"]
-        if _best(verified) != best_stops:
-            return {**row, "status": "ambiguous_continuation"}
-    else:
-        verified = via
+        if not single_type(design):
+            verified = _verified_via(design, operation, direct)
+            row["verified_cost_to_milestone"] = verified
+            if _best(verified) != best_stops:
+                return {**row, "status": "ambiguous_continuation"}
     row["available_saving"] = saving
     if not saving:
         return {**row, "status": "reference_already_optimal"}
@@ -221,11 +220,13 @@ def route_choice(design, world, task, operation, trace, index, legal, prior):
         return {**row, "status": "no_attempt"}
     if selected not in via:
         return {**row, "status": "correct_other_type"}
-    # A runner-up receives only the fraction saved under both references.
-    fraction = min(
-        station_credit(costs[old], min(costs.values()), costs[selected])
-        for costs in (verified, via)
-    )
+    # With one possible type, a demonstrated continuation is the entire legal set.
+    fraction = station_credit(via[old], best, via[selected])
+    if verified := row.get("verified_cost_to_milestone"):
+        fraction = min(
+            fraction,
+            station_credit(verified[old], min(verified.values()), verified[selected]),
+        )
     return {
         **row,
         "status": "scored",

@@ -6,11 +6,15 @@ from statistics import median
 from . import station_composition as composition
 from . import station_interfaces as interfaces
 from . import station_flexibility as flexibility
-from . import retained_scores
+from . import retained_scores, single_type_scores
 from .station_capability import map_world, task_stages
 from .trajectory_scores import _available_routes, _delivered_rules, project_stream
 from .trajectory_state import LegalGoalCosts, cost, read_trace
-from .unified_curriculum import FLEXIBILITY_PROTOCOL, PROTOCOL as UNIFIED_CURRICULUM
+from .unified_curriculum import (
+    FLEXIBILITY_PROTOCOL,
+    PROTOCOL as UNIFIED_CURRICULUM,
+    single_type,
+)
 
 
 PROTOCOL = "retained-state-trajectories-5"
@@ -372,6 +376,9 @@ def d4_load_summary(tasks, measure):
 def analyze_retained(design, world_id, graphs, memory_storage=None, *, references=None):
     """Score chronological game traces and same-type flexibility on unified maps."""
     graphs = list(graphs)
+    unique = single_type(design)
+    if unique:
+        single_type_scores.validate_stream(design, world_id, graphs)
     current = design.get("flexibility_protocol") == FLEXIBILITY_PROTOCOL
     if current:
         map_world(design, world_id)
@@ -464,7 +471,7 @@ def analyze_retained(design, world_id, graphs, memory_storage=None, *, reference
                 phase["earlier_matching_feedback"]
                 and phase["first_scheduled_use_at_target"]
             )
-            if first_new_site or phase["first_new_composition"]:
+            if not unique and (first_new_site or phase["first_new_composition"]):
                 phase_cost = metrics_for_segment(
                     trace, index, phase["start_event"], phase["end_event"], ref
                 )
@@ -531,7 +538,8 @@ def analyze_retained(design, world_id, graphs, memory_storage=None, *, reference
                         ref,
                         first_success.get(key),
                     )
-                    switches.append(flexibility.observe(*decision))
+                    if not unique:
+                        switches.append(flexibility.observe(*decision))
                     if current:
                         route_switches.append(flexibility.route_choice(*decision))
             for operation in task_operations:
@@ -547,6 +555,13 @@ def analyze_retained(design, world_id, graphs, memory_storage=None, *, reference
                         },
                     )
 
+    if unique:
+        result = single_type_scores.score(
+            design, phases, operations, route_switches, successes
+        )
+        if memory is not None:
+            result["memory_load_diagnostic"] = memory_load_diagnostic(tasks)
+        return result
     eligibility = (
         "earlier_operation_available" if current else "earlier_chain_available"
     )
@@ -616,11 +631,15 @@ def analyze_retained(design, world_id, graphs, memory_storage=None, *, reference
         report["d4"] = flexibility.summarize(switches)
     if memory is not None:
         key = "memory_load_diagnostic" if scores_flexibility else "d4"
-        report[key] = {
-            "measure": "entry_carrier_delivery_and_whole_task_behavior",
-            "causal_effect": None,
-            "entry_carriers": d4_load_summary(tasks, "entry_carrier_bytes"),
-            "stored_memory": d4_load_summary(tasks, "stored_bytes"),
-            "tasks": tasks,
-        }
+        report[key] = memory_load_diagnostic(tasks)
     return report
+
+
+def memory_load_diagnostic(tasks):
+    return {
+        "measure": "entry_carrier_delivery_and_whole_task_behavior",
+        "causal_effect": None,
+        "entry_carriers": d4_load_summary(tasks, "entry_carrier_bytes"),
+        "stored_memory": d4_load_summary(tasks, "stored_bytes"),
+        "tasks": tasks,
+    }

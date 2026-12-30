@@ -8,6 +8,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from memorybenchmark.agent_sessions import native_model_request_kind
+from memorybenchmark.prototypes.unified_curriculum import single_type
 from scripts.score_trajectory_pair import MANIFEST, load_run
 
 
@@ -121,8 +122,23 @@ def archive_memory_evidence(path, pilot):
 
 def archive_stream(path, *, include_d4=False):
     design, pilot, graphs, evidence = load_run(path, "retain")
+    if single_type(design):
+        for session in pilot["sessions"]:
+            config = session["initial_session"]["native_context_configuration"]
+            if (
+                config["model_context_length"] != evidence["context_tokens"]
+                or config["model"] != pilot["model_alias"]
+                or config["registry_sha256"] != evidence["registry_sha256"]
+            ):
+                raise ValueError("Session differs from the frozen model or context")
+        evidence["design_sha256"] = pilot["map_configuration_sha256"]
+        evidence["native_sha256"] = pilot["archive_sha256"]
+        evidence["baseline_sha256"] = sha256(
+            json.dumps(pilot["baseline_memory"], sort_keys=True).encode()
+        ).hexdigest()
     stream = {
         "model": pilot["model_alias"],
+        "agent": pilot.get("agent"),
         "map": evidence["map"],
         "world": pilot["world"],
         "movement_mode": pilot.get("movement_mode", "step"),
@@ -171,6 +187,7 @@ def score(sample, *, include_d4=False):
         )
     return {
         "model": sample["model"],
+        **({"agent": sample["agent"]} if "agent" in sample else {}),
         "map": sample["map"],
         "design": sample["design"]["design_id"],
         "movement_mode": sample["movement_mode"],
@@ -211,10 +228,12 @@ def main():
                 {
                     key: result[key]
                     for key in (
+                        "agent",
                         "model",
                         "map",
                         "design",
                         "protocol",
+                        "primary_score",
                         "normalized_scores",
                         "sample_sizes",
                         "evaluability",

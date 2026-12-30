@@ -23,4 +23,4 @@
 | mongolia-lunatic | 48 | 205 | 51 | 32/32 | 89 |
 | andes-lunatic | 48 | 234 | 91 | 32/32 | 76 |
 
-用 `python -m scripts.single_type_map capulin-easy` 可重新计算指定地图的分配，核对冻结字节，并用单步和多步两种执行方式核实每题的合法参考路线。该检查无需调用模型。主指标为重遇处理效率，D1–D4 单列解释行为及其可评估性。
+用 `python -m scripts.single_type_map capulin-easy` 可重新计算指定地图的分配，核对冻结字节，并用单步和多步两种执行方式核实每题的合法参考路线。该检查无需调用模型。主指标为[重遇处理效率](SINGLE_TYPE_SCORING.md)，D1–D4 单列解释行为及其可评估性。

@@ -9,6 +9,7 @@ from .composition_lab import plans
 from .station_capability import region_matches, task_stages
 from .station_knowledge import supports
 from .station_routes import shortest_route
+from .unified_curriculum import single_type
 
 
 SCORING_PROTOCOL = "paired-trajectory-d1-d2-v1"
@@ -213,12 +214,17 @@ def _project_phase(design, phase, nodes, edges, acquisitions, end, routes, evide
         for choices in routes.values()
         for stations in product(*choices)
     )
+    # A premature submission at camp is another deliberate stop. Earlier
+    # protocols froze the narrower set of process, inspect and survey stops.
+    stop_actions = ("process", "inspect", "survey")
+    if single_type(design):
+        stop_actions += ("submit",)
     stops = [
         (event["event_id"], event["location"])
         for event in nodes
         if route_complete
         and start < event["event_id"] < end
-        and event["action"]["type"] in ("process", "inspect", "survey")
+        and event["action"]["type"] in stop_actions
     ]
     components = {key: None for key in DISTANCE_COMPONENTS.values()}
     via_stops = None

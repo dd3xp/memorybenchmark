@@ -111,6 +111,7 @@ def load_run(path, condition):
             "archive": str(path.resolve()),
             "manifest_sha256": sha256(manifest_bytes).hexdigest(),
             "map": plan.get("map_id") or plan["map"],
+            "pair_id": plan.get("pair_id"),
             "context_tokens": context,
             "registry_sha256": plan.get(
                 "registry_sha256", plan.get("model_context_registry_sha256")

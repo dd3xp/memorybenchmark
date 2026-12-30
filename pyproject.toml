@@ -21,4 +21,4 @@ memorybenchmark-run = "memorybenchmark.experiment:main"
 include = ["memorybenchmark*"]
 
 [tool.setuptools.package-data]
-memorybenchmark = ["data/*.json", "data/history/*.json", "data/unified/*.json", "data/unified-outcome/*.json", "data/unified-flexibility/*.json", "cartographic_maps/*.json", "static/*.html", "static/*.css", "static/*.js", "static/*.svg", "static/*.ico", "static/*.png", "static/*.woff2", "static/*.txt"]
+memorybenchmark = ["data/*.json", "data/history/*.json", "data/unified/*.json", "data/unified-outcome/*.json", "data/unified-flexibility/*.json", "data/unified-single-type/*.json", "cartographic_maps/*.json", "static/*.html", "static/*.css", "static/*.js", "static/*.svg", "static/*.ico", "static/*.png", "static/*.woff2", "static/*.txt"]
