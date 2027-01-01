@@ -46,6 +46,47 @@ class MatrixSummary(unittest.TestCase):
         self.assertEqual(result["runs"], 48)
         self.assertEqual([g["score"] for g in result["groups"]], [50] * 4)
 
+    def test_luna6_repeat_has_the_same_tasks_and_disjoint_run_identities(self):
+        original = expected_runs()
+        repeat = expected_runs(luna6_repeat=True)
+        self.assertEqual(
+            set(repeat), {k for k in original if k[:2] == ("ga", "gpt-6-luna")}
+        )
+        self.assertEqual(len(repeat), 12)
+        self.assertEqual(sum(r["tasks"] for r in repeat.values()), 360)
+        ids = {r["pair_id"] for r in repeat.values()}
+        self.assertEqual(len(ids), 12)
+        self.assertTrue(ids.isdisjoint(r["pair_id"] for r in original.values()))
+        rows, first_round = [], []
+        for report in self.reports:
+            key = report["agent"], report["model"], report["map"]
+            if key in repeat:
+                meta = repeat[key]
+                first_round.append(report)
+                self.assertNotEqual(
+                    meta["executor_sha256"], original[key]["executor_sha256"]
+                )
+                self.assertEqual(
+                    meta,
+                    dict(
+                        original[key],
+                        pair_id=meta["pair_id"],
+                        executor_sha256=meta["executor_sha256"],
+                    ),
+                )
+                rows.append(
+                    dict(report, provenance=dict(meta, experiment_id=meta["pair_id"]))
+                )
+        result = summarize(rows, luna6_repeat=True)
+        self.assertEqual(result["runs"], 12)
+        self.assertEqual(result["groups"][0]["score"], 50)
+        with self.assertRaisesRegex(ValueError, "mismatch"):
+            summarize(rows)
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            summarize(rows[1:], luna6_repeat=True)
+        with self.assertRaisesRegex(ValueError, "mismatch"):
+            summarize(first_round[:1] + rows[1:], luna6_repeat=True)
+
     def test_incomplete_duplicate_and_substituted_runs_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "Incomplete"):
             summarize(self.reports[1:])

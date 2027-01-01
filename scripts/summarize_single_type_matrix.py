@@ -16,11 +16,20 @@ PROJECT = Path(__file__).resolve().parents[1]
 TIERS = ("easy", "normal", "hard", "lunatic")
 
 
-def expected_runs():
+def expected_runs(*, luna6_repeat=False):
     planned = {}
-    release = json.loads((PROJECT / "config/single-type-release.json").read_bytes())
-    for agent in ("hermes", "ga"):
-        path = PROJECT / f"config/authorized-main-single-{agent}-retain.json"
+    if luna6_repeat:
+        release_name = "single-type-luna6-r2-release.json"
+        policies = {"ga": "authorized-single-luna6-ga-r2.json"}
+    else:
+        release_name = "single-type-release.json"
+        policies = {
+            agent: f"authorized-main-single-{agent}-retain.json"
+            for agent in ("hermes", "ga")
+        }
+    release = json.loads((PROJECT / "config" / release_name).read_bytes())
+    for agent, policy in policies.items():
+        path = PROJECT / "config" / policy
         body = path.read_bytes()
         if sha256(body).hexdigest() != release["authorizations"][agent]:
             raise ValueError("Authorization differs from the frozen study")
@@ -44,9 +53,9 @@ def expected_runs():
     return planned
 
 
-def summarize(reports):
+def summarize(reports, *, luna6_repeat=False):
     """Refuse to silently change a model, map, weight or observation count."""
-    expected = expected_runs()
+    expected = expected_runs(luna6_repeat=luna6_repeat)
     observations = {}
     identities = set()
     for report in reports:
@@ -117,9 +126,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reports", nargs="+", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--luna6-repeat",
+        action="store_true",
+        help="Require the separate GA v11 GPT-6 Luna repeat.",
+    )
     args = parser.parse_args()
     result = summarize(
-        row for path in args.reports for row in json.loads(path.read_bytes())
+        (row for path in args.reports for row in json.loads(path.read_bytes())),
+        luna6_repeat=args.luna6_repeat,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as stream:
