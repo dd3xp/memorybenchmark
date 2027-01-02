@@ -1,0 +1,11 @@
+{
+  "parent_executor_sha256": "63e988ca61d3fe31f96400dc408e7905ee660ff61e47e951b5cfd9310c66b851",
+  "executor_sha256": "7546845951d4d96e29e6a09afff88c4be8b606940a6824e50a77608f53d6f353",
+  "registry_sha256": "87ce5122ca6c37be5f2805cd9cd1f44ca888c437a21f35ef1dd01d010e34d60f",
+  "native": {
+    "ga": "2ec9b35dd3e284cb158deec447b39a7824fec5bf0992b334a626422386516ccd"
+  },
+  "authorizations": {
+    "ga": "e7cb7153ff22ee3c754f55e25234686a5550acb43a9e31e44a4a13a21f631cd0"
+  }
+}

@@ -1,5 +1,7 @@
 # Benchmark experiment defaults
 
+- 2027-01-02 GPT-5.6 Luna repeat. The GA v11 queue in `config/authorized-single-luna56-ga-r2.json` is already registered. It covers one fresh retain run on each of the twelve 1.3 maps, with four slots. Follow `docs/SINGLE_TYPE_LUNA56_REPEAT.md`. Monitor and repair this existing queue only. The GPT-6 Luna repeat is complete. Keep all four model-by-round results separate and never re-register either repeat.
+
 - 2027-01-01 GPT-6 Luna repeat. The GA v11 queue in `config/authorized-single-luna6-ga-r2.json` is already registered. It covers one fresh retain run on each 1.3 map with four slots. Follow `docs/SINGLE_TYPE_LUNA6_REPEAT.md` and keep the original matrix and repeat separate. Never start a second queue for this round.
 
 - 2026-12-30 single-type main study supersedes 1.2 for new main results. See `docs/SINGLE_TYPE_MATRIX.md`. Run the two managed queues once, four slots each. The 48 fresh retain-only jobs cover Hermes and GA v11 with both GPT-6 Luna and GPT-5.6 Luna, all twelve 1.3 maps. No stability extension in this batch. The primary outcome is repeat decision efficiency. Report D1–D4 separately with evaluability. Preserve 1.2 data and its own scoring protocol.

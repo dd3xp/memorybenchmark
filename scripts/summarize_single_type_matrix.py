@@ -16,12 +16,18 @@ PROJECT = Path(__file__).resolve().parents[1]
 TIERS = ("easy", "normal", "hard", "lunatic")
 
 
-def expected_runs(*, luna6_repeat=False):
+def expected_runs(*, luna6_repeat=False, luna56_repeat=False):
     planned = {}
-    if luna6_repeat:
-        release_name = "single-type-luna6-r2-release.json"
-        policies = {"ga": "authorized-single-luna6-ga-r2.json"}
+    if luna6_repeat and luna56_repeat:
+        raise ValueError("Select only one repeat cohort")
+    if luna6_repeat or luna56_repeat:
+        label, repeat_model = (
+            ("luna6", "gpt-6-luna") if luna6_repeat else ("luna56", "gpt-5.6-luna")
+        )
+        release_name = f"single-type-{label}-r2-release.json"
+        policies = {"ga": f"authorized-single-{label}-ga-r2.json"}
     else:
+        repeat_model = None
         release_name = "single-type-release.json"
         policies = {
             agent: f"authorized-main-single-{agent}-retain.json"
@@ -34,6 +40,12 @@ def expected_runs(*, luna6_repeat=False):
         if sha256(body).hexdigest() != release["authorizations"][agent]:
             raise ValueError("Authorization differs from the frozen study")
         auth = json.loads(body)
+        if repeat_model and (
+            auth["agent"] != "ga"
+            or auth["models"] != [repeat_model]
+            or auth["replicate_index"] != 2
+        ):
+            raise ValueError("Repeat authorization does not match the selected cohort")
         study, requests, _ = plan_study(PROJECT, auth)
         if study["scoring_protocol"] != PRIMARY or study["conditions"] != ["retain"]:
             raise ValueError("Study does not match the single-type scoring protocol")
@@ -53,9 +65,9 @@ def expected_runs(*, luna6_repeat=False):
     return planned
 
 
-def summarize(reports, *, luna6_repeat=False):
+def summarize(reports, *, luna6_repeat=False, luna56_repeat=False):
     """Refuse to silently change a model, map, weight or observation count."""
-    expected = expected_runs(luna6_repeat=luna6_repeat)
+    expected = expected_runs(luna6_repeat=luna6_repeat, luna56_repeat=luna56_repeat)
     observations = {}
     identities = set()
     for report in reports:
@@ -126,15 +138,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reports", nargs="+", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument(
+    repeats = parser.add_mutually_exclusive_group()
+    repeats.add_argument(
         "--luna6-repeat",
         action="store_true",
         help="Require the separate GA v11 GPT-6 Luna repeat.",
+    )
+    repeats.add_argument(
+        "--luna56-repeat",
+        action="store_true",
+        help="Require the separate GA v11 GPT-5.6 Luna repeat.",
     )
     args = parser.parse_args()
     result = summarize(
         (row for path in args.reports for row in json.loads(path.read_bytes())),
         luna6_repeat=args.luna6_repeat,
+        luna56_repeat=args.luna56_repeat,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as stream:
